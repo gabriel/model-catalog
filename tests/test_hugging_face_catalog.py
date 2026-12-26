@@ -16,13 +16,13 @@ from urllib.error import HTTPError
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "update-model-catalog.py"
 
 
-def gguf(split_count, architecture=b"llama"):
+def gguf(split_count, architecture=b"llama", file_type=15):
     def string(value):
         return struct.pack("<Q", len(value)) + value
 
     fields = {
         b"general.architecture": architecture,
-        b"general.file_type": 15,
+        b"general.file_type": file_type,
         architecture + b".context_length": 16384,
         b"tokenizer.chat_template": b"{{ messages }}",
         b"split.count": split_count,
@@ -84,6 +84,29 @@ class HubRefreshTests(unittest.TestCase):
             self.assertEqual(pin["capability_tests"], {"structured_output": True, "tool_selection": False})
             self.assertNotIn("runtime_verified", pin)
             self.assertFalse(apply(catalog, log))
+
+    def test_bare_q4_k_uses_header_type_and_skips_dflash(self):
+        pin = runpy.run_path(str(SCRIPT))["hub_pin"]
+        weights = "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"
+        revision = "a" * 40
+        files = [{"path": name, "size": 1024, "lfs": {"oid": "b" * 64, "size": 1024},
+                  "lastCommit": {"date": "2026-12-18", "id": revision}}
+                 for name in ("dflash-" + weights, weights)]
+
+        def read(file_type=14, requested=""):
+            with patch.dict(pin.__globals__, hub_json=lambda url: files if "/tree/" in url else {"sha": revision}), \
+                    patch("urllib.request.urlopen", return_value=io.BytesIO(gguf(1, b"muse-glimmer", file_type))):
+                return pin("meta-models/Muse-Glimmer-1.5-30B-GGUF", requested, {"muse-glimmer"},
+                           {14: "Q4_K_S", 15: "Q4_K_M", 7: "Q8_0"})
+
+        model = read()
+        self.assertEqual(model["file"], weights)
+        self.assertEqual(model["quantization"], "Q4_K_S")
+        self.assertFalse(model["runtime_verified"])
+        with self.assertRaisesRegex(ValueError, "Q4_K filename"):
+            read(7)
+        with self.assertRaisesRegex(ValueError, "no matching standalone GGUF"):
+            read(requested="dflash-" + weights)
 
     def test_normal_refresh_keeps_unverified_single_files_and_preserves_verified_pins(self):
         revision = "a" * 40
