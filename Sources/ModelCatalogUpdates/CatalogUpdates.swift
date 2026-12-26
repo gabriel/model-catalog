@@ -103,14 +103,16 @@ public actor CatalogUpdates {
         return release.version > baseline ? release : nil
     }
 
-    public func check(after baseline: Int, current: CatalogRelease?) async throws -> CatalogRelease? {
+    /// An explicit refresh skips the automatic retry interval, but still joins an
+    /// in-flight request and revalidates the current release with its ETag.
+    public func check(after baseline: Int, current: CatalogRelease?, manual: Bool = false) async throws -> CatalogRelease? {
         if let current, current.app != app { throw CatalogUpdateError.incompatible }
         let minimum = max(baseline, current?.version ?? 0)
         if let pending {
             let result = try await pending.value
             return (result?.version ?? 0) > minimum ? result : nil
         }
-        if let nextCheck, ContinuousClock.now < nextCheck { return nil }
+        if !manual, let nextCheck, ContinuousClock.now < nextCheck { return nil }
         let task = Task<CatalogRelease?, Error> {
             var request = URLRequest(url: app.endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
             let etag = current?.etag ?? (bundledValidator?.version == baseline ? bundledValidator?.etag : nil)
