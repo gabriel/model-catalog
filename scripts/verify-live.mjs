@@ -19,8 +19,14 @@ async function check() {
       const url = new URL(`https://${domain}/${path}`);
       url.searchParams.set('v', hash);
       url.searchParams.set('check', process.env.GITHUB_SHA ?? String(Date.now()));
-      const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(15000) });
+      const html = file.endsWith('.html');
+      const headers = html ? { Accept: 'text/html,application/xhtml+xml', 'Accept-Encoding': 'gzip' } : {};
+      const response = await fetch(url, { headers, redirect: 'error', signal: AbortSignal.timeout(15000) });
       assert.equal(response.status, 200, url.href);
+      if (html) {
+        assert.match(response.headers.get('Cache-Control') ?? '', /\bno-transform\b/, url.href);
+        assert.equal(response.headers.get('Content-Encoding'), 'gzip', url.href);
+      }
       assert.equal(response.headers.get('X-Catalog-Version'), version, url.href);
       const revision = response.headers.get('X-Catalog-Revision');
       assert.match(revision, /^[0-9a-f]{40}$/, url.href);

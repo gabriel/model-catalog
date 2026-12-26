@@ -10,7 +10,9 @@ The [routes](../wrangler.jsonc) cover only catalog paths and their assets, inclu
 
 ## Verify
 
-Run `npm run build` on the deployed commit and `npm run verify:live` to compare all served files with the build and check conditional JSON requests. All routes report `X-Catalog-Version` and `X-Catalog-Revision`. Check the Actions summary for the commit. A failure before the switch leaves the old release active. A failed live check after the switch requires inspecting those headers before deciding whether to roll back.
+Run `npm run build` on the deployed commit and `npm run verify:live` to compare all served files with the build and check conditional JSON requests. The live check requests HTML as a browser would and verifies compression and the decoded bytes. HTML uses `no-transform` to keep the [Cloudflare analytics injector](https://developers.cloudflare.com/web-analytics/get-started/) from adding a script that the page's content security policy blocks.
+
+All routes report `X-Catalog-Version` and `X-Catalog-Revision`. Check the Actions summary for the commit. A failure before the switch leaves the old release active. A failed live check after the switch requires inspecting those headers before deciding whether to roll back.
 
 ## Operate the Worker
 

@@ -50,6 +50,28 @@ test('publication requires this repository, workflow, branch, audience and paylo
   assert.equal(await env.CATALOG.get(currentKey), null);
 });
 
+test('HTML keeps its tested bytes on browser navigations and negotiates compression', async t => {
+  const env = await store(t);
+  assert.equal((await worker.fetch(await release(original), env)).status, 200);
+  for (const host of ['getfritz.app', 'hancho.app']) {
+    const get = (encoding, extra = {}) => worker.fetch(new Request(`https://${host}/catalog`, {
+      headers: { Accept: 'text/html', 'Accept-Encoding': encoding, ...extra },
+    }), env);
+    const plain = await get('gzip;q=0, identity');
+    assert.equal(plain.headers.get('Content-Encoding'), null);
+    assert.match(plain.headers.get('Cache-Control'), /\bno-transform\b/);
+    assert.equal(plain.headers.get('Vary'), 'Accept-Encoding');
+    const compressed = await get('br, gzip, deflate');
+    assert.equal(compressed.headers.get('Content-Encoding'), 'gzip');
+    assert.equal(compressed.headers.get('ETag'), 'W/' + plain.headers.get('ETag'));
+    // Workers applies the requested encoding at the network boundary.
+    assert.equal(await compressed.text(), await plain.text());
+    const cached = await get('gzip', { 'If-None-Match': compressed.headers.get('ETag') });
+    assert.equal(cached.status, 304);
+    assert.equal(cached.headers.get('ETag'), compressed.headers.get('ETag'));
+  }
+});
+
 test('both sites switch together, retain old assets and survive interrupted or stale publishes', async t => {
   const env = await store(t);
   const publish = async (bundle, overrides) => worker.fetch(await release(bundle, overrides), env);
