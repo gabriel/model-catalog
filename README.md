@@ -28,6 +28,14 @@ Keep IDs and filenames stable for saved chats. Give different weights their own 
 
 For a verified hardware run, add `hardware_verifications` only on the exact pin. Copy its tested digest to `weights_sha256`. Group results by chip, installed RAM, date and allocated window. For each app and KV cache, pair the lowest available system memory in a completed run with the starting memory of that same run, rounded to two decimals in GiB. Omit interrupted runs. The first group supplies the compact label. Hardware results are independent of streaming and cancellation verification, tool tests and live admission decisions.
 
+Both native chat feeds carry the optional `local_evaluation` on the tested download.
+The [Fritz report](https://github.com/gabriel/fritz/blob/main/evals/results/2026-12-14-local-models.md)
+documents one run. `LocalModelEvaluation.chatChecksPassed` counts the handoff,
+revision and departure tasks in that suite. File actions require tools and are
+excluded. Zero means that no chat task passed. Missing results and unfamiliar
+suites have no score. Keep these checks separate from hardware fit and runtime
+verification. Remove the evaluation if the weights change.
+
 ## Develop
 
 Use Node 24, Rust with Cargo, Python 3.12 and Swift 6. Pinned command-line tools are listed in `mise.toml`.

@@ -38,6 +38,7 @@ final class NativeV1CompatibilityTests: XCTestCase {
         let quantized_kv_cache_recommended_through_gb: Int?
         let kv_cache_estimate: KVCacheEstimate?
         let hardware_verifications: [LocalModelVerification]?
+        let local_evaluation: LocalModelEvaluation?
     }
 
     private struct Listing: Decodable {
@@ -132,7 +133,9 @@ final class NativeV1CompatibilityTests: XCTestCase {
         XCTAssertEqual(fritz.catalog_version, version)
         XCTAssertEqual(try read("hancho-v1.json", Version.self).catalog_version, version)
         XCTAssertFalse(hancho.models.isEmpty)
+        let evaluations = Dictionary(uniqueKeysWithValues: fritz.local_chat.models.map { ($0.id, $0.local_evaluation) })
         for pin in hancho.models {
+            XCTAssertEqual(pin.local_evaluation, try XCTUnwrap(evaluations[pin.id]), pin.id)
             XCTAssertNotNil(pin.file, pin.id)
             XCTAssertNotNil(pin.context, pin.id)
         }
