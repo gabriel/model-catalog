@@ -24,12 +24,13 @@ fn selection_preserves_only_supported_pins_and_their_verified_measurements() {
             "sha256",
             "file",
             "hardware_verifications",
+            "local_evaluation",
             "kv_cache_estimate",
         ] {
             assert_eq!(model[name], pin[name], "{} {name}", model["id"]);
         }
         assert_eq!(model["context"], pin["limit"]["context"]);
-        assert!(model.get("local_evaluation").is_none());
+        assert!(model.get("benchmark_score").is_none());
         count += 1;
     }
     assert_eq!(selection.len(), count);

@@ -47,3 +47,16 @@ public struct LocalModelVerification: Decodable, Equatable, Sendable {
         case contextTokens = "context_tokens"
     }
 }
+
+/// One Fritz run on this exact pin. Only the three conversation tasks in
+/// the December suite are comparable across chat hosts. The other two
+/// require file tools. New suites need their own interpretation.
+public struct LocalModelEvaluation: Decodable, Equatable, Sendable {
+    public let suite: String
+    private let passed: Set<String>
+
+    public var chatChecksPassed: Int? {
+        guard suite == "2026-12-14" else { return nil }
+        return passed.intersection(["handoff", "revision", "departure"]).count
+    }
+}

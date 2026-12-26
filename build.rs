@@ -55,6 +55,7 @@ fn main() {
             "capability_tests",
             "runtime_verified",
             "hardware_verifications",
+            "local_evaluation",
             "quantized_kv_cache_recommended_through_gb",
             "reasoning_options",
         ] {
