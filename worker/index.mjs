@@ -1,5 +1,5 @@
 import { publish } from './publish.mjs';
-import { currentKey, objectKey, publishURL, stylesAndScript } from './snapshot.mjs';
+import { currentKey, nativeFiles, objectKey, publishURL, stylesAndScript } from './snapshot.mjs';
 
 const types = {
   html: 'text/html', json: 'application/json', mjs: 'text/javascript', css: 'text/css',
@@ -9,6 +9,7 @@ function fileFor(host, path) {
   const fritz = host === 'getfritz.app';
   if (host === 'fritz.rel.me' && path === '/supported-models.json') return 'supported-models.json';
   if (!fritz && host !== 'hancho.app') return null;
+  if (path === '/catalog/native-v1.json') return fritz ? 'fritz-v1.json' : 'hancho-v1.json';
   if (['/catalog', '/catalog/', '/catalog.html'].includes(path)) return fritz ? 'fritz.html' : 'hancho.html';
   if (path === '/catalog.css' || path === '/catalog.mjs') return path.slice(1);
   if (fritz && path === '/supported-models.json') return 'supported-models.json';
@@ -19,7 +20,7 @@ function fileFor(host, path) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.href === publishURL) return publish(request, env.CATALOG);
+    if (url.href === publishURL) return publish(request, env.CATALOG, env.CATALOG_SIGNING_KEY);
     const file = fileFor(url.hostname, url.pathname);
     if (!file) return new Response('Not found', { status: 404 });
     if (!['GET', 'HEAD'].includes(request.method)) {
@@ -31,6 +32,9 @@ export default {
     const version = url.searchParams.get('v');
     const immutable = stylesAndScript.includes(file) && /^[a-f0-9]{64}$/.test(version);
     const hash = immutable ? version : snapshot.files[file];
+    if (!hash || (nativeFiles.includes(file) && !snapshot.signatures?.[file])) {
+      return new Response('Catalog unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+    }
     const key = objectKey(hash, file);
     const etag = `"${hash}"`;
     const headers = {
@@ -42,6 +46,11 @@ export default {
       'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
       ETag: etag,
     };
+    if (nativeFiles.includes(file)) {
+      headers['X-Catalog-Signature'] = snapshot.signatures[file];
+      headers['Access-Control-Expose-Headers'] += ', X-Catalog-Signature';
+      headers['Cache-Control'] = 'private, no-cache, must-revalidate';
+    }
     if (file.endsWith('.html')) {
       // Browser navigations can otherwise receive an injected script blocked by
       // our CSP, changing the page after we computed the hash. Workers can gzip

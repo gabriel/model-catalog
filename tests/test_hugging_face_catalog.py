@@ -1,5 +1,6 @@
 """Offline tests for the normal catalog refresh against a synthetic public Hub."""
 import datetime
+import copy
 import io
 import json
 import os
@@ -144,6 +145,24 @@ class HubRefreshTests(unittest.TestCase):
                     with self.assertRaisesRegex(SystemExit, "split"):
                         main()
                     self.assertEqual(json.loads(path.read_text()), catalog)
+
+
+class InstalledFilesTests(unittest.TestCase):
+    def test_new_pins_and_metadata_are_allowed_but_existing_files_are_stable(self):
+        check = runpy.run_path(str(SCRIPT))["check_installed_files"]
+        source = {"local_chat": {"models": [{"id": "original", "file": "one.gguf",
+                    "size": 10, "sha256": "a" * 64}]}, "local_decision": {"models": []}}
+        updated = copy.deepcopy(source)
+        row = updated["local_chat"]["models"][0]
+        updated["local_chat"]["models"].append(dict(row, id="new", file="new.gguf"))
+        row["description"] = "Corrected metadata"
+        check(source, updated)
+        row["sha256"] = "b" * 64
+        with self.assertRaisesRegex(SystemExit, "new ID"):
+            check(source, updated)
+        updated["local_chat"]["models"].pop(0)
+        with self.assertRaisesRegex(SystemExit, "saved chats"):
+            check(source, updated)
 
 
 if __name__ == "__main__":

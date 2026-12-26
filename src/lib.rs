@@ -1,4 +1,7 @@
-//! Compile-time catalog data. Hosts can link only the chat subset.
+//! A bundled baseline and authenticated, data-only updates for native hosts.
+pub mod updates;
+pub const BUNDLED_VERSION: u64 = include!(concat!(env!("OUT_DIR"), "/catalog-version.rs"));
+
 #[cfg(feature = "full")]
 pub const JSON: &str = include_str!("../Sources/ModelCatalog/ModelCatalog.json");
 

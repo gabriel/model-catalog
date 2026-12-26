@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { catalog, hanchoFeed, renderFritz, renderHancho } from './render.mjs';
 import { hashes } from '../worker/snapshot.mjs';
+import { nativeFeeds } from './native.mjs';
 
 const chat = JSON.parse(execFileSync('cargo',
   ['run', '--quiet', '--locked', '--no-default-features', '--features', 'chat', '--bin', 'export-chat'],
@@ -17,6 +18,9 @@ files['fritz.html'] = renderFritz(assets);
 files['hancho.html'] = renderHancho(chat, assets);
 files['supported-models.json'] = JSON.stringify(catalog, null, 2) + '\n';
 files['models.json'] = JSON.stringify(hanchoFeed(chat), null, 2) + '\n';
+for (const [app, feed] of Object.entries(nativeFeeds(catalog, chat))) {
+  files[`${app}-v1.json`] = JSON.stringify(feed) + '\n';
+}
 mkdirSync('dist', { recursive: true });
 for (const [name, value] of Object.entries(files)) writeFileSync(`dist/${name}`, value);
 console.log(`Catalog ${catalog.catalog_version} · ${chat.length} in-process models`);

@@ -587,6 +587,23 @@ def import_info(upstream, previous):
     return previous | providers
 
 
+def check_installed_files(before, after):
+    """Saved chats and already-installed files must keep their original identity."""
+    for section in ("local_chat", "local_decision"):
+        next_pins = {m["id"]: m for m in after[section]["models"]}
+        for old in before[section]["models"]:
+            model = old["id"]
+            new = next_pins.get(model)
+            if new is None:
+                raise SystemExit(f"Keep {model} for saved chats. Mark it archived or unavailable.")
+            def artifacts(entry):
+                return sorted((f["file"], f["size"], f["sha256"]) for f in entry.get("files", [entry]))
+            if artifacts(old) != artifacts(new) or any(
+                old.get(k) != new.get(k) for k in ("architecture", "engine", "entry_file")
+            ):
+                raise SystemExit(f"Use a new ID and filenames for different weights or an engine change to {model}")
+
+
 def check_version(base):
     before = json.loads(subprocess.check_output(["git", "show", f"{base}:{CATALOG}"], cwd=ROOT))
     after = json.loads((ROOT / CATALOG).read_text())
@@ -599,6 +616,7 @@ def check_version(base):
         previous = 0
     if current < previous or (before != after and current <= previous):
         raise SystemExit(f"Increase catalog_version above {previous} when changing the model catalog")
+    check_installed_files(before, after)
 
 
 def main():
