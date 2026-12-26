@@ -38,10 +38,12 @@ python3 -m unittest discover -s tests
 cargo fmt --all --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
-swift test
 npm test
 cargo run --locked --bin check-native
+CATALOG_FEED_DIR="$PWD/dist" swift test
 ```
+
+Before publishing, Rust checks the pins and Swift decodes both generated native files using the [v1 client formats](tests/ModelCatalogTests/NativeV1CompatibilityTests.swift). Keep these checks compatible with installed apps. If a newer client needs a different enum value or field type, preserve the v1 representation and introduce a separately versioned feed.
 
 `npm test` generates `dist/` before checking both websites and the publishing Worker with local R2 storage. `npm run build` generates the files alone. The renderer accepts the selected native pins for Hancho. Each site supplies its own branding, navigation, fonts and links. Runtime code, provider credentials, release feeds and app signing stay in the application repositories.
 
