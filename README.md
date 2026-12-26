@@ -8,6 +8,7 @@
 | --- | --- |
 | Fritz | Swift `ModelCatalog` with `PinnedCatalog.data()` and `PinnedCatalog.decode(_:)`, Rust `model_catalog::JSON` with feature `full` |
 | Local chat hosts | Swift `ModelCatalogTypes` with cache estimates and hardware measurements, Rust `model_catalog::CHAT_MODELS` with feature `chat` |
+| Live updates | Swift `ModelCatalogUpdates` for authenticated downloads and offline storage, Rust `model_catalog::updates` for independent runtime checks |
 | Fritz website | [Complete JSON](https://getfritz.app/supported-models.json) and local and remote tables |
 | Hancho website | [Local chat JSON](https://hancho.app/models.json) and the matching in-process downloads |
 
@@ -17,7 +18,13 @@ The Swift products and the Rust crate come from this repository. Pin both to the
 
 1. Edit the source JSON or run `python3 scripts/update-model-catalog.py --help` to choose a refresh. Review upstream data and keep capability decisions explicit. For Hugging Face imports set `FRITZ_LLAMA_SOURCE` to the llama.cpp checkout pinned by the consuming runtime. The importer's `--input` option accepts a saved Models.dev response.
 2. Increase `catalog_version` on a data change and set `generated_at` to the current UTC timestamp. The importer handles both. Keep older provider IDs needed by saved conversations.
-3. Run the checks below and open a PR. After merge, CI publishes both web views from the same tested files. Apps continue using their selected revision for downloads, capabilities and runtime behavior.
+3. Run the checks below and open a PR. After merge, CI publishes both websites and the signed app feeds from the same tested files. Installed apps with update support can adopt compatible models and metadata independently of app releases.
+
+## Native updates
+
+The bundled snapshot is an offline baseline. New runtime support still ships in an app build. The first updating clients use [Fritz v1](https://getfritz.app/catalog/native-v1.json) and [Hancho v1](https://hancho.app/catalog/native-v1.json). Each signed release binds the app name, native schema, catalog version and payload. Hancho gets only its in-process GGUF selection. Clients retain a validated local copy, ignore older versions and recheck the signature on disk. The feed contains metadata. Weights download only on explicit installation.
+
+Keep IDs and filenames stable for saved chats. Give different weights their own ID and filenames. Use `archived` to retire listings and `status: "unavailable"` to block incompatible chat pins. For models that require a new runtime, set `minimum_native_runtime` above 1. The v1 publisher also checks the [architecture and quantization list](native-v1.json) derived from the first clients' llama.cpp revision. Maintain this compatibility contract when adding future channels. See [signing and recovery](docs/publishing.md).
 
 For a verified hardware run, add `hardware_verifications` only on the exact pin. Copy its tested digest to `weights_sha256`. Group results by chip, installed RAM, date and allocated window. For each app and KV cache, pair the lowest available system memory in a completed run with the starting memory of that same run, rounded to two decimals in GiB. Omit interrupted runs. The first group supplies the compact label. Hardware results are independent of streaming and cancellation verification, tool tests and live admission decisions.
 
@@ -33,6 +40,7 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 swift test
 npm test
+cargo run --locked --bin check-native
 ```
 
 `npm test` generates `dist/` before checking both websites and the publishing Worker with local R2 storage. `npm run build` generates the files alone. The renderer accepts the selected native pins for Hancho. Each site supplies its own branding, navigation, fonts and links. Runtime code, provider credentials, release feeds and app signing stay in the application repositories.

@@ -1,6 +1,7 @@
 // The same file list and digest algorithm are used by the build, deploy job and Worker.
 export const stylesAndScript = ['catalog.css', 'catalog.mjs', 'hancho-catalog.css'];
-export const files = [...stylesAndScript, 'fritz.html', 'hancho.html', 'supported-models.json', 'models.json'];
+export const nativeFiles = ['fritz-v1.json', 'hancho-v1.json'];
+export const files = [...stylesAndScript, 'fritz.html', 'hancho.html', 'supported-models.json', 'models.json', ...nativeFiles];
 export const currentKey = 'current.json';
 export const publishURL = 'https://getfritz.app/catalog/_publish';
 

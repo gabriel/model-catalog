@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import { setTimeout as pause } from 'node:timers/promises';
+import { readFileSync } from 'node:fs';
 import { readBundle } from './bundle.mjs';
 import { digest } from '../worker/snapshot.mjs';
 
 const bundle = readBundle();
+const publicKey = await crypto.subtle.importKey('raw',
+  readFileSync(new URL('../Sources/ModelCatalogUpdates/catalog-key.bin', import.meta.url)), 'Ed25519', false, ['verify']);
 const version = String(JSON.parse(bundle['supported-models.json']).catalog_version);
 const routes = {
-  'getfritz.app': { catalog: 'fritz.html', 'supported-models.json': 'supported-models.json' },
-  'hancho.app': { catalog: 'hancho.html', 'models.json': 'models.json', 'hancho-catalog.css': 'hancho-catalog.css' },
+  'getfritz.app': { catalog: 'fritz.html', 'supported-models.json': 'supported-models.json', 'catalog/native-v1.json': 'fritz-v1.json' },
+  'hancho.app': { catalog: 'hancho.html', 'models.json': 'models.json', 'hancho-catalog.css': 'hancho-catalog.css', 'catalog/native-v1.json': 'hancho-v1.json' },
   'fritz.rel.me': { 'supported-models.json': 'supported-models.json' },
 };
 async function check() {
@@ -32,7 +35,12 @@ async function check() {
       assert.match(revision, /^[0-9a-f]{40}$/, url.href);
       if (process.env.GITHUB_SHA) assert.equal(revision, process.env.GITHUB_SHA, url.href);
       revisions.add(revision);
-      assert.equal(await digest(await response.text()), hash, url.href);
+      const bytes = await response.arrayBuffer();
+      assert.equal(await digest(new TextDecoder().decode(bytes)), hash, url.href);
+      if (path === 'catalog/native-v1.json') {
+        const signature = Buffer.from(response.headers.get('X-Catalog-Signature') ?? '', 'base64');
+        assert.ok(await crypto.subtle.verify('Ed25519', publicKey, signature, bytes), url.href);
+      }
       if (path.endsWith('.json')) {
         const conditional = await fetch(url, {
           headers: { 'If-None-Match': response.headers.get('ETag') }, signal: AbortSignal.timeout(15000),

@@ -4,12 +4,15 @@ use serde_json::{json, Value};
 use std::{collections::HashSet, env, fs, path::PathBuf};
 
 fn main() {
-    if env::var_os("CARGO_FEATURE_CHAT").is_none() {
-        return;
-    }
     let catalog = "Sources/ModelCatalog/ModelCatalog.json";
     println!("cargo:rerun-if-changed={catalog}");
     let source: Value = serde_json::from_slice(&fs::read(catalog).unwrap()).unwrap();
+    let version = source["catalog_version"].as_u64().unwrap();
+    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    fs::write(out.join("catalog-version.rs"), version.to_string()).unwrap();
+    if env::var_os("CARGO_FEATURE_CHAT").is_none() {
+        return;
+    }
     let mut ids = HashSet::new();
     let mut pins = Vec::new();
     for model in source["local_chat"]["models"].as_array().unwrap() {
@@ -62,6 +65,6 @@ fn main() {
         pins.push(pin);
     }
     assert!(!pins.is_empty(), "No local GGUF chat models");
-    let path = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("chat-models.json");
+    let path = out.join("chat-models.json");
     fs::write(path, serde_json::to_vec(&pins).unwrap()).unwrap();
 }

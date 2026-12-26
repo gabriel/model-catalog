@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { hashes, currentKey, digest, files, objectKey, publishURL } from './snapshot.mjs';
+import { hashes, currentKey, digest, files, nativeFiles, objectKey, publishURL } from './snapshot.mjs';
 
 const issuer = 'https://token.actions.githubusercontent.com';
 const keys = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks`));
@@ -24,7 +24,20 @@ async function identity(token, hash) {
   return { revision: payload.sha, run };
 }
 
-export async function publish(request, bucket) {
+// Only sign authenticated, complete main-branch releases. Bind the audience,
+// schema, and version inside the signed bytes so a cached file stands alone.
+async function signNative(bundle, secret) {
+  const pkcs8 = Uint8Array.from(atob(secret), byte => byte.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', pkcs8, 'Ed25519', false, ['sign']);
+  const signatures = {};
+  for (const file of nativeFiles) {
+    const signature = await crypto.subtle.sign('Ed25519', key, new TextEncoder().encode(bundle[file]));
+    signatures[file] = btoa(String.fromCharCode(...new Uint8Array(signature)));
+  }
+  return signatures;
+}
+
+export async function publish(request, bucket, signingKey) {
   if (request.method !== 'PUT') return error('Method not allowed', 405);
   const token = /^Bearer ([^\s]+)$/.exec(request.headers.get('Authorization'))?.[1];
   const hash = request.headers.get('X-Catalog-Digest');
@@ -42,6 +55,12 @@ export async function publish(request, bucket) {
     if (Object.keys(bundle).length !== files.length ||
       files.some(file => typeof bundle[file] !== 'string' || !bundle[file])) throw new Error();
     version = JSON.parse(bundle['supported-models.json']).catalog_version;
+    for (const file of nativeFiles) {
+      const feed = JSON.parse(bundle[file]);
+      if (feed.native_schema !== 1 || feed.catalog_version !== version ||
+          file !== `${feed.native_feed}-v1.json` || new TextEncoder().encode(bundle[file]).length > 8 * 1024 * 1024 ||
+          !(feed.native_feed === 'hancho' ? feed.models : feed.local_chat?.models)?.length) throw new Error();
+    }
     if (!Number.isSafeInteger(version) || version < 1 || !JSON.parse(bundle['models.json']).length ||
       !['fritz.html', 'hancho.html'].every(name => bundle[name].includes(`>Version ${version}</span>`))) throw new Error();
   } catch {
@@ -57,6 +76,15 @@ export async function publish(request, bucket) {
   const full = 'supported-models.json';
   if (active?.version === version && active.files[full] !== snapshot.files[full]) {
     return error('Increase the catalog version before changing model data', 409);
+  }
+  if (active?.version === version && nativeFiles.some(name =>
+    active.files[name] && active.files[name] !== snapshot.files[name])) {
+    return error('Increase the catalog version before changing a native feed', 409);
+  }
+  try {
+    snapshot.signatures = await signNative(bundle, signingKey);
+  } catch {
+    return error('Catalog signing unavailable', 503);
   }
   // Stage immutable objects first. A failed or superseded run cannot expose a partial pair.
   await Promise.all(files.map(name => bucket.put(objectKey(snapshot.files[name], name), bundle[name])));

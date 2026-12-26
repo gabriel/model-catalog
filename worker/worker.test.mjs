@@ -7,6 +7,8 @@ import { currentKey, digest, publishURL } from './snapshot.mjs';
 import { readBundle } from '../scripts/bundle.mjs';
 
 const original = readBundle();
+const signing = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']);
+const signingSecret = Buffer.from(await crypto.subtle.exportKey('pkcs8', signing.privateKey)).toString('base64');
 const issuer = 'https://token.actions.githubusercontent.com';
 const { publicKey, privateKey } = await generateKeyPair('RS256');
 const jwk = { ...await exportJWK(publicKey), kid: 'ci', alg: 'RS256' };
@@ -34,7 +36,7 @@ async function store(t) {
     assert.equal(String(url), issuer + '/.well-known/jwks');
     return Response.json({ keys: [jwk] });
   });
-  return env;
+  return { CATALOG: env.CATALOG, CATALOG_SIGNING_KEY: signingSecret };
 }
 
 test('publication requires this repository, workflow, branch, audience and payload', async t => {
@@ -86,7 +88,7 @@ test('both sites switch together, retain old assets and survive interrupted or s
   const stale = { ...original, 'supported-models.json': original['supported-models.json'].replace('Apple M2 Pro', 'Other Mac') };
   assert.equal((await publish(stale, update)).status, 409);
   const put = env.CATALOG.put.bind(env.CATALOG);
-  const failing = { CATALOG: {
+  const failing = { ...env, CATALOG: {
     get: env.CATALOG.get.bind(env.CATALOG),
     put: (key, ...args) => {
       if (key.endsWith('/hancho.html')) throw new Error('interrupted write');
@@ -114,5 +116,27 @@ test('both sites switch together, retain old assets and survive interrupted or s
   for (const path of ['hancho.app/supported-models.json', 'getfritz.app/models.json', 'getfritz.app/updates/private',
     'getfritz.app/appcast.xml', 'hancho.app/download', 'hancho.app/catalog/hidden']) {
     assert.equal((await get(path)).status, 404);
+  }
+});
+
+test('native snapshots verify independently, are app-specific and never switch without signatures', async t => {
+  const env = await store(t);
+  const publish = async (bundle, secret) => worker.fetch(await release(bundle), { ...env, CATALOG_SIGNING_KEY: secret });
+  assert.equal((await publish(original, 'bad key')).status, 503);
+  assert.equal(await env.CATALOG.get(currentKey), null);
+  assert.equal((await publish({ ...original, 'hancho-v1.json': original['fritz-v1.json'] }, signingSecret)).status, 400);
+  assert.equal((await publish(original, signingSecret)).status, 200);
+  for (const [host, app] of [['getfritz.app', 'fritz'], ['hancho.app', 'hancho']]) {
+    const url = `https://${host}/catalog/native-v1.json`;
+    const response = await worker.fetch(new Request(url), env);
+    assert.equal(response.status, 200);
+    const signature = Buffer.from(response.headers.get('X-Catalog-Signature'), 'base64');
+    const bytes = await response.arrayBuffer();
+    assert.ok(await crypto.subtle.verify('Ed25519', signing.publicKey, signature, bytes));
+    assert.equal(JSON.parse(new TextDecoder().decode(bytes)).native_feed, app);
+    new Uint8Array(bytes)[0] ^= 1;
+    assert.equal(await crypto.subtle.verify('Ed25519', signing.publicKey, signature, bytes), false);
+    const cached = await worker.fetch(new Request(url, { headers: { 'If-None-Match': response.headers.get('etag') } }), env);
+    assert.equal(cached.status, 304);
   }
 });
