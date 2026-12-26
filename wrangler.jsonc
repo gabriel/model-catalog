@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "model-catalog",
+  "main": "./worker/index.mjs",
+  "compatibility_date": "2026-05-15",
+  "workers_dev": false,
+  "preview_urls": false,
+  "r2_buckets": [
+    { "binding": "CATALOG", "bucket_name": "fritz-hancho-model-catalog" }
+  ],
+  "routes": [
+    { "pattern": "getfritz.app/catalog*", "zone_name": "getfritz.app" },
+    { "pattern": "getfritz.app/supported-models.json*", "zone_name": "getfritz.app" },
+    { "pattern": "fritz.rel.me/supported-models.json*", "zone_name": "rel.me" },
+    { "pattern": "hancho.app/catalog*", "zone_name": "hancho.app" },
+    { "pattern": "hancho.app/hancho-catalog.css*", "zone_name": "hancho.app" },
+    { "pattern": "hancho.app/models.json*", "zone_name": "hancho.app" }
+  ]
+}

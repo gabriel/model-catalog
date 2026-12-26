@@ -1,0 +1,25 @@
+[package]
+name = "model-catalog"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.83"
+description = "Pinned model metadata and the in-process GGUF selection for Fritz and Hancho"
+license = "AGPL-3.0-only"
+repository = "https://github.com/gabriel/model-catalog"
+publish = false
+
+[features]
+default = ["full", "chat"]
+full = []
+chat = []
+
+[[bin]]
+name = "export-chat"
+path = "src/main.rs"
+required-features = ["chat"]
+
+[build-dependencies]
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"

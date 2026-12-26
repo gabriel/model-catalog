@@ -1,0 +1,49 @@
+public struct KVCacheEstimate: Decodable, Equatable, Sendable {
+    public let tokens: UInt32
+    public let standardBytes: UInt64
+    public let quantizedBytes: UInt64?
+
+    private enum CodingKeys: String, CodingKey {
+        case tokens
+        case standardBytes = "standard_bytes"
+        case quantizedBytes = "quantized_bytes"
+    }
+}
+
+/// Observations for one GGUF on a named Mac configuration, independent of the
+/// live memory budget, catalog estimate and streaming/cancellation checks.
+public struct LocalModelVerification: Decodable, Equatable, Sendable {
+    public struct Measurement: Decodable, Equatable, Sendable {
+        public enum Cache: String, Decodable, Sendable {
+            case standard
+            case q8 = "q8_0"
+        }
+
+        public let app: String
+        public let kvCache: Cache
+        public let startAvailableGiB: Double
+        public let minimumAvailableGiB: Double
+
+        private enum CodingKeys: String, CodingKey {
+            case app
+            case kvCache = "kv_cache"
+            case startAvailableGiB = "start_available_gib"
+            case minimumAvailableGiB = "minimum_available_gib"
+        }
+    }
+
+    public let chip: String
+    public let memoryGB: Int
+    public let verifiedAt: String
+    public let contextTokens: UInt32
+    public let measurements: [Measurement]
+
+    public var minimumAvailableGiB: Double? { measurements.map(\.minimumAvailableGiB).min() }
+
+    private enum CodingKeys: String, CodingKey {
+        case chip, measurements
+        case memoryGB = "memory_gb"
+        case verifiedAt = "verified_at"
+        case contextTokens = "context_tokens"
+    }
+}
