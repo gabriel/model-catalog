@@ -42,6 +42,18 @@ export default {
       'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
       ETag: etag,
     };
+    if (file.endsWith('.html')) {
+      // Browser navigations can otherwise receive an injected script blocked by
+      // our CSP, changing the page after we computed the hash. Workers can gzip
+      // the original HTML even when the edge must leave the response alone.
+      headers['Cache-Control'] += ', no-transform';
+      headers.Vary = 'Accept-Encoding';
+      const accepted = request.cf?.clientAcceptEncoding ?? request.headers.get('Accept-Encoding') ?? '';
+      if (accepted.split(',').some(value => value.trim().toLowerCase() === 'gzip')) {
+        headers['Content-Encoding'] = 'gzip';
+        headers.ETag = 'W/' + etag;
+      }
+    }
     const validators = request.headers.get('If-None-Match')?.split(',').map(tag => tag.trim().replace(/^W\//, ''));
     if (validators?.includes('*') || validators?.includes(etag)) {
       if (hash !== snapshot.files[file] && !await env.CATALOG.head(key)) return new Response('Not found', { status: 404 });
