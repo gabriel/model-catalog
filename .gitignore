@@ -1,0 +1,11 @@
+.build/
+.swiftpm/
+.DS_Store
+.wrangler/
+node_modules/
+target/
+dist/
+__pycache__/
+*.pyc
+.dev.vars*
+.env*

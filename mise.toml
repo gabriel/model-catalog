@@ -1,0 +1,4 @@
+[tools]
+node = "24.22.2"
+rust = { version = "1.100.0", profile = "minimal", components = ["rustfmt", "clippy"] }
+python = "3.12.14"

@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { exportJWK, generateKeyPair, SignJWT } from 'jose';
+import { getPlatformProxy } from 'wrangler';
+import worker from './index.mjs';
+import { currentKey, digest, publishURL } from './snapshot.mjs';
+import { readBundle } from '../scripts/bundle.mjs';
+
+const original = readBundle();
+const issuer = 'https://token.actions.githubusercontent.com';
+const { publicKey, privateKey } = await generateKeyPair('RS256');
+const jwk = { ...await exportJWK(publicKey), kid: 'ci', alg: 'RS256' };
+const revision = 'a'.repeat(40);
+const claims = {
+  repository: 'gabriel/model-catalog', repository_id: '1512028762', repository_owner_id: '2669',
+  ref: 'refs/heads/main', event_name: 'push', run_number: '4', sha: revision, workflow_sha: revision,
+  workflow_ref: 'gabriel/model-catalog/.github/workflows/catalog.yml@refs/heads/main',
+};
+
+async function release(bundle, overrides = {}, signedBody = bundle) {
+  const body = JSON.stringify(bundle);
+  const hash = await digest(JSON.stringify(signedBody));
+  const token = await new SignJWT({ ...claims, ...overrides }).setProtectedHeader({ alg: 'RS256', kid: 'ci' })
+    .setIssuer(issuer).setAudience(`${publishURL}#${hash}`).setIssuedAt().setExpirationTime('2m').sign(privateKey);
+  return new Request(publishURL, { method: 'PUT', body, headers: {
+    Authorization: `Bearer ${token}`, 'Content-Length': String(Buffer.byteLength(body)), 'X-Catalog-Digest': hash,
+  } });
+}
+
+async function store(t) {
+  const { env, dispose } = await getPlatformProxy({ persist: false, remoteBindings: false });
+  t.after(dispose);
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.equal(String(url), issuer + '/.well-known/jwks');
+    return Response.json({ keys: [jwk] });
+  });
+  return env;
+}
+
+test('publication requires this repository, workflow, branch, audience and payload', async t => {
+  const env = await store(t);
+  const publish = req => worker.fetch(req, env);
+  assert.equal((await publish(new Request(publishURL, { method: 'PUT' }))).status, 401);
+  for (const override of [{ repository_id: '42' }, { repository_owner_id: '0' }, { ref: 'refs/heads/other' },
+    { event_name: 'pull_request' }, { workflow_ref: 'untrusted' }, { workflow_sha: 'b'.repeat(40) }]) {
+    assert.equal((await publish(await release({}, override))).status, 403);
+  }
+  assert.equal((await publish(await release({ changed: true }, {}, {}))).status, 400);
+  assert.equal((await publish(await release({ 'fritz.html': 'partial' }))).status, 400);
+  assert.equal(await env.CATALOG.get(currentKey), null);
+});
+
+test('both sites switch together, retain old assets and survive interrupted or stale publishes', async t => {
+  const env = await store(t);
+  const publish = async (bundle, overrides) => worker.fetch(await release(bundle, overrides), env);
+  const get = (path, init) => worker.fetch(new Request(`https://${path}`, init), env);
+  const first = await publish(original);
+  assert.equal(first.status, 200);
+  const initial = await first.json();
+  assert.equal((await publish(original)).status, 200);
+  const next = { ...original, 'catalog.css': '/* next */' };
+  const newRevision = 'b'.repeat(40);
+  const update = { run_number: '5', sha: newRevision, workflow_sha: newRevision };
+  const stale = { ...original, 'supported-models.json': original['supported-models.json'].replace('Apple M2 Pro', 'Other Mac') };
+  assert.equal((await publish(stale, update)).status, 409);
+  const put = env.CATALOG.put.bind(env.CATALOG);
+  const failing = { CATALOG: {
+    get: env.CATALOG.get.bind(env.CATALOG),
+    put: (key, ...args) => {
+      if (key.endsWith('/hancho.html')) throw new Error('interrupted write');
+      return put(key, ...args);
+    },
+  } };
+  await assert.rejects(worker.fetch(await release(next, update), failing), /interrupted write/);
+  assert.equal((await get('getfritz.app/catalog')).headers.get('X-Catalog-Revision'), revision);
+  assert.equal((await get('hancho.app/catalog')).headers.get('X-Catalog-Revision'), revision);
+  assert.equal((await publish(next, update)).status, 200);
+  assert.equal((await publish(original)).status, 409);
+  for (const [path, file] of [
+    ['getfritz.app/catalog', 'fritz.html'], ['hancho.app/catalog/', 'hancho.html'],
+    ['getfritz.app/supported-models.json', 'supported-models.json'],
+    ['fritz.rel.me/supported-models.json', 'supported-models.json'], ['hancho.app/models.json', 'models.json'],
+  ]) {
+    const response = await get(path);
+    assert.equal(response.headers.get('X-Catalog-Revision'), newRevision);
+    assert.equal(await response.text(), original[file]);
+    assert.equal(response.headers.get('etag'), `"${await digest(original[file])}"`);
+    assert.equal((await get(path, { method: 'POST' })).status, 405);
+  }
+  assert.equal(await (await get('hancho.app/catalog.css')).text(), next['catalog.css']);
+  assert.equal(await (await get('hancho.app/catalog.css?v=' + initial.files['catalog.css'])).text(), original['catalog.css']);
+  for (const path of ['hancho.app/supported-models.json', 'getfritz.app/models.json', 'getfritz.app/updates/private',
+    'getfritz.app/appcast.xml', 'hancho.app/download', 'hancho.app/catalog/hidden']) {
+    assert.equal((await get(path)).status, 404);
+  }
+});

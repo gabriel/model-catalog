@@ -1,0 +1,26 @@
+{
+  "name": "@gabriel/model-catalog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./web/render.mjs",
+    "./catalog.json": "./Sources/ModelCatalog/ModelCatalog.json"
+  },
+  "scripts": {
+    "build": "node web/build.mjs",
+    "pretest": "npm run build",
+    "test": "node --test web/*.test.mjs worker/*.test.mjs",
+    "publish:catalog": "node scripts/publish.mjs",
+    "verify:live": "node scripts/verify-live.mjs",
+    "deploy:worker": "wrangler deploy --keep-vars"
+  },
+  "dependencies": {
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.15",
+    "wrangler": "4.166.0"
+  }
+}

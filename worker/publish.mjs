@@ -1,0 +1,68 @@
+import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { hashes, currentKey, digest, files, objectKey, publishURL } from './snapshot.mjs';
+
+const issuer = 'https://token.actions.githubusercontent.com';
+const keys = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks`));
+const repo = 'gabriel/model-catalog';
+const main = 'refs/heads/main';
+const workflow = `${repo}/.github/workflows/catalog.yml@${main}`;
+const error = (message, status) => new Response(message, { status, headers: { 'Cache-Control': 'no-store' } });
+
+// GitHub signs the content digest as part of the audience. The credential can
+// publish only this exact build, only from the reviewed branch and workflow.
+async function identity(token, hash) {
+  const { payload } = await jwtVerify(token, keys, {
+    issuer, audience: `${publishURL}#${hash}`, algorithms: ['RS256'],
+    requiredClaims: ['exp', 'iat', 'sha', 'run_number'], maxTokenAge: '10m', clockTolerance: 5,
+  });
+  const run = Number(payload.run_number);
+  if (payload.repository !== repo || payload.repository_id !== '1512028762'
+    || payload.repository_owner_id !== '2669' || payload.ref !== main
+    || payload.workflow_ref !== workflow || payload.workflow_sha !== payload.sha
+    || !['push', 'workflow_dispatch'].includes(payload.event_name)
+    || !/^[a-f0-9]{40}$/.test(payload.sha) || !Number.isSafeInteger(run) || run <= 0) return null;
+  return { revision: payload.sha, run };
+}
+
+export async function publish(request, bucket) {
+  if (request.method !== 'PUT') return error('Method not allowed', 405);
+  const token = /^Bearer ([^\s]+)$/.exec(request.headers.get('Authorization'))?.[1];
+  const hash = request.headers.get('X-Catalog-Digest');
+  if (!token || !/^[a-f0-9]{64}$/.test(hash)) return error('Missing credentials', 401);
+  const producer = await identity(token, hash).catch(() => null);
+  if (!producer) return error('Unauthorized publication', 403);
+  const length = Number(request.headers.get('Content-Length'));
+  if (!(length > 0 && length <= 16 * 1024 * 1024)) return error('Invalid upload size', 413);
+  const body = await request.text();
+  if (await digest(body) !== hash) return error('Digest mismatch', 400);
+
+  let bundle, version;
+  try {
+    bundle = JSON.parse(body);
+    if (Object.keys(bundle).length !== files.length ||
+      files.some(file => typeof bundle[file] !== 'string' || !bundle[file])) throw new Error();
+    version = JSON.parse(bundle['supported-models.json']).catalog_version;
+    if (!Number.isSafeInteger(version) || version < 1 || !JSON.parse(bundle['models.json']).length ||
+      !['fritz.html', 'hancho.html'].every(name => bundle[name].includes(`>Version ${version}</span>`))) throw new Error();
+  } catch {
+    return error('Invalid catalog snapshot', 400);
+  }
+
+  const current = await bucket.get(currentKey);
+  const active = current && await current.json();
+  if (active?.run === producer.run && active.digest === hash) return Response.json(active);
+  if (active && (active.run >= producer.run || active.version > version)) return error('Outdated catalog', 409);
+
+  const snapshot = { ...producer, version, digest: hash, files: await hashes(bundle) };
+  const full = 'supported-models.json';
+  if (active?.version === version && active.files[full] !== snapshot.files[full]) {
+    return error('Increase the catalog version before changing model data', 409);
+  }
+  // Stage immutable objects first. A failed or superseded run cannot expose a partial pair.
+  await Promise.all(files.map(name => bucket.put(objectKey(snapshot.files[name], name), bundle[name])));
+  const metadata = JSON.stringify(snapshot);
+  await bucket.put(`history/${snapshot.revision}.json`, metadata);
+  const onlyIf = current ? { etagMatches: current.etag } : { etagDoesNotMatch: '*' };
+  if (!await bucket.put(currentKey, metadata, { onlyIf })) return error('Concurrent publication', 409);
+  return Response.json(snapshot);
+}
