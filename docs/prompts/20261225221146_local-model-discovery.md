@@ -17,3 +17,11 @@
 ## Delegated prompt for GPT-6 Luna
 
 > Monitor the ready PR for gabriel/model-catalog branch codex/local-model-discovery in /Users/gabe/.codex/worktrees/4bc9/model-catalog using GPT-6 Luna. Check all automatic PR jobs on the latest head, including both native feeds. Fix failures caused by this change, commit and push necessary corrections, and monitor any new head until green. Work only in this checkout. The prompt is already logged in docs/prompts/20261225221146_local-model-discovery.md. Do not merge, publish, deploy or access secrets. Report final SHA, results and any blocker.
+
+## User follow-up
+
+> Merge all three PRs in dependency order, updating the pins as needed and making sure CI passes after each change.
+
+## Follow-up for GPT-6 Luna
+
+> Recheck every automatic job on the updated head of gabriel/model-catalog#5 as GPT-6 Luna. Work only in /Users/gabe/.codex/worktrees/4bc9/model-catalog. The user requested a dependency-ordered merge. I will merge and verify main after your green report. Fix failures caused by this change, commit and push any necessary corrections, and monitor the new head until green. Do not merge, publish manually, or access secrets. Report the tested SHA and job results or blockers. This delegation is logged in docs/prompts/20261225221146_local-model-discovery.md.
