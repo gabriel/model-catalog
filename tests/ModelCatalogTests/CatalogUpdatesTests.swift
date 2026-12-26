@@ -57,6 +57,25 @@ final class CatalogUpdatesTests: XCTestCase {
         XCTAssertNil(result)
     }
 
+    func testManualRefreshRevalidatesDuringCooldownAndKeepsAutomaticBackoff() async throws {
+        let requests = Requests()
+        let current = try CatalogRelease(signed(45), app: .hancho, publicKey: key.publicKey.rawRepresentation)
+        let newer = try signed(46)
+        let updates = CatalogUpdates(app: .hancho, cacheURL: cache, key: key.publicKey.rawRepresentation) { request in
+            XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), current.etag)
+            await requests.record()
+            return await requests.count == 1 ? nil : newer
+        }
+        let unchanged = try await updates.check(after: 45, current: current)
+        XCTAssertNil(unchanged)
+        let automatic = try await updates.check(after: 45, current: current)
+        XCTAssertNil(automatic)
+        let release = try await updates.check(after: 45, current: current, manual: true)
+        XCTAssertEqual(release?.version, 46)
+        let count = await requests.count
+        XCTAssertEqual(count, 2)
+    }
+
     func testTamperingUnsupportedSchemaAndOtherAudienceCannotReplaceTheGoodCopy() async throws {
         let good = try signed(46, app: "fritz")
         let publicKey = key.publicKey.rawRepresentation
@@ -107,8 +126,12 @@ final class CatalogUpdatesTests: XCTestCase {
         } catch let error as URLError { XCTAssertEqual(error.code, .notConnectedToInternet) }
         let retry = try await updates.check(after: 44, current: release)
         XCTAssertNil(retry)
+        do {
+            _ = try await updates.check(after: 44, current: release, manual: true)
+            XCTFail("Expected a manual retry while offline")
+        } catch let error as URLError { XCTAssertEqual(error.code, .notConnectedToInternet) }
         let count = await requests.count
-        XCTAssertEqual(count, 1)
+        XCTAssertEqual(count, 2)
         XCTAssertEqual(try updates.cached(after: 44)?.version, 45)
     }
 }
