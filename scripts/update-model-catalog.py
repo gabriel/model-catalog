@@ -356,7 +356,7 @@ def hub_variant(file, variants):
     name = file["path"]
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,230}\.gguf", name, re.I):
         return None
-    if re.search(r"mmproj|imatrix|adapter|[-_.]of-\d+|(?:^|[-_.])(mtp|patch|ngram|lora|draft|dspark)(?:[-_.]|$)", name, re.I):
+    if re.search(r"mmproj|imatrix|adapter|[-_.]of-\d+|(?:^|[-_.])(mtp|patch|ngram|lora|draft|dflash|dspark)(?:[-_.]|$)", name, re.I):
         return None
     return next((q for q in variants if name.upper().endswith(("-" + q + ".GGUF", "." + q + ".GGUF"))), None)
 
@@ -371,6 +371,9 @@ def hub_pin(repository, requested, architectures, quantizations):
         raise ValueError("not a public, ungated revision")
     files = hub_json(f"{api}/tree/{revision}?expand=true")
     variants = [*HF_VARIANTS, *sorted(set(quantizations.values()).difference(HF_VARIANTS))]
+    # Meta publishes Muse Glimmer as Q4_K without the llama.cpp size suffix.
+    # Rank it after explicit variants and resolve the type from the GGUF header.
+    variants.append("Q4_K")
     candidates = [(variants.index(q), file["path"], file) for file in files
                   if (q := hub_variant(file, variants)) and (not requested or requested == file["path"])]
     if not candidates:
@@ -393,6 +396,10 @@ def hub_pin(repository, requested, architectures, quantizations):
         raise ValueError("invalid publication commit")
     date = datetime.date.fromisoformat(commit["date"][:10])
     variant = variants[rank]
+    if variant == "Q4_K":
+        variant = quantizations[fields["general.file_type"]]
+        if variant not in ("Q4_K_S", "Q4_K_M"):
+            raise ValueError("Q4_K filename does not match GGUF file type")
     title = re.sub(r"(?i)-gguf$", "", repository.split("/")[1]).replace("_", " ")
     return {
         "id": f"gguf-{digest[:16]}", "name": f"{title} ({variant})", "family": repository.split("/")[0],
