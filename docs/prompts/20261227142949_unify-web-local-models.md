@@ -19,3 +19,7 @@
 ## Delegated verification after the phone layout fix
 
 > Go ahead and commit and push your CSS fix together with my browser and shared-value tests in web/browser.mjs and web/hancho.test.mjs and the updated docs/prompts/20261227142949_unify-web-local-models.md. All 18 local tests passed. Check the new PR head through completion and report results, including the preview artifact. Coordinate with me if another job fails.
+
+## Delegated verification of navigation and filter parity
+
+> As GPT-6 Luna, monitor all applicable checks on the new gabriel/model-catalog#9 head for sticky controls, phone sorting and filter parity in /Users/gabe/.codex/worktrees/157f/model-catalog. Tell me about failures before editing. Coordinate fixes with me, commit and push necessary fixes, and check each replacement head until green. No local GUI or app launches, other repositories, merges or deploys. Return the SHA, checks, run link and preview artifact. This request is already logged.

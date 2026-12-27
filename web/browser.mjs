@@ -91,6 +91,15 @@ for (const site of ['hancho', 'fritz']) {
     const model = local.locator(`[data-model-id="${qwen}"]`);
     assert.equal(await local.locator('th[aria-sort=descending]').textContent(), 'Score');
     await preview(page, site + '-list', 1440);
+    await rows.nth(25).evaluate(row => row.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const toolbar = await local.locator('.local-controls').boundingBox();
+    const heading = await local.locator('thead th').first().boundingBox();
+    assert.ok(Math.abs(toolbar.y) < 1);
+    assert.ok(Math.abs(heading.y - toolbar.height) < 1);
+    await local.locator('th[data-label=Score] button').click();
+    assert.equal(await local.locator('th[aria-sort=ascending]').textContent(), 'Score');
+    assert.ok((await rows.first().boundingBox()).y >= toolbar.height);
+    await local.locator('th[data-label=Score] button').click();
     await model.locator('.score').click();
     assert.equal(await id(active), qwen);
     assert.equal(await details.locator('.benchmarks li').count(), 2);
@@ -155,6 +164,9 @@ for (const site of ['hancho', 'fritz']) {
     assert.ok(await local.locator('.shuffle').isDisabled());
     await preview(page, site + '-mobile', 390);
     await preview(page, site + '-small', 320);
+    await local.locator('.sort-menu').selectOption('Released');
+    assert.ok(await model.locator('.compact-metrics').isVisible());
+    assert.match(await model.locator('.compact-metrics').textContent(), /^Released 2026-12-04/);
   });
 }
 
@@ -187,6 +199,7 @@ test('local comparisons, manual RAM estimates, archive and filters use the same 
   await preview(page, 'hancho-recommendations', 900);
   await local.locator('.runnable').click();
   await local.locator('[name=archive]').click();
+  assert.equal(await page.locator('h1').textContent(), 'Archived Models');
   assert.ok(await rows.count() > 0);
   assert.equal(await local.locator('[data-model-id]:not([data-archived])').count(), 0);
   await local.locator('[name=archive]').click();
@@ -206,7 +219,14 @@ test('Fritz keeps managed Ollama downloads, library records and remote providers
   const pin = local.locator('[data-model-id="qwen4-35b-a3b-ollama-q4_k_m"]');
   assert.equal(await pin.count(), 1);
   assert.equal(await local.locator('[data-library]').count(), 0);
+  await local.locator('[name=ram]').selectOption('32');
+  await local.locator('.runnable').click();
+  await local.locator('.more').click();
+  await local.locator('[name=abliterated]').check();
   await local.locator('button[value=Ollama]').click();
+  assert.ok(await local.locator('.runnable').isDisabled());
+  assert.ok(await local.locator('[name=abliterated]').isDisabled());
+  assert.equal(await local.locator('[name=abliterated]').isChecked(), false);
   assert.equal(await pin.count(), 1);
   assert.ok(await local.locator('[data-library]').count() > 0);
   await local.locator('[name=type]').selectOption('Embedding');
@@ -214,6 +234,11 @@ test('Fritz keeps managed Ollama downloads, library records and remote providers
   assert.equal(await local.locator('[data-model-id]:not([data-type=Embedding])').count(), 0);
   await page.locator('a[href="#remote"]').click();
   assert.equal(await remote.locator('th[aria-sort=descending]').textContent(), 'Released');
+  await remote.locator('.more').click();
+  await remote.locator('[name=capability]').selectOption('Vision');
+  assert.ok(await remote.locator('[data-model-id]').count() > 0);
+  assert.equal(await remote.locator('[data-model-id]:not([data-capabilities*="Vision"])').count(), 0);
+  await remote.locator('[name=capability]').selectOption('');
   await remote.locator('[name=query]').fill('gpt-6-luna');
   assert.ok(await remote.locator('[data-model-id="gpt-6-luna"]').count() > 0);
   await page.goBack();

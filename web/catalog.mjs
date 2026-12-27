@@ -180,20 +180,21 @@ function enableCatalog(section) {
   });
   form.querySelector('.reverse')?.addEventListener('click', () => sort(column, -direction));
 
-  function applyFilters() {
+  function applyFilters({ keepScroll = false } = {}) {
     const data = new FormData(form);
     const filters = Object.fromEntries(data);
     const query = filters.query.toLowerCase().trim();
+    if (local) {
+      outline.updateFilters(filters, column);
+      if (column === forMac && !filters.ram) return sort('Score', -1);
+    }
     const active = [...extra.querySelectorAll('input, select')].filter(control =>
       control.type === 'checkbox' ? control.checked : control.value);
     count.hidden = !active.length;
     count.textContent = active.length;
     const required = features.filter(button => button.getAttribute('aria-pressed') === 'true').map(button => button.value);
-    if (local) {
-      required.push(...data.getAll('capability'));
-      outline.updateFilters(filters);
-      if (column === forMac && !filters.ram) return sort('Score', -1);
-    }
+    // Both the local checkboxes and the remote single-choice menu use this name.
+    required.push(...data.getAll('capability').filter(Boolean));
     clear.hidden = !required.length && !Object.values(filters).some(Boolean);
     const results = rows.filter(row => row.searchable.includes(query)
       && row.element.hasAttribute('data-archived') === Boolean(filters.archive)
@@ -207,7 +208,7 @@ function enableCatalog(section) {
       && (!filters.hardware || !row.element.hasAttribute('data-metal'))
       && (!filters.runnable || row.fits)
       && (!filters.abliterated || row.element.hasAttribute('data-abliterated')));
-    show(results, filters, column);
+    show(results, filters, column, keepScroll);
     const matches = results.length;
     status.classList.toggle('empty', !matches);
     status.textContent = local || matches
@@ -308,9 +309,9 @@ function fitColumns(table, rows, detail) {
   const container = table.parentElement;
   let lastWidth;
   function resize() {
-    const width = container.clientWidth / parseFloat(getComputedStyle(document.documentElement).fontSize);
-    if (!width) return;
     lastWidth = container.clientWidth;
+    if (!lastWidth) return;
+    const width = lastWidth / parseFloat(getComputedStyle(document.documentElement).fontSize);
     const compact = width < 38;
     const shown = new Set(['Model', 'Score', 'Popularity']);
     const sorted = table.querySelector('th[aria-sort]')?.dataset.label;
@@ -350,11 +351,14 @@ function localOutline(section, rows, applyFilters) {
   const archive = form.elements.archive;
   const layouts = form.querySelectorAll('.layout button');
   const runnable = form.querySelector('.runnable');
+  const abliterated = form.elements.abliterated;
   const expandAll = form.querySelector('.expand-all');
   const showAll = form.querySelector('.show-all');
   const shuffle = form.querySelector('.shuffle');
   const budget = form.querySelector('.budget');
   const empty = section.querySelector('.no-matches');
+  const title = section.querySelector('h2') ?? document.querySelector('h1');
+  const currentTitle = title.textContent;
   const storageKey = 'catalog.local.list';
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Optional preferences. */ }
@@ -374,6 +378,10 @@ function localOutline(section, rows, applyFilters) {
   detail.id = 'local-model-detail';
   const content = detail.insertCell();
   const resize = fitColumns(table, rows, content);
+  // Keep the headings immediately below the toolbar even when its controls wrap.
+  new ResizeObserver(([entry]) => {
+    section.style.setProperty('--toolbar-height', entry.borderBoxSize[0].blockSize + 'px');
+  }).observe(form);
   const byElement = new Map();
   for (const row of rows) {
     const wrapper = row.element.querySelector('details');
@@ -381,8 +389,11 @@ function localOutline(section, rows, applyFilters) {
     button.className = 'disclosure';
     button.type = 'button';
     button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-label', row.values.Model);
+    const badges = [...wrapper.querySelectorAll('.model-type, .verified, .verification')];
+    button.setAttribute('aria-label', [row.values.Model, ...badges.map(node => node.textContent)].join(', '));
     button.append(...wrapper.querySelector('summary').children);
+    row.metrics = button.querySelector('.compact-metrics');
+    row.defaultMetrics = row.metrics.textContent;
     row.metadata = wrapper.querySelector('.metadata');
     row.button = button;
     wrapper.replaceWith(button);
@@ -492,22 +503,42 @@ function localOutline(section, rows, applyFilters) {
     });
   }
 
-  let lastRam;
-  function updateFilters(filters) {
+  let lastRam, lastColumn;
+  function updateFilters(filters, column) {
     const ram = Number(filters.ram);
-    if (ram !== lastRam) {
+    if (ram !== lastRam || column !== lastColumn) {
+      // A phone keeps both rankings visible. Put the sorted value alongside the
+      // compact metrics when it would otherwise be hidden until expansion.
+      const label = column === forMac ? 'Mac RAM' : column;
+      const additional = ['Family', 'Size', 'Active', 'Context', 'Released', 'Mac RAM'].includes(label);
+      for (const row of rows) {
+        if (ram !== lastRam) updateFit(row, ram);
+        const value = label === 'Version' ? row.values.Version
+          : additional ? row.element.querySelector(`[data-label="${label}"]`).textContent : null;
+        row.metrics.textContent = [value && `${label} ${value}`, row.defaultMetrics].filter(Boolean).join(' · ');
+      }
       lastRam = ram;
-      for (const row of rows) updateFit(row, ram);
+      lastColumn = column;
       budget.hidden = !ram;
       budget.textContent = ram ? `Up to ${modelBudget(ram, true)} GiB for Metal models` : '';
       form.querySelector('.sort-menu').options[0].disabled = !ram;
-      runnable.disabled = !ram;
-      runnable.title = ram ? 'Meets the memory recommendation and fits the estimated budget at the reference context'
-        : 'Choose Mac RAM to estimate which models fit';
-      if (!ram) runnable.setAttribute('aria-pressed', 'false');
     }
+    // The native Ollama view mixes managed files with reference listings.
+    // Clear filters that only apply to managed downloads when entering it.
+    const ollama = filters.source === 'Ollama';
+    abliterated.disabled = ollama;
+    if (ollama) {
+      abliterated.checked = false;
+      delete filters.abliterated;
+    }
+    runnable.disabled = !ram || ollama;
+    runnable.title = ollama ? 'Switch to Local to check managed downloads'
+      : ram ? 'Meets the memory recommendation and fits the estimated budget at the reference context'
+      : 'Choose Mac RAM to estimate which models fit';
+    if (runnable.disabled) runnable.setAttribute('aria-pressed', 'false');
     filters.archive = pressed(archive);
     filters.runnable = pressed(runnable);
+    title.textContent = filters.archive ? 'Archived Models' : currentTitle;
     archive.title = filters.archive ? 'Show Current Models' : 'Show Archived Models';
     showAll.hidden = !filters.creator;
     for (const button of layouts) button.setAttribute('aria-pressed', String(button.value === layout));
@@ -531,7 +562,7 @@ function localOutline(section, rows, applyFilters) {
         if (collapsed.has(family)) collapsed.delete(family);
         else collapsed.add(family);
         persist();
-        applyFilters();
+        applyFilters({ keepScroll: true });
         groupButtons.get(family).focus({ preventScroll: true });
       });
       groupButtons.set(family, text);
@@ -548,7 +579,11 @@ function localOutline(section, rows, applyFilters) {
   }
 
   const groupButtons = new Map();
-  function show(results, filters, column) {
+  function show(results, filters, column, keepScroll) {
+    if (!keepScroll && !form.hidden && !section.hidden) {
+      const top = section.getBoundingClientRect().top;
+      if (top < 0) window.scrollBy({ top, behavior: 'instant' });
+    }
     const grouped = layout === 'families' && !filters.creator;
     expandAll.hidden = !grouped || !collapsed.size;
     empty.hidden = results.length > 0;
