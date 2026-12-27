@@ -129,7 +129,13 @@ test('local catalog separates the RAM reference window from the model limit', as
   for (const id of ['inkling-2-mini-iq4_nl', 'qwen4-35b-a3b-iq3_xxs']) {
     assert.match(row(id), /<td data-value="1048576">1,048,576<\/td>/);
   }
-  assert.doesNotMatch(html, /name="score"|>Score<|benchmark_score|artificialanalysis\.ai/);
+  const [local, remote] = html.split('<section id="remote"');
+  assert.match(local, />Score</);
+  assert.match(local, />Popularity</);
+  assert.doesNotMatch(remote, />Score<|>Popularity</);
+  assert.doesNotMatch(html, /name="score"|benchmark_score|artificialanalysis\.ai/);
+  assert.match(row('qwen4-35b-a3b-iq3_xxs'), /class="score" data-value="97.3"/);
+  assert.match(row('qwen4-35b-a3b-ollama-q4_k_m'), /class="popularity" data-value="">—</);
 });
 
 test('hardware observations belong to the tested weights and appear outside technical JSON', async () => {

@@ -1,4 +1,5 @@
 import catalog from '../Sources/ModelCatalog/ModelCatalog.json' with { type: 'json' };
+import { localScore } from './local-score.mjs';
 
 export { catalog };
 
@@ -87,7 +88,9 @@ function reasoningSummary(model) {
 function modelDetails(id, name, creator, type, metadata, listing = metadata, hancho) {
   const memory = hancho ? `<p>Recommended Mac memory · ${number(metadata.memory_gb)} GB</p>` : '';
   const hardware = hardwareResults(metadata);
-  const guidance = [metadata.description ?? listing.description, reasoningSummary(metadata)]
+  const downloads = metadata.model_specs?.hugging_face_downloads;
+  const popularity = downloads && `${number(downloads.all_time)} all-time downloads across ${metadata.repository} on Hugging Face as of ${downloads.as_of}.`;
+  const guidance = [metadata.description ?? listing.description, reasoningSummary(metadata), popularity]
     .filter(Boolean).map(text => `<p class="guidance">${escape(text)}</p>`).join('');
   const verification = metadata.runtime_verified === false
     ? '<span class="model-type verification" title="Fritz has no recorded pass for the separate streaming, cancellation and shutdown check">Unverified</span>' : '';
@@ -125,12 +128,22 @@ function releaseCell(model) {
   });
 }
 
-function modelRow({ id, name, creator, type, metadata, listing, hancho, abliterated, metal, capabilities = [], cells }) {
+function comparisonCells(model, type) {
+  const score = type === 'LLM' ? localScore(model) : null;
+  const downloads = model.model_specs?.hugging_face_downloads;
+  const quality = cell(score?.value, value =>
+    `<span title="${score.estimate ? 'Estimated' : 'Measured'} · ${escape(score.basis)}">${score.estimate ? '≈' : ''}${number(value)}</span>`, 'score');
+  const popularity = cell(downloads?.all_time, count =>
+    `<span title="All-time Hugging Face downloads for ${escape(model.repository)} as of ${escape(downloads.as_of)}">${number(count)}</span>`, 'popularity');
+  return quality + popularity;
+}
+
+function modelRow({ id, name, creator, type, metadata, listing, hancho, abliterated, metal, capabilities = [], local = false, cells }) {
   const model = `<td data-value="${escape(name || id)}">${modelDetails(id, name, creator, type, metadata, listing, hancho)}</td>`;
   const released = releaseCell(metadata.release_date ? metadata : listing ?? metadata);
   return {
     creator, capabilities,
-    html: `<tr data-creator="${escape(creator)}" data-type="${type}" data-model-id="${escape(id)}"${metadata.archived ? ' data-archived' : ''}${abliterated ? ' data-abliterated' : ''}${metal ? ' data-metal' : ''}${capabilities.length ? ` data-capabilities="${escape(capabilities.join(', '))}"` : ''}>${model}${released}${cells}</tr>`,
+    html: `<tr data-creator="${escape(creator)}" data-type="${type}" data-model-id="${escape(id)}"${metadata.archived ? ' data-archived' : ''}${abliterated ? ' data-abliterated' : ''}${metal ? ' data-metal' : ''}${capabilities.length ? ` data-capabilities="${escape(capabilities.join(', '))}"` : ''}>${model}${local ? comparisonCells(metadata, type) : ''}${released}${cells}</tr>`,
   };
 }
 
@@ -173,7 +186,7 @@ function localRow(model, hancho = false) {
     model.runtime_verified === true && 'Verified chat', model.runtime_verified === false && 'Unverified chat',
   ].filter(Boolean))];
   return modelRow({
-    id: model.id, name: model.name, creator: model.family, type, capabilities, metadata, listing, hancho,
+    id: model.id, name: model.name, creator: model.family, type, capabilities, metadata, listing, hancho, local: true,
     abliterated: model.abliterated === true, metal: type === 'LLM' || ['bosun', 'pplx'].includes(model.engine),
     cells: [
       cell(model.size, gigabytes),
@@ -205,7 +218,7 @@ function ollamaRow(model) {
   const context = /^(\d+(?:\.\d+)?)([KM])?$/.exec(variant?.context_window);
   const tokens = context ? Number(context[1]) * ({ K: 1e3, M: 1e6 }[context[2]] ?? 1) : null;
   return modelRow({
-    id: `ollama:${id}`, name: model.name, creator: model.family, type: ollamaType(id, model.capabilities), capabilities, metadata: model,
+    id: `ollama:${id}`, name: model.name, creator: model.family, type: ollamaType(id, model.capabilities), capabilities, metadata: model, local: true,
     cells: [
       cell(bytes, () => escape(sizes.join('–'))),
       cell(null), cell(tokens, number),
@@ -354,12 +367,13 @@ function renderPage({ local, remote, hancho = false, assets }) {
   const head = hancho
     ? `<title>Local model catalog · Hancho</title><link rel="icon" href="/hancho.png">
 <link rel="canonical" href="https://hancho.app/catalog">
-<meta name="description" content="Compare local GGUF chat models for Hancho by download size, memory, context and capabilities.">`
+<meta name="description" content="Compare local GGUF chat models for Hancho by score, popularity, download size, memory, context and capabilities.">`
     : '<title>Fritz model catalog</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css">';
   const wordmark = hancho
     ? '<a class="wordmark" href="/" aria-label="Hancho home"><img src="/hancho.png" width="36" height="36" alt="">Hancho</a>'
     : '<a class="wordmark" href="/" aria-label="Fritz home"><span class="raven raven--mark" aria-hidden="true"></span><span>fritz</span></a>';
-  const localColumns = [['Model', 'text'], ['Released', 'text'], ['Download', 'number'], ['Est. RAM', 'number'],
+  const localColumns = [['Model', 'text'], ['Score', 'number'], ['Popularity', 'number'],
+    ['Released', 'text'], ['Download', 'number'], ['Est. RAM', 'number'],
     ['Context', 'number'], ['Capabilities', 'text'], ['Source', 'text']];
   const remoteColumns = [['Model', 'text'], ['Released', 'text'], ['Provider', 'text'], ['Input', 'number'],
     ['Output', 'number'], ['Cache read', 'number'], ['Context', 'number'], ['Capabilities', 'text']];
@@ -387,7 +401,14 @@ ${head}
     <h2>Local models</h2>
     ${filters({ local: true, models: local, hancho })}
     ${hancho ? '' : '<p class="catalog-note"><a href="/local-model-results/">Compare local model test results</a> across five everyday tasks.</p>'}
-    <details class="capability-key"><summary>About capabilities</summary>
+    <details class="capability-key"><summary>About scores, popularity and capabilities</summary>
+    <p>Score measures chat capability out of 100. Direct scores use the median quality on the same file from
+    <a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI</a>. ≈ marks estimates from other builds,
+    <a href="https://epoch.ai/eci">Epoch AI ECI</a> or parameter count. Unknown sizes start at 50.
+    Chat checks on the file contribute 30% when available. The underlying benchmark data is
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    <p>Popularity counts <a href="https://huggingface.co/docs/hub/models-download-stats">all-time Hugging Face downloads</a>
+    across the source repository. Variants in one repository share its count. A dash means no count is available.</p>
     <p>${hancho
       ? 'Capabilities describe the models and Fritz’s tests. Hancho runs text chat locally. It doesn’t call tools or process images. Open a model to see reasoning options, test results and technical details.'
       : 'Native and emulated tools describe how Fritz requests actions. Verified tools passed a call, argument and result check. Reasoning and vision can reflect the publisher’s model. Fritz runs local GGUFs in text mode. Chat verification is separate.'}</p></details>

@@ -35,6 +35,45 @@ def gguf(split_count, architecture=b"llama", file_type=15):
 
 
 class HubRefreshTests(unittest.TestCase):
+    def test_downloads_cover_the_repository_and_preserve_real_zeroes(self):
+        refresh = runpy.run_path(str(SCRIPT))["refresh_hub_downloads"]
+        models = [
+            {"repository": "a/gguf", "model_specs": {"version": "4"}},
+            {"repository": "a/gguf", "archived": True},
+            {"repository": "b/gguf"}, {"repository": "library/c", "ollama_tag": "latest"}, {},
+        ]
+        catalog = {"local_chat": {"models": models}}
+
+        def response(url, timeout):
+            source = url.removeprefix("https://huggingface.co/api/models/").removesuffix("?expand=downloadsAllTime")
+            count = {"a/gguf": 3_500_000_000, "b/gguf": 0}[source]
+            return io.BytesIO(json.dumps({"id": source, "downloads": 42, "downloadsAllTime": count}).encode())
+
+        with patch("urllib.request.urlopen", side_effect=response) as request:
+            self.assertTrue(refresh(catalog))
+            self.assertEqual(request.call_count, 2)
+            self.assertFalse(refresh(catalog))
+        self.assertEqual(models[0]["model_specs"]["version"], "4")
+        first, other, zero = [m["model_specs"]["hugging_face_downloads"] for m in models[:3]]
+        self.assertEqual(first, other)
+        self.assertEqual(first["all_time"], 3_500_000_000)
+        datetime.date.fromisoformat(first["as_of"])
+        self.assertEqual(zero["all_time"], 0)
+        self.assertTrue(all("model_specs" not in m for m in models[3:]))
+
+    def test_invalid_download_totals_leave_the_previous_snapshot_intact(self):
+        refresh = runpy.run_path(str(SCRIPT))["refresh_hub_downloads"]
+        before = {"local_chat": {"models": [{"repository": "a/one"}, {"repository": "b/two"}]}}
+        for invalid in [None, False, -1, 1.5, "5", 2**53]:
+            def response(url, timeout):
+                data = {"id": "a/one", "downloadsAllTime": 31} if "a/one" in url else {
+                    "id": "b/two", "downloadsAllTime": invalid}
+                return io.BytesIO(json.dumps(data).encode())
+            catalog = copy.deepcopy(before)
+            with patch("urllib.request.urlopen", side_effect=response), self.assertRaises(ValueError):
+                refresh(catalog)
+            self.assertEqual(catalog, before)
+
     def test_feed_updates_do_not_expand_reviewed_effort_choices(self):
         refresh = runpy.run_path(str(SCRIPT))["import_info"]
         choices = [{"type": "effort", "values": ["high"], "default": "high"}]

@@ -1,6 +1,17 @@
-/// Published model sizes in billions of parameters, independent of the size
-/// of the downloaded file. New or imported weights may lack these fields.
+/// Optional comparison data for a published model. Parameter counts are in
+/// billions, independent of the size of the downloaded file.
 public struct LocalModelSpecs: Decodable, Equatable, Sendable {
+    /// The Hub reports one all-time total for all GGUF variants in a repository.
+    public struct HuggingFaceDownloads: Decodable, Equatable, Sendable {
+        public let allTime: UInt64
+        public let asOf: String
+
+        private enum CodingKeys: String, CodingKey {
+            case allTime = "all_time"
+            case asOf = "as_of"
+        }
+    }
+
     /// Epoch AI's estimate for the named base model, before GGUF quantization.
     public struct BaseECI: Decodable, Equatable, Sendable {
         public let model: String
@@ -44,12 +55,14 @@ public struct LocalModelSpecs: Decodable, Equatable, Sendable {
     public let activeParametersB: Double?
     public let baseECI: BaseECI?
     public let kingy: KingyBenchmark?
+    public let huggingFaceDownloads: HuggingFaceDownloads?
 
     private enum CodingKeys: String, CodingKey {
         case version, kingy
         case parametersB = "parameters_b"
         case activeParametersB = "active_parameters_b"
         case baseECI = "base_eci"
+        case huggingFaceDownloads = "hugging_face_downloads"
     }
 }
 

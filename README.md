@@ -38,6 +38,19 @@ verification. Remove the evaluation if the weights change.
 
 ### Local model specifications
 
+The local tables open with **Score** in descending order. **Popularity**
+shows the raw all-time download count for the source repository. **Download**
+still measures the file in bytes. The three values sort independently.
+
+Run `python3 scripts/update-model-catalog.py --hugging-face-downloads` to
+refresh `model_specs.hugging_face_downloads` without fetching weights. The
+importer asks the Hub for `downloadsAllTime` once per public GGUF repository
+and records the UTC date in `as_of`. [Hugging Face counts GGUF downloads
+across a repository](https://huggingface.co/docs/hub/models-download-stats).
+Files in the same repository share the count, including archived variants.
+Zero is a valid count. Omit the field for an unknown total. A failed batch
+leaves the last snapshot intact. New counts ship with normal catalog updates.
+
 Both native feeds include `quantization` and optional `model_specs` for
 comparing downloads. Use the model family for grouping and the repository
 for the publisher. Store a published version as a string so 3.10 stays

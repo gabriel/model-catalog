@@ -89,6 +89,11 @@ function enableCatalog(section) {
   }
   const table = section.querySelector('table');
   const headings = [...table.tHead.rows[0].cells];
+  const column = (label) => headings.findIndex(heading => heading.textContent === label);
+  const memoryColumn = column('Est. RAM');
+  const sourceColumn = column(local ? 'Source' : 'Provider');
+  const defaultSort = column(local ? 'Score' : 'Released');
+  const popularity = column('Popularity');
   const mobileSort = document.createElement('select');
   mobileSort.setAttribute('aria-label', 'Sort models');
   for (const [index, heading] of headings.entries()) {
@@ -107,8 +112,9 @@ function enableCatalog(section) {
       return headings[index].dataset.sortType === 'number' ? Number(cell.dataset.value) : cell.dataset.value;
     });
     const { modelId, creator, type, capabilities = '' } = element.dataset;
-    const [name, , provider, memory] = values;
-    const source = local ? values.at(-1) : provider;
+    const name = values[0];
+    const memory = values[memoryColumn];
+    const source = values[sourceColumn];
     const searchable = [name, modelId, creator, source, type, capabilities,
       ...Array.from(element.querySelectorAll('.guidance, .hardware-summary, .hardware-results'), node => node.textContent),
       element.hasAttribute('data-abliterated') ? 'abliterated' : ''].join(' ').toLowerCase();
@@ -182,9 +188,14 @@ function enableCatalog(section) {
   for (const [index, heading] of headings.entries()) {
     const button = heading.querySelector('button');
     button.disabled = false;
-    button.addEventListener('click', () => sort(index, heading.getAttribute('aria-sort') === 'ascending' ? -1 : 1));
+    button.addEventListener('click', () => {
+      const descending = index === sortColumn
+        ? heading.getAttribute('aria-sort') === 'ascending'
+        : index === defaultSort || index === popularity;
+      sort(index, descending ? -1 : 1);
+    });
   }
-  sort(1, -1); // Released, newest first.
+  sort(defaultSort, -1);
   form.addEventListener('submit', (event) => event.preventDefault());
   form.addEventListener('input', (event) => {
     if (event.target !== mobileSort) applyFilters();

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_version": 48,
-  "generated_at": "2026-12-27T19:13:06+00:00",
+  "catalog_version": 49,
+  "generated_at": "2026-12-27T22:19:52+00:00",
   "minimum_rel_version": "0.1.11",
   "verification_contract": "A verified model completed REL's bounded text generation and synthetic tool-call round trip through the named provider adapter.",
   "providers": [
@@ -29386,6 +29386,10 @@
                 "tokens_per_second": 24.7
               }
             ]
+          },
+          "hugging_face_downloads": {
+            "all_time": 12686583,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -29449,7 +29453,11 @@
         "model_specs": {
           "version": "1.1",
           "parameters_b": 35,
-          "active_parameters_b": 3
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 4563,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "apodex/Apodex-1.1-mini-GGUF",
@@ -29503,7 +29511,11 @@
         "model_specs": {
           "version": "1.1",
           "parameters_b": 35,
-          "active_parameters_b": 3
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 18792,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/apodex_Apodex-1.1-mini-GGUF",
@@ -29557,7 +29569,11 @@
         "model_specs": {
           "version": "3.8",
           "parameters_b": 27,
-          "active_parameters_b": 27
+          "active_parameters_b": 27,
+          "hugging_face_downloads": {
+            "all_time": 292643,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "Jackrong/Qwopus3.8-27B-Flash-GGUF",
@@ -29617,7 +29633,11 @@
         "model_specs": {
           "version": "3.8",
           "parameters_b": 27,
-          "active_parameters_b": 27
+          "active_parameters_b": 27,
+          "hugging_face_downloads": {
+            "all_time": 292643,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "Jackrong/Qwopus3.8-27B-Flash-GGUF",
@@ -29676,7 +29696,11 @@
         "family": "Muse Glimmer",
         "model_specs": {
           "parameters_b": 30,
-          "active_parameters_b": 30
+          "active_parameters_b": 30,
+          "hugging_face_downloads": {
+            "all_time": 1779762,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "meta-models/Muse-Glimmer-30B-GGUF",
@@ -29761,6 +29785,10 @@
                 "tokens_per_second": 55.8
               }
             ]
+          },
+          "hugging_face_downloads": {
+            "all_time": 993371,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -29875,6 +29903,10 @@
                 "tokens_per_second": 14.9
               }
             ]
+          },
+          "hugging_face_downloads": {
+            "all_time": 38563127,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -29940,7 +29972,11 @@
         "model_specs": {
           "version": "3.8",
           "parameters_b": 9,
-          "active_parameters_b": 9
+          "active_parameters_b": 9,
+          "hugging_face_downloads": {
+            "all_time": 2847115,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "empero-ai/Qwen3.8-9B-Distill-GGUF",
@@ -30000,6 +30036,10 @@
             "model": "Qwen3.6 27B",
             "score": 146.67,
             "as_of": "2026-12-27"
+          },
+          "hugging_face_downloads": {
+            "all_time": 7108592,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -30055,7 +30095,11 @@
         "model_specs": {
           "version": "3.5",
           "parameters_b": 0.8,
-          "active_parameters_b": 0.8
+          "active_parameters_b": 0.8,
+          "hugging_face_downloads": {
+            "all_time": 3967484,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "unsloth/Qwen3.5-0.8B-GGUF",
@@ -30106,7 +30150,11 @@
         "model_specs": {
           "version": "3.5",
           "parameters_b": 2,
-          "active_parameters_b": 2
+          "active_parameters_b": 2,
+          "hugging_face_downloads": {
+            "all_time": 4337420,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "unsloth/Qwen3.5-2B-GGUF",
@@ -30158,7 +30206,11 @@
         "model_specs": {
           "version": "3.5",
           "parameters_b": 4,
-          "active_parameters_b": 4
+          "active_parameters_b": 4,
+          "hugging_face_downloads": {
+            "all_time": 12249848,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "unsloth/Qwen3.5-4B-GGUF",
@@ -30216,6 +30268,10 @@
           "base_eci": {
             "model": "Qwen3.5-9B",
             "score": 139.42,
+            "as_of": "2026-12-27"
+          },
+          "hugging_face_downloads": {
+            "all_time": 17311633,
             "as_of": "2026-12-27"
           }
         },
@@ -30318,7 +30374,11 @@
         "model_specs": {
           "version": "3",
           "parameters_b": 0.6,
-          "active_parameters_b": 0.6
+          "active_parameters_b": 0.6,
+          "hugging_face_downloads": {
+            "all_time": 2081368,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "unsloth/Qwen3-0.6B-GGUF",
@@ -30369,7 +30429,11 @@
         "model_specs": {
           "version": "3",
           "parameters_b": 1.7,
-          "active_parameters_b": 1.7
+          "active_parameters_b": 1.7,
+          "hugging_face_downloads": {
+            "all_time": 2262026,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "unsloth/Qwen3-1.7B-GGUF",
@@ -30447,6 +30511,10 @@
                 "tokens_per_second": 37.0
               }
             ]
+          },
+          "hugging_face_downloads": {
+            "all_time": 5119006,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -30501,7 +30569,11 @@
         "model_specs": {
           "version": "3",
           "parameters_b": 4,
-          "active_parameters_b": 4
+          "active_parameters_b": 4,
+          "hugging_face_downloads": {
+            "all_time": 206065,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "mradermacher/Huihui-Qwen3-4B-Instruct-2507-abliterated-GGUF",
@@ -30582,6 +30654,10 @@
                 "tokens_per_second": 35.4
               }
             ]
+          },
+          "hugging_face_downloads": {
+            "all_time": 4816869,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -30637,7 +30713,11 @@
         "model_specs": {
           "version": "3",
           "parameters_b": 8,
-          "active_parameters_b": 8
+          "active_parameters_b": 8,
+          "hugging_face_downloads": {
+            "all_time": 3414,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "NuevaTechLLC/Qwen3-8B-abliterated-v2-GGUF",
@@ -30715,6 +30795,10 @@
             "model": "Qwen3-14B",
             "score": 135.9,
             "as_of": "2026-12-27"
+          },
+          "hugging_face_downloads": {
+            "all_time": 2331176,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -30773,6 +30857,10 @@
             "model": "Qwen3-30B-A3B",
             "score": 134.06,
             "as_of": "2026-12-27"
+          },
+          "hugging_face_downloads": {
+            "all_time": 1200020,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -30828,7 +30916,11 @@
         "model_specs": {
           "version": "2.5",
           "parameters_b": 1.5,
-          "active_parameters_b": 1.5
+          "active_parameters_b": 1.5,
+          "hugging_face_downloads": {
+            "all_time": 5632540,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
@@ -30873,7 +30965,11 @@
         "model_specs": {
           "version": "3.0",
           "parameters_b": 3,
-          "active_parameters_b": 3
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 288532,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/Dolphin3.0-Llama3.2-3B-GGUF",
@@ -30924,7 +31020,11 @@
         "model_specs": {
           "version": "3.0",
           "parameters_b": 3,
-          "active_parameters_b": 3
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 288532,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/Dolphin3.0-Llama3.2-3B-GGUF",
@@ -30968,7 +31068,11 @@
         "model_specs": {
           "version": "3.0",
           "parameters_b": 8,
-          "active_parameters_b": 8
+          "active_parameters_b": 8,
+          "hugging_face_downloads": {
+            "all_time": 253403,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/Dolphin3.0-Llama3.1-8B-GGUF",
@@ -31012,7 +31116,11 @@
         "model_specs": {
           "version": "3",
           "parameters_b": 8,
-          "active_parameters_b": 8
+          "active_parameters_b": 8,
+          "hugging_face_downloads": {
+            "all_time": 130752,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/Hermes-3-Llama-3.1-8B-GGUF",
@@ -31057,7 +31165,11 @@
         "model_specs": {
           "version": "3",
           "parameters_b": 3,
-          "active_parameters_b": 3
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 262414,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/Hermes-3-Llama-3.2-3B-GGUF",
@@ -31106,6 +31218,10 @@
             "model": "Mistral NeMo",
             "score": 114.31,
             "as_of": "2026-12-27"
+          },
+          "hugging_face_downloads": {
+            "all_time": 622038,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -31151,7 +31267,11 @@
         "model_specs": {
           "version": "3.2",
           "parameters_b": 24,
-          "active_parameters_b": 24
+          "active_parameters_b": 24,
+          "hugging_face_downloads": {
+            "all_time": 489120,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
@@ -35986,6 +36106,10 @@
                 "tokens_per_second": 55.8
               }
             ]
+          },
+          "hugging_face_downloads": {
+            "all_time": 240621,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -36040,7 +36164,11 @@
         "model_specs": {
           "version": "4.3",
           "parameters_b": 3,
-          "active_parameters_b": 3
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 317343,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "Nanbeige/Nanbeige4.3-3B-GGUF",
@@ -36093,7 +36221,11 @@
         "model_specs": {
           "version": "4.3",
           "parameters_b": 3,
-          "active_parameters_b": 3
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 317343,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "Nanbeige/Nanbeige4.3-3B-GGUF",
@@ -36147,7 +36279,11 @@
         "model_specs": {
           "version": "4.3",
           "parameters_b": 3,
-          "active_parameters_b": 3
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 317343,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "Nanbeige/Nanbeige4.3-3B-GGUF",
@@ -36200,7 +36336,11 @@
         "model_specs": {
           "version": "4.3",
           "parameters_b": 3,
-          "active_parameters_b": 3
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 317343,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "Nanbeige/Nanbeige4.3-3B-GGUF",
@@ -36254,7 +36394,11 @@
         "model_specs": {
           "version": "4",
           "parameters_b": 35,
-          "active_parameters_b": 3
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 150494,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/ukisai_Swift-Qwen4-35B-A3B-GGUF",
@@ -36361,7 +36505,13 @@
           }
         ],
         "guidance_url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B#efficiency-across-reasoning-efforts",
-        "description": "UkisAI tuned Qwen4 for faster answers by reducing the number of thinking tokens. The publisher recommends Extra High."
+        "description": "UkisAI tuned Qwen4 for faster answers by reducing the number of thinking tokens. The publisher recommends Extra High.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 150494,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-89cd2a603220a3a5",
@@ -36414,7 +36564,13 @@
             "default": "high"
           }
         ],
-        "description": "A community Qwen4 variant modified to reduce refusals while retaining thinking and tool use."
+        "description": "A community Qwen4 variant modified to reduce refusals while retaining thinking and tool use.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 52199,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-39261ddf8bc20ca7",
@@ -36472,7 +36628,13 @@
             "default": "high"
           }
         ],
-        "description": "A community Qwen4 variant modified to reduce refusals while retaining thinking and tool use."
+        "description": "A community Qwen4 variant modified to reduce refusals while retaining thinking and tool use.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 52199,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-ec9f7bb8f191c4e8",
@@ -36528,7 +36690,13 @@
             "default": "high"
           }
         ],
-        "description": "A Qwen4 variant for cybersecurity tasks. Its publisher reports the most consistent results at Low and High."
+        "description": "A Qwen4 variant for cybersecurity tasks. Its publisher reports the most consistent results at Low and High.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 3150145,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-ecc91950beaff35d",
@@ -36579,7 +36747,13 @@
             "type": "toggle",
             "default": "on"
           }
-        ]
+        ],
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 384288,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-15de1f950864ffa5",
@@ -36636,7 +36810,13 @@
             "default": "high"
           }
         ],
-        "description": "A Qwen4 variant tuned for fewer refusals. It retains the original thinking controls."
+        "description": "A Qwen4 variant tuned for fewer refusals. It retains the original thinking controls.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 9148187,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-a7254fdeb94baa5f",
@@ -36694,7 +36874,13 @@
             "default": "high"
           }
         ],
-        "description": "A reduced-refusal Qwen4 build calibrated with examples from 30 programming languages."
+        "description": "A reduced-refusal Qwen4 build calibrated with examples from 30 programming languages.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 3708805,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-d69c3ce95548bfbc",
@@ -36752,7 +36938,13 @@
             "default": "high"
           }
         ],
-        "description": "A Qwen4 variant with extra prompt modes for reasoning and creative writing. Complex modes can use long contexts."
+        "description": "A Qwen4 variant with extra prompt modes for reasoning and creative writing. Complex modes can use long contexts.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 472044,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-412000bbbca3f164",
@@ -36810,7 +37002,13 @@
             "default": "high"
           }
         ],
-        "description": "A reduced-refusal Qwen4 variant. Low can help keep longer answers within the output limit."
+        "description": "A reduced-refusal Qwen4 variant. Low can help keep longer answers within the output limit.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 5707625,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-412efb6176a3fac8",
@@ -36868,7 +37066,13 @@
             "default": "high"
           }
         ],
-        "description": "A Qwen4 variant with custom reasoning and writing modes. Its publisher suggests at least 100K context for complex tasks."
+        "description": "A Qwen4 variant with custom reasoning and writing modes. Its publisher suggests at least 100K context for complex tasks.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 45073,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-1d7422fa4aa77eb1",
@@ -36919,7 +37123,13 @@
             "type": "toggle",
             "default": "on"
           }
-        ]
+        ],
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 1041963,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-daa7d7c2e4f122df",
@@ -36967,7 +37177,13 @@
             "default": "high"
           }
         ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token."
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 1316837,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-9cff2adfa4e32eb2",
@@ -36976,7 +37192,11 @@
         "model_specs": {
           "version": "1",
           "parameters_b": 0.253,
-          "active_parameters_b": 0.253
+          "active_parameters_b": 0.253,
+          "hugging_face_downloads": {
+            "all_time": 6108,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "NoMusic/LSLM-1",
@@ -37020,7 +37240,11 @@
         "model_specs": {
           "version": "M2",
           "parameters_b": 1.7,
-          "active_parameters_b": 1.7
+          "active_parameters_b": 1.7,
+          "hugging_face_downloads": {
+            "all_time": 25357,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "Mincofficial/Minico-M2-1.7B-GGUF",
@@ -37123,7 +37347,13 @@
             "type": "toggle",
             "default": "on"
           }
-        ]
+        ],
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 77062,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-73ff46b64535b63c",
@@ -37166,7 +37396,13 @@
             "default": "high"
           }
         ],
-        "description": "HauhauCS’s Balanced variant of Qwen4 reduces refusals while preserving the base reasoning controls."
+        "description": "HauhauCS’s Balanced variant of Qwen4 reduces refusals while preserving the base reasoning controls.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 1147524,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-e7c326f1addc8224",
@@ -37209,7 +37445,13 @@
             "default": "high"
           }
         ],
-        "description": "A Qwen4 coding fine-tune trained on GPU kernel and systems programming patches checked on hardware."
+        "description": "A Qwen4 coding fine-tune trained on GPU kernel and systems programming patches checked on hardware.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 2072171,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-8550cacbb313e343",
@@ -37256,7 +37498,13 @@
             ],
             "default": "xhigh"
           }
-        ]
+        ],
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 4688284,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-fba4cde418354a15",
@@ -37304,7 +37552,13 @@
             ],
             "default": "xhigh"
           }
-        ]
+        ],
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 648474,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-7544b6eacd471fd8",
@@ -37351,7 +37605,13 @@
             ],
             "default": "xhigh"
           }
-        ]
+        ],
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 97441,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-325e01002d883209",
@@ -37359,7 +37619,11 @@
         "family": "SmolSwarm",
         "model_specs": {
           "parameters_b": 9,
-          "active_parameters_b": 9
+          "active_parameters_b": 9,
+          "hugging_face_downloads": {
+            "all_time": 57494,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "HuggingFaceSwarms/SmolSwarm-9B-GGUF",
@@ -37444,7 +37708,13 @@
             ],
             "default": "high"
           }
-        ]
+        ],
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 152403,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-9ef7408c4b362cf5",
@@ -37453,7 +37723,11 @@
         "model_specs": {
           "version": "1.4",
           "parameters_b": 1.73,
-          "active_parameters_b": 1.73
+          "active_parameters_b": 1.73,
+          "hugging_face_downloads": {
+            "all_time": 23699,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "Akahsizrr/voltron-1.4-mini-GGUF",
@@ -37537,7 +37811,13 @@
             ],
             "default": "xhigh"
           }
-        ]
+        ],
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 476902,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "ollama-mistral-5-nano-latest-958508076de8",
@@ -37636,7 +37916,11 @@
         "model_specs": {
           "version": "1.0",
           "parameters_b": 9,
-          "active_parameters_b": 9
+          "active_parameters_b": 9,
+          "hugging_face_downloads": {
+            "all_time": 1770,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/OPENZEKA_OpenZeka-Bilge-9B-V1.0-GGUF",
@@ -37681,7 +37965,11 @@
         "family": "NavCoder",
         "model_specs": {
           "parameters_b": 4,
-          "active_parameters_b": 4
+          "active_parameters_b": 4,
+          "hugging_face_downloads": {
+            "all_time": 4493,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/Navaneeth123456789_NavCoder-4B-GGUF",
@@ -37720,7 +38008,11 @@
         "family": "FineRich",
         "model_specs": {
           "parameters_b": 4,
-          "active_parameters_b": 4
+          "active_parameters_b": 4,
+          "hugging_face_downloads": {
+            "all_time": 3919,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/finerich_4B-GGUF",
@@ -37759,7 +38051,11 @@
         "model_specs": {
           "version": "4",
           "parameters_b": 5.1,
-          "active_parameters_b": 2.3
+          "active_parameters_b": 2.3,
+          "hugging_face_downloads": {
+            "all_time": 7577201,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "unsloth/gemma-4-E2B-it-GGUF",
@@ -37805,7 +38101,11 @@
         "model_specs": {
           "version": "4",
           "parameters_b": 8,
-          "active_parameters_b": 4.5
+          "active_parameters_b": 4.5,
+          "hugging_face_downloads": {
+            "all_time": 8300271,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "unsloth/gemma-4-E4B-it-GGUF",
@@ -37851,7 +38151,11 @@
         "model_specs": {
           "version": "3",
           "parameters_b": 2,
-          "active_parameters_b": 2
+          "active_parameters_b": 2,
+          "hugging_face_downloads": {
+            "all_time": 485556,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "LiquidAI/LFM3-VL-2B-GGUF",
@@ -37897,7 +38201,11 @@
         "model_specs": {
           "version": "4.3",
           "parameters_b": 3,
-          "active_parameters_b": 3
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 4510,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/WarCollarIndustries_Nanbeige4.3-3B-Chiseled-GGUF",
@@ -37942,7 +38250,11 @@
         "family": "PrismTool",
         "model_specs": {
           "parameters_b": 4,
-          "active_parameters_b": 4
+          "active_parameters_b": 4,
+          "hugging_face_downloads": {
+            "all_time": 6470,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/flintglass_PrismTool-Clean-4B-GGUF",
@@ -37987,7 +38299,11 @@
         "family": "Ametrine",
         "model_specs": {
           "parameters_b": 8,
-          "active_parameters_b": 8
+          "active_parameters_b": 8,
+          "hugging_face_downloads": {
+            "all_time": 4191,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "bartowski/0xA50C1A1_Ametrine-8B-GGUF",
@@ -38052,7 +38368,13 @@
           "standard_bytes": 1845493760,
           "quantized_bytes": 992706560
         },
-        "description": "A sparse Gemma 4 merge for creative writing and character dialogue."
+        "description": "A sparse Gemma 4 merge for creative writing and character dialogue.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 5094,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-03a38c83897fe361",
@@ -38087,7 +38409,13 @@
           "standard_bytes": 100261888,
           "quantized_bytes": 77160448
         },
-        "description": "A mixture-of-experts model for multi-step coding and agent tasks with a long context window."
+        "description": "A mixture-of-experts model for multi-step coding and agent tasks with a long context window.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 121296,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-8c59770ab09ec2f9",
@@ -38122,7 +38450,13 @@
           "standard_bytes": 1677721600,
           "quantized_bytes": 895385600
         },
-        "description": "A historical chat model trained on text written through December 1999."
+        "description": "A historical chat model trained on text written through December 1999.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 10438,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-744d7b43e7b25604",
@@ -38158,6 +38492,10 @@
                 "tokens_per_second": 19.0
               }
             ]
+          },
+          "hugging_face_downloads": {
+            "all_time": 1166392,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -38224,7 +38562,13 @@
           "standard_bytes": 140705792,
           "quantized_bytes": 104136704
         },
-        "description": "A compressed preview of Mistral’s sparse 95B model for reasoning and agent tasks on high-memory Macs."
+        "description": "A compressed preview of Mistral’s sparse 95B model for reasoning and agent tasks on high-memory Macs.",
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 528057,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-929560ec9d37cf3c",
@@ -38265,7 +38609,13 @@
             "type": "toggle",
             "default": "none"
           }
-        ]
+        ],
+        "model_specs": {
+          "hugging_face_downloads": {
+            "all_time": 2229462,
+            "as_of": "2026-12-27"
+          }
+        }
       },
       {
         "id": "gguf-93567e57a8fe10b2",
@@ -38274,7 +38624,11 @@
         "model_specs": {
           "version": "4",
           "parameters_b": 12,
-          "active_parameters_b": 12
+          "active_parameters_b": 12,
+          "hugging_face_downloads": {
+            "all_time": 5885342,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "google/gemma-4-12B-it-qat-q4_0-gguf",
@@ -38319,7 +38673,11 @@
         "family": "Swooplet",
         "model_specs": {
           "parameters_b": 2,
-          "active_parameters_b": 2
+          "active_parameters_b": 2,
+          "hugging_face_downloads": {
+            "all_time": 13876,
+            "as_of": "2026-12-27"
+          }
         },
         "category": "llm",
         "repository": "kareemgameel/Swooplet-Omni-2B",
@@ -38392,6 +38750,10 @@
                 "tokens_per_second": 17.5
               }
             ]
+          },
+          "hugging_face_downloads": {
+            "all_time": 2027049,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
@@ -38476,6 +38838,10 @@
                 "tokens_per_second": 19.0
               }
             ]
+          },
+          "hugging_face_downloads": {
+            "all_time": 3765139,
+            "as_of": "2026-12-27"
           }
         },
         "category": "llm",
