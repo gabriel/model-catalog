@@ -27,11 +27,15 @@ systemDark.addEventListener('change', applyTheme);
 applyTheme();
 theme.hidden = false;
 
+const collation = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+const grades = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const forMac = 'For This Mac';
+for (const section of document.querySelectorAll('[data-catalog-location]')) enableCatalog(section);
+
 const navigation = document.querySelector('.catalog-nav');
 if (navigation) {
   const links = [...navigation.querySelectorAll('a')];
   const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
-  for (const section of sections) enableCatalog(section);
   function showLocation() {
     const active = links.find((link) => link.hash === location.hash) ?? links[0];
     for (const [index, link] of links.entries()) {
@@ -52,9 +56,44 @@ if (navigation) {
   showLocation();
 }
 
+function readRow(element, headings) {
+  const values = {};
+  for (const [index, cell] of [...element.cells].entries()) {
+    const heading = headings[index];
+    const value = cell.dataset.value;
+    cell.dataset.label = heading.textContent;
+    values[heading.textContent] = !value ? null : heading.dataset.sortType === 'number' ? Number(value)
+      : heading.dataset.sortType === 'grade' ? grades.indexOf(value) : value;
+  }
+  const { modelId, creator, type, capabilities = '' } = element.dataset;
+  const library = element.hasAttribute('data-library');
+  const ollama = element.hasAttribute('data-ollama');
+  const searchable = [values.Model, modelId, creator, values.Provider, type, capabilities, values.Version,
+    [values.Quant, element.querySelector('[data-label="Variant"] span')?.textContent].filter(Boolean).join('_'),
+    ...Array.from(element.querySelectorAll('.guidance, .hardware-summary, .hardware-results, .model-info small'), node => node.textContent),
+    ollama ? 'Ollama' : element.querySelector('.model-info a')?.textContent,
+    element.hasAttribute('data-abliterated') ? 'abliterated' : ''].join(' ').toLowerCase();
+  return { element, values, creator, type, library, ollama, searchable,
+    family: creator.trim().toLowerCase(), capabilities: capabilities.split(', ') };
+}
+
+function compareRows(column, direction) {
+  return (a, b) => {
+    const left = a.values[column];
+    const right = b.values[column];
+    if (left === null || right === null) {
+      if (left !== right) return left === null ? 1 : -1;
+    } else {
+      const order = typeof left === 'number' ? left - right : collation.compare(left, right);
+      if (order) return direction * order;
+    }
+    return collation.compare(a.values.Model, b.values.Model);
+  };
+}
+
 function enableCatalog(section) {
   const local = section.id === 'local';
-  section.querySelector('h2').classList.add('visually-hidden');
+  section.querySelector('h2')?.classList.add('visually-hidden');
   const form = section.querySelector('form');
   const status = section.querySelector('.catalog-status');
   const clear = form.querySelector('[type="reset"]');
@@ -87,125 +126,422 @@ function enableCatalog(section) {
       applyFilters();
     });
   }
+
   const table = section.querySelector('table');
   const headings = [...table.tHead.rows[0].cells];
-  const column = (label) => headings.findIndex(heading => heading.textContent === label);
-  const memoryColumn = column('Est. RAM');
-  const sourceColumn = column(local ? 'Source' : 'Provider');
-  const defaultSort = column(local ? 'Score' : 'Released');
-  const popularity = column('Popularity');
-  const mobileSort = document.createElement('select');
-  mobileSort.setAttribute('aria-label', 'Sort models');
-  for (const [index, heading] of headings.entries()) {
-    for (const direction of [1, -1]) {
-      mobileSort.add(new Option(`${heading.textContent} ${direction === 1 ? '↑' : '↓'}`, `${index}:${direction}`));
-    }
-  }
-  mobileSort.addEventListener('change', () => sort(...mobileSort.value.split(':').map(Number)));
-  form.querySelector('.results').append(mobileSort);
-  const collation = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
   const body = table.tBodies[0];
-  const rows = [...body.rows].map((element) => {
-    const values = [...element.cells].map((cell, index) => {
-      cell.dataset.label = headings[index].textContent;
-      if (cell.dataset.value === '') return null;
-      return headings[index].dataset.sortType === 'number' ? Number(cell.dataset.value) : cell.dataset.value;
-    });
-    const { modelId, creator, type, capabilities = '' } = element.dataset;
-    const name = values[0];
-    const memory = values[memoryColumn];
-    const source = values[sourceColumn];
-    const searchable = [name, modelId, creator, source, type, capabilities,
-      ...Array.from(element.querySelectorAll('.guidance, .hardware-summary, .hardware-results'), node => node.textContent),
-      element.hasAttribute('data-abliterated') ? 'abliterated' : ''].join(' ').toLowerCase();
-    return { element, values, creator, type, source, memory, searchable, capabilities: capabilities.split(', ') };
-  });
-
-  // Keep the full data set available for filtering and sorting. Only mount
-  // the next batch when the last rendered row approaches the viewport.
-  const batchSize = 50;
-  let results = [];
-  const observer = new IntersectionObserver((entries) => {
-    if (entries.some((entry) => entry.isIntersecting && entry.target === body.lastElementChild)) appendBatch();
-  }, { rootMargin: '500px 0px' });
-
-  function appendBatch() {
-    observer.disconnect();
-    const start = body.rows.length;
-    body.append(...results.slice(start, start + batchSize).map((row) => row.element));
-    if (body.rows.length < results.length) observer.observe(body.lastElementChild);
+  const rows = [...body.rows].map(element => readRow(element, headings));
+  const outline = local ? localOutline(section, rows, applyFilters) : null;
+  const show = local ? outline.show : batchedRows(body);
+  const sortMenu = form.querySelector('.sort-menu') ?? document.createElement('select');
+  if (!local) {
+    sortMenu.setAttribute('aria-label', 'Sort models');
+    for (const { textContent: name } of headings) {
+      sortMenu.add(new Option(`${name} ↑`, `${name}:1`));
+      sortMenu.add(new Option(`${name} ↓`, `${name}:-1`));
+    }
+    form.querySelector('.results').append(sortMenu);
   }
-
-  let sortColumn;
-  function sort(index, direction) {
-    if (sortColumn !== undefined) headings[sortColumn].removeAttribute('aria-sort');
-    sortColumn = index;
-    // Clearing filters should retain the current order on mobile too.
-    mobileSort.value = `${index}:${direction}`;
-    for (const option of mobileSort.options) option.defaultSelected = option.selected;
-    headings[index].setAttribute('aria-sort', direction > 0 ? 'ascending' : 'descending');
-    rows.sort((a, b) => {
-      const left = a.values[index];
-      const right = b.values[index];
-      if (left === null || right === null) {
-        if (left !== right) return left === null ? 1 : -1;
-      } else {
-        const order = typeof left === 'number' ? left - right : collation.compare(left, right);
-        if (order) return direction * order;
-      }
-      return collation.compare(a.values[0], b.values[0]);
-    });
+  let column, direction;
+  function sort(name, order) {
+    column = name;
+    direction = order;
+    sortMenu.value = local ? name : `${name}:${order}`;
+    for (const option of sortMenu.options) option.defaultSelected = option.selected;
+    for (const heading of headings) {
+      if (heading.textContent === name) heading.setAttribute('aria-sort', order > 0 ? 'ascending' : 'descending');
+      else heading.removeAttribute('aria-sort');
+    }
+    if (local) {
+      const reverse = form.querySelector('.reverse');
+      reverse.disabled = name === forMac;
+      reverse.classList.toggle('ascending', order > 0);
+      reverse.setAttribute('aria-label', `Sort ${name} ${order > 0 ? 'descending' : 'ascending'}`);
+      outline.saveSort(name, order);
+    }
+    if (name !== forMac) rows.sort(compareRows(name, order));
     applyFilters();
   }
+  function choose(name) {
+    const descending = column === name ? direction > 0 : ['Score', 'Popularity', 'Version', 'Released'].includes(name);
+    sort(name, descending ? -1 : 1);
+  }
+  for (const heading of headings) {
+    const button = heading.querySelector('button');
+    button.disabled = false;
+    button.addEventListener('click', () => choose(heading.textContent));
+  }
+  sortMenu.addEventListener('change', () => {
+    if (local) choose(sortMenu.value);
+    else {
+      const [name, order] = sortMenu.value.split(':');
+      sort(name, Number(order));
+    }
+  });
+  form.querySelector('.reverse')?.addEventListener('click', () => sort(column, -direction));
 
   function applyFilters() {
-    const filters = Object.fromEntries(new FormData(form));
+    const data = new FormData(form);
+    const filters = Object.fromEntries(data);
     const query = filters.query.toLowerCase().trim();
-    const active = [...extra.querySelectorAll('input, select')].filter((control) => filters[control.name]);
+    const active = [...extra.querySelectorAll('input, select')].filter(control =>
+      control.type === 'checkbox' ? control.checked : control.value);
     count.hidden = !active.length;
     count.textContent = active.length;
     const required = features.filter(button => button.getAttribute('aria-pressed') === 'true').map(button => button.value);
+    if (local) {
+      required.push(...data.getAll('capability'));
+      outline.updateFilters(filters);
+      if (column === forMac && !filters.ram) return sort('Score', -1);
+    }
     clear.hidden = !required.length && !Object.values(filters).some(Boolean);
-    results = rows.filter((row) => row.searchable.includes(query)
+    const results = rows.filter(row => row.searchable.includes(query)
       && row.element.hasAttribute('data-archived') === Boolean(filters.archive)
       && required.every(tag => row.capabilities.includes(tag))
-      && (!filters.creator || filters.creator === row.creator)
+      && (!filters.creator || filters.creator === (local ? row.family : row.creator))
       && (!filters.type || filters.type === row.type)
-      && (!filters.capability || row.capabilities.includes(filters.capability))
-      && (!filters.source || filters.source === row.source)
-      && (!filters.provider || filters.provider === row.source)
-      && (!filters.memory || (row.memory !== null && row.memory <= Number(filters.memory)))
+      && (!filters.provider || filters.provider === row.values.Provider)
+      && (filters.source !== 'Local' || !row.library)
+      && (filters.source !== 'Ollama' || row.ollama)
+      && (!filters.memory || (row.values['Est. RAM'] !== null && row.values['Est. RAM'] <= Number(filters.memory)))
       && (!filters.hardware || !row.element.hasAttribute('data-metal'))
+      && (!filters.runnable || row.fits)
       && (!filters.abliterated || row.element.hasAttribute('data-abliterated')));
-    body.replaceChildren();
-    appendBatch();
+    show(results, filters, column);
     const matches = results.length;
     status.classList.toggle('empty', !matches);
-    status.textContent = matches ? `${matches} ${matches === 1 ? 'model' : 'models'}` : 'No models match your filters.';
+    status.textContent = local || matches
+      ? `${matches} ${filters.archive ? 'archived ' : ''}${matches === 1 ? 'model' : 'models'}`
+      : 'No models match your filters.';
     table.parentElement.hidden = matches === 0;
   }
 
-  for (const [index, heading] of headings.entries()) {
-    const button = heading.querySelector('button');
-    button.disabled = false;
-    button.addEventListener('click', () => {
-      const descending = index === sortColumn
-        ? heading.getAttribute('aria-sort') === 'ascending'
-        : index === defaultSort || index === popularity;
-      sort(index, descending ? -1 : 1);
-    });
-  }
-  sort(defaultSort, -1);
-  form.addEventListener('submit', (event) => event.preventDefault());
-  form.addEventListener('input', (event) => {
-    if (event.target !== mobileSort) applyFilters();
+  form.addEventListener('submit', event => event.preventDefault());
+  form.addEventListener('input', event => {
+    if (event.target !== sortMenu) applyFilters();
   });
   // The reset event fires before the browser restores the controls.
   form.addEventListener('reset', () => requestAnimationFrame(() => {
     for (const group of groups) selectPill(group, '');
     for (const feature of features) feature.setAttribute('aria-pressed', 'false');
+    outline?.reset();
     applyFilters();
     form.elements.query.focus();
   }));
+  const saved = outline?.sort;
+  if (saved && headings.some(heading => heading.textContent === saved.name) && [1, -1].includes(saved.order)) {
+    sort(saved.name, saved.order);
+  } else sort(local ? 'Score' : 'Released', -1);
   form.hidden = false;
+}
+
+// Remote records include their metadata in each row. Mount those in batches.
+function batchedRows(body) {
+  let results;
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting && entry.target === body.lastElementChild)) appendBatch();
+  }, { rootMargin: '500px 0px' });
+
+  function appendBatch() {
+    observer.disconnect();
+    const start = body.rows.length;
+    body.append(...results.slice(start, start + 50).map(row => row.element));
+    if (body.rows.length < results.length) observer.observe(body.lastElementChild);
+  }
+
+  return rows => {
+    results = rows;
+    body.replaceChildren();
+    appendBatch();
+  };
+}
+
+// Same reserves as LocalModelHardware with installed RAM as the only input.
+// Never infer available memory, installed weights or a tested chip in a browser.
+function modelBudget(ram, metal) {
+  return Math.min(ram * 0.75, ram - (metal ? 4 : 2));
+}
+
+function updateFit(row, ram) {
+  const { element, values } = row;
+  const recommended = values['Mac RAM'];
+  if (!recommended) return;
+  const budget = modelBudget(ram, element.hasAttribute('data-metal'));
+  const label = `${recommended.toLocaleString('en-US')} GB rec.`;
+  const fit = !ram || ram < recommended ? label
+    : Number(element.dataset.resident) >= budget ? 'Low memory'
+    : values['Est. RAM'] >= budget ? 'Less context' : 'Likely fits';
+  row.fits = fit === 'Likely fits';
+  const cell = element.querySelector('.fit');
+  cell.textContent = fit;
+  cell.title = ram ? `${label} · Estimated budget of ${budget} GiB on a ${ram} GB Mac` : 'Recommended Mac memory';
+  cell.classList.toggle('caution', !!ram && !row.fits);
+}
+
+// Filter first, then promote up to three distinct families. Untested files
+// rank between two and one passed checks, just as in LocalModelDiscovery.
+function recommendations(rows) {
+  const evidence = row => row.element.dataset.checks == null ? 3 : Number(row.element.dataset.checks) * 2;
+  const newest = compareRows('Released', -1);
+  rows.sort((a, b) => Number(!!b.fits) - Number(!!a.fits) || evidence(b) - evidence(a) || newest(a, b));
+  const families = new Set();
+  const picks = [], rest = [];
+  for (const row of rows) {
+    if (picks.length < 3 && row.fits && evidence(row) === 6 && !families.has(row.family)
+        && !row.capabilities.includes('Unverified chat') && !row.element.hasAttribute('data-archived')) {
+      picks.push(row);
+      families.add(row.family);
+    } else rest.push(row);
+  }
+  return { picks, rest };
+}
+
+function localOutline(section, rows, applyFilters) {
+  const form = section.querySelector('form');
+  const table = section.querySelector('table');
+  const body = table.tBodies[0];
+  const columns = table.tHead.rows[0].cells.length;
+  const families = form.elements.creator;
+  const archive = form.elements.archive;
+  const layouts = form.querySelectorAll('.layout button');
+  const runnable = form.querySelector('.runnable');
+  const expandAll = form.querySelector('.expand-all');
+  const showAll = form.querySelector('.show-all');
+  const shuffle = form.querySelector('.shuffle');
+  const budget = form.querySelector('.budget');
+  const empty = section.querySelector('.no-matches');
+  const storageKey = 'catalog.local.list';
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Optional preferences. */ }
+  let layout = saved?.layout === 'families' ? 'families' : 'list';
+  const collapsed = new Set(Array.isArray(saved?.collapsed) ? saved.collapsed : []);
+  let sort = saved?.sort;
+  function persist() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ layout, collapsed: [...collapsed], sort }));
+    } catch { /* Browsing also works without storage. */ }
+  }
+
+  // No script: native details stay in the first cell. With JS, each summary
+  // gets a button and just the selected model's metadata is in the table.
+  const detail = document.createElement('tr');
+  detail.className = 'model-detail';
+  detail.id = 'local-model-detail';
+  const content = detail.insertCell();
+  content.colSpan = columns;
+  const byElement = new Map();
+  for (const row of rows) {
+    const wrapper = row.element.querySelector('details');
+    const button = document.createElement('button');
+    button.className = 'disclosure';
+    button.type = 'button';
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', row.values.Model);
+    button.append(...wrapper.querySelector('summary').children);
+    row.metadata = wrapper.querySelector('.metadata');
+    row.button = button;
+    wrapper.replaceWith(button);
+    byElement.set(row.element, row);
+  }
+
+  let visible = [];
+  let selected;
+  function updateShuffle() {
+    shuffle.disabled = !visible.length || (visible.length === 1 && visible[0] === selected);
+  }
+  function select(row, focus = false) {
+    if (selected && selected !== row) {
+      selected.element.classList.remove('selected');
+      selected.button.setAttribute('aria-expanded', 'false');
+      selected.button.removeAttribute('aria-controls');
+      detail.remove();
+    }
+    selected = row;
+    if (row) {
+      row.element.classList.add('selected');
+      row.button.setAttribute('aria-expanded', 'true');
+      row.button.setAttribute('aria-controls', detail.id);
+      content.replaceChildren(row.metadata);
+      row.element.after(detail);
+    }
+    for (const item of visible) item.button.tabIndex = item === (row ?? visible[0]) ? 0 : -1;
+    updateShuffle();
+    if (focus && row) {
+      row.button.focus({ preventScroll: true });
+      // A long detail may not fit. Keep the selected summary below sticky headers.
+      detail.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      row.element.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  }
+  function close(row) {
+    select(null);
+    if (row) {
+      visible[0].button.tabIndex = -1;
+      row.button.tabIndex = 0;
+      row.button.focus();
+    }
+  }
+  body.addEventListener('click', event => {
+    const row = byElement.get(event.target.closest('tr'));
+    if (!row || event.target.closest('a')) return;
+    if (selected === row) close(row);
+    else select(row, true);
+  });
+  body.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const row = byElement.get(event.target.closest('tr'));
+    if (event.key === 'Escape' && selected) {
+      event.preventDefault();
+      close(selected);
+      return;
+    }
+    if (!row) return;
+    const index = visible.indexOf(row);
+    switch (event.key) {
+      case 'ArrowUp': select(visible[Math.max(0, index - 1)], true); break;
+      case 'ArrowDown': select(visible[Math.min(visible.length - 1, index + 1)], true); break;
+      case 'Home': select(visible[0], true); break;
+      case 'End': select(visible.at(-1), true); break;
+      case 'ArrowRight': select(row, true); break;
+      case 'ArrowLeft': close(row); break;
+      default: return;
+    }
+    event.preventDefault();
+  });
+  form.elements.query.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' && visible.length) {
+      event.preventDefault();
+      select(visible[0], true);
+    }
+  });
+  shuffle.addEventListener('click', () => {
+    const alternatives = visible.filter(row => row !== selected);
+    if (alternatives.length) select(alternatives[Math.floor(Math.random() * alternatives.length)], true);
+  });
+
+  for (const button of layouts) {
+    button.addEventListener('click', () => {
+      layout = button.value;
+      persist();
+      applyFilters();
+    });
+  }
+  function focusFamily(key) {
+    families.value = key;
+    applyFilters();
+    families.focus();
+  }
+  showAll.addEventListener('click', () => focusFamily(''));
+  expandAll.addEventListener('click', () => {
+    collapsed.clear();
+    persist();
+    applyFilters();
+    families.focus();
+  });
+  empty.querySelector('button').addEventListener('click', () => form.reset());
+  const pressed = button => button.getAttribute('aria-pressed') === 'true';
+  for (const button of [archive, runnable]) {
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-pressed', String(!pressed(button)));
+      applyFilters();
+    });
+  }
+
+  let lastRam;
+  function updateFilters(filters) {
+    const ram = Number(filters.ram);
+    if (ram !== lastRam) {
+      lastRam = ram;
+      for (const row of rows) updateFit(row, ram);
+      budget.hidden = !ram;
+      budget.textContent = ram ? `Up to ${modelBudget(ram, true)} GiB for Metal models` : '';
+      form.querySelector('.sort-menu').options[0].disabled = !ram;
+      runnable.disabled = !ram;
+      runnable.title = ram ? 'Meets the memory recommendation and fits the estimated budget at the reference context'
+        : 'Choose Mac RAM to estimate which models fit';
+      if (!ram) runnable.setAttribute('aria-pressed', 'false');
+    }
+    filters.archive = pressed(archive);
+    filters.runnable = pressed(runnable);
+    archive.title = filters.archive ? 'Show Current Models' : 'Show Archived Models';
+    showAll.hidden = !filters.creator;
+    for (const button of layouts) button.setAttribute('aria-pressed', String(button.value === layout));
+  }
+
+  function heading(title, subtitle, family) {
+    const tr = document.createElement('tr');
+    tr.className = 'group-heading';
+    const th = document.createElement('th');
+    th.colSpan = columns;
+    const line = document.createElement('div');
+    const text = document.createElement(family ? 'button' : 'strong');
+    const count = document.createElement('span');
+    count.textContent = subtitle;
+    text.textContent = title;
+    line.append(text, count);
+    if (family) {
+      text.className = 'disclosure';
+      text.setAttribute('aria-expanded', String(!collapsed.has(family)));
+      text.addEventListener('click', () => {
+        if (collapsed.has(family)) collapsed.delete(family);
+        else collapsed.add(family);
+        persist();
+        applyFilters();
+        groupButtons.get(family).focus({ preventScroll: true });
+      });
+      groupButtons.set(family, text);
+      const only = document.createElement('button');
+      only.className = 'only';
+      only.textContent = 'Show Only';
+      only.setAttribute('aria-label', `Show Only ${title}`);
+      only.addEventListener('click', () => focusFamily(family));
+      line.append(only);
+    }
+    th.append(line);
+    tr.append(th);
+    return tr;
+  }
+
+  const groupButtons = new Map();
+  function show(results, filters, column) {
+    const grouped = layout === 'families' && !filters.creator;
+    expandAll.hidden = !grouped || !collapsed.size;
+    empty.hidden = results.length > 0;
+    table.classList.toggle('grouped', grouped);
+    groupButtons.clear();
+    const fragment = document.createDocumentFragment();
+    visible = [];
+    function append(items) {
+      visible.push(...items);
+      for (const row of items) fragment.append(row.element);
+    }
+    if (column === forMac) {
+      const { picks, rest } = recommendations(results);
+      if (picks.length && layout === 'list' && !filters.query.trim() && !filters.creator && !filters.archive) {
+        fragment.append(heading(`Picks for ${filters.ram} GB`, 'Passed all 3 chat checks'));
+        append(picks);
+        if (rest.length) fragment.append(heading('More models', rest.length));
+        results = rest;
+      } else results = picks.concat(rest);
+    }
+    if (grouped) {
+      for (const [family, items] of Map.groupBy(results, row => row.family)) {
+        fragment.append(heading(items[0].creator, items.length, family));
+        if (!collapsed.has(family)) append(items);
+      }
+    } else append(results);
+    body.replaceChildren(fragment);
+    select(visible.includes(selected) ? selected : null);
+  }
+
+  return {
+    show, updateFilters, sort,
+    saveSort(name, order) {
+      sort = { name, order };
+      persist();
+    },
+    reset() {
+      for (const button of [archive, runnable]) button.setAttribute('aria-pressed', 'false');
+    },
+  };
 }

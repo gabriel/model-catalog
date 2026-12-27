@@ -12,6 +12,7 @@
     "build": "node web/build.mjs",
     "pretest": "npm run build",
     "test": "node --test web/*.test.mjs worker/*.test.mjs",
+    "test:browser": "node --test web/browser.mjs",
     "publish:catalog": "node scripts/publish.mjs",
     "verify:live": "node scripts/verify-live.mjs",
     "deploy:worker": "wrangler deploy --keep-vars"
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "linkedom": "0.18.15",
+    "playwright-core": "1.66.1",
     "wrangler": "4.166.0"
   }
 }

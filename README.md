@@ -42,6 +42,23 @@ The local tables open with **Score** in descending order. **Popularity**
 shows the raw all-time download count for the source repository. **Download**
 still measures the file in bytes. The three values sort independently.
 
+Both websites share a **List** and **Families** view. Collapse a family,
+choose **Show Only**, or filter by family from either view. The arrow keys
+move between visible models. Escape closes the expanded row. Shuffle picks
+another visible result. Each site remembers the layout, collapsed families
+and column sort when browser storage is available.
+
+Choose **Mac RAM** to enable **Runnable** and **For This Mac**. These use
+the native estimate for an Apple silicon Mac when only installed RAM is
+known. The budget is at most 75% of RAM and reserves at least 4 GiB for
+Metal models or 2 GiB for CPU models. The browser cannot measure current
+memory pressure, Metal allocations or installed downloads. Hardware tests
+in the expanded row describe the recorded machine. Use the app for live fit.
+
+Hancho shows the in-process chat selection. In Fritz, **Local** includes all
+Fritz-managed downloads. **Ollama** includes managed downloads sourced from
+Ollama and additional library listings. Clear both to see the full inventory.
+
 Run `python3 scripts/update-model-catalog.py --hugging-face-downloads` to
 refresh `model_specs.hugging_face_downloads` without fetching weights. The
 importer asks the Hub for `downloadsAllTime` once per public GGUF repository
@@ -110,6 +127,6 @@ CATALOG_FEED_DIR="$PWD/dist" swift test
 
 Before publishing, Rust checks the pins and Swift decodes both generated native files using the [v1 client formats](tests/ModelCatalogTests/NativeV1CompatibilityTests.swift). Keep these checks compatible with installed apps. If a newer client needs a different enum value or field type, preserve the v1 representation and introduce a separately versioned feed.
 
-`npm test` generates `dist/` before checking both websites and the publishing Worker with local R2 storage. `npm run build` generates the files alone. The renderer accepts the selected native pins for Hancho. Each site supplies its own branding, navigation, fonts and links. Runtime code, provider credentials, release feeds and app signing stay in the application repositories.
+`npm test` generates `dist/` before checking both websites and the publishing Worker with local R2 storage. `npm run build` generates the files alone. CI then runs `npm run test:browser` with headless Chrome against those files, including the compact layout and keyboard navigation. The `catalog-previews` artifact contains screenshots of the catalog without the separate homepage assets. The renderer accepts the selected native pins for Hancho. Each site supplies its own branding, navigation, fonts and links. Runtime code, provider credentials, release feeds and app signing stay in the application repositories.
 
 Derived from the catalog, import tooling, UI data types and web code in [Fritz](https://github.com/gabriel/fritz/tree/5bde1a452318686db4180742a93f31858e183cea) and [Hancho](https://github.com/gabriel/hancho/tree/353d74a1bbbfd9add3285329c4ad9957c4832c32). Licensed under [AGPL-3.0-only](LICENSE).
