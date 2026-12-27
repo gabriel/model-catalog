@@ -13,13 +13,40 @@ public struct LocalModelSpecs: Decodable, Equatable, Sendable {
         }
     }
 
+    /// Selected llama.cpp configurations from the Kingy Local AI Scoreboard.
+    /// A missing file digest means these runs used other builds of this release.
+    public struct KingyBenchmark: Decodable, Equatable, Sendable {
+        public struct Measurement: Decodable, Equatable, Sendable {
+            public let file: String
+            public let hardware: String
+            public let tested: String
+            public let score: Double
+            public let tokensPerSecond: Double
+
+            private enum CodingKeys: String, CodingKey {
+                case file, hardware, tested, score
+                case tokensPerSecond = "tokens_per_second"
+            }
+        }
+
+        public let edition: String
+        public let fileSHA256: String?
+        public let measurements: [Measurement]
+
+        private enum CodingKeys: String, CodingKey {
+            case edition, measurements
+            case fileSHA256 = "file_sha256"
+        }
+    }
+
     public let version: String?
     public let parametersB: Double?
     public let activeParametersB: Double?
     public let baseECI: BaseECI?
+    public let kingy: KingyBenchmark?
 
     private enum CodingKeys: String, CodingKey {
-        case version
+        case version, kingy
         case parametersB = "parameters_b"
         case activeParametersB = "active_parameters_b"
         case baseECI = "base_eci"

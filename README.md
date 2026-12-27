@@ -51,13 +51,31 @@ counts three passes when reporting effective active parameters.
 [LSLM-1](https://huggingface.co/NoMusic/LSLM-1) has about 253M parameters
 and [Voltron](https://huggingface.co/Akahsizrr/voltron-1.4-mini-GGUF) reports 1.73B.
 
+[Kingy AI’s Local AI Scoreboard](https://kingy.ai/local-ai-scoreboard/)
+supplies measured quality and throughput on consumer hardware. The
+[reviewed edition](https://github.com/kingy-ai/open-data/tree/e2f698a066aaf0e6fd474f3f0e900c5e04004c65/datasets/kingy-local-ai-scoreboard)
+runs nine equally weighted jobs three times each. Use the quality score
+for capability and keep tokens per second with the tested configuration.
+For each reviewed release use Mac results first, then other non-rented
+hardware where there are no Mac results. Keep the same job set, grading
+edition and engine. See [attribution and license](Kingy-AI.txt).
+
+To reproduce the selection, save that edition’s `scores.csv` and run
+`python3 scripts/import-kingy.py /path/to/scores.csv`. The importer checks
+the CSV digest. When updating, verify each full Hugging Face LFS SHA-256 at
+the recorded `hf_revision` against the published prefix before adding it to
+`FILES`. The optional `model_specs.kingy.file_sha256` binds all the results
+to a single download. Without it, the measurements are comparisons from
+other builds of the same release. Review these by explicit ID, including
+both shards for split files. Neither type changes local runtime verification.
+
 Where the **same base release** appears in Epoch AI's
 [Epoch Capabilities Index](https://epoch.ai/eci), `base_eci` records its
 name, original general ECI and snapshot date. Match all three against the
 [model scores CSV](https://epoch.ai/data/eci_scores.csv) when refreshing them.
 Do not transfer a result to a fine-tune, distillation or similarly named
-model. Multiple quantizations can share this reference. Only the separate
-`local_evaluation` field describes a run on those particular weights.
+model. Multiple quantizations can share this reference. The separate
+`local_evaluation` field describes Fritz chat checks on those particular weights.
 The December 27, 2026 extract credits Epoch AI and is available under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Native clients
 derive their own ranking from this reference and the available local evidence.

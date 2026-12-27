@@ -1,0 +1,11 @@
+Kingy AI, Kingy Local AI Scoreboard
+https://kingy.ai/local-ai-scoreboard/
+https://github.com/kingy-ai/open-data/tree/e2f698a066aaf0e6fd474f3f0e900c5e04004c65/datasets/kingy-local-ai-scoreboard
+
+Selected results from scores.csv, edition v2-js0.3-2026-12-27-r2.
+Hardware labels are abbreviated. The apps use median quality across selected
+configurations. Estimates for other builds may include separate chat checks.
+These selections and derived rankings are the apps' own.
+
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/

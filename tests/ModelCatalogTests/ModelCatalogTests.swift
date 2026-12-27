@@ -18,6 +18,8 @@ final class ModelCatalogTests: XCTestCase {
             struct Group: Decodable {
                 struct Pin: Decodable {
                     let id: String
+                    let file: String?
+                    let sha256: String?
                     let model_specs: LocalModelSpecs?
                     let quantization: String?
                     let local_evaluation: LocalModelEvaluation?
@@ -38,10 +40,31 @@ final class ModelCatalogTests: XCTestCase {
         XCTAssertEqual(specs.activeParametersB, 3)
         XCTAssertEqual(specs.baseECI?.model, "Qwen4-35B-A3B")
         XCTAssertEqual(pin.quantization, "IQ3_XXS")
+        let comparison = try XCTUnwrap(specs.kingy)
+        XCTAssertNil(comparison.fileSHA256)
+        XCTAssertEqual(comparison.measurements.map(\.score), [96.5, 95.7])
+        XCTAssertEqual(comparison.measurements.map(\.tokensPerSecond), [47.9, 55.8])
+        let exact = try XCTUnwrap(snapshot.local_chat.models.first { $0.id == "qwen3.8-27b-ud-q4_k_m" })
+        XCTAssertEqual(exact.quantization, "UD-Q4_K_M")
+        XCTAssertEqual(exact.model_specs?.kingy?.fileSHA256, try XCTUnwrap(exact.sha256))
+        XCTAssertEqual(exact.model_specs?.kingy?.measurements.first?.score, 93)
         let tuned = try XCTUnwrap(snapshot.local_chat.models.first { $0.id == "gguf-2f60415c7d53ee5e" })
         XCTAssertNil(tuned.model_specs?.baseECI, "A fine-tune has no independent result for this base model")
+        XCTAssertNil(tuned.model_specs?.kingy)
         for entry in snapshot.local_chat.models {
             guard let model = entry.model_specs else { continue }
+            if let benchmark = model.kingy {
+                XCTAssertFalse(benchmark.measurements.isEmpty, entry.id)
+                XCTAssertTrue(benchmark.edition.hasPrefix("v2-js0.3-"), entry.id)
+                if let digest = benchmark.fileSHA256 {
+                    XCTAssertEqual(digest, entry.sha256, entry.id)
+                }
+                for run in benchmark.measurements {
+                    XCTAssertEqual(run.file == entry.file, benchmark.fileSHA256 != nil, entry.id)
+                    XCTAssertTrue((0...100).contains(run.score) && run.tokensPerSecond > 0, entry.id)
+                    XCTAssertFalse(run.hardware.isEmpty || run.tested.isEmpty, entry.id)
+                }
+            }
             if let active = model.activeParametersB, let total = model.parametersB {
                 XCTAssertTrue(active > 0 && active <= total, entry.id)
             }
