@@ -57,7 +57,7 @@ if (navigation) {
 }
 
 function readRow(element, headings) {
-  const values = {};
+  const values = { Version: element.dataset.version ?? null };
   for (const [index, cell] of [...element.cells].entries()) {
     const heading = headings[index];
     const value = cell.dataset.value;
@@ -229,7 +229,8 @@ function enableCatalog(section) {
     form.elements.query.focus();
   }));
   const saved = outline?.sort;
-  if (saved && headings.some(heading => heading.textContent === saved.name) && [1, -1].includes(saved.order)) {
+  if (saved && (saved.name === 'Version' || headings.some(heading => heading.textContent === saved.name))
+      && [1, -1].includes(saved.order)) {
     sort(saved.name, saved.order);
   } else sort(local ? 'Score' : 'Released', -1);
   form.hidden = false;
@@ -296,11 +297,55 @@ function recommendations(rows) {
   return { picks, rest };
 }
 
+// Reserve space for model names first. Keep the chosen sort visible before
+// adding secondary columns, as LocalModelLine does when the window narrows.
+function fitColumns(table, rows, detail) {
+  const headings = [...table.tHead.rows[0].cells];
+  const widths = {
+    Score: 4, Popularity: 6.4, Download: 7, Quant: 5.3, Variant: 4.15, Size: 3.65,
+    Active: 3.75, 'Mac RAM': 6.8, Family: 7.3, 'Est. RAM': 5, Context: 4.8, Released: 6.2,
+  };
+  const container = table.parentElement;
+  let lastWidth;
+  function resize() {
+    const width = container.clientWidth / parseFloat(getComputedStyle(document.documentElement).fontSize);
+    if (!width) return;
+    lastWidth = container.clientWidth;
+    const compact = width < 38;
+    const shown = new Set(['Model', 'Score', 'Popularity']);
+    const sorted = table.querySelector('th[aria-sort]')?.dataset.label;
+    if (!compact) {
+      let spare = width - 12.5 - widths.Score - widths.Popularity;
+      for (const name of [sorted, ...Object.keys(widths)]) {
+        if (!name || shown.has(name) || widths[name] > spare) continue;
+        spare -= widths[name];
+        shown.add(name);
+      }
+    }
+    for (const [index, heading] of headings.entries()) {
+      const name = heading.dataset.label;
+      const hidden = !shown.has(name);
+      const size = compact ? { Score: 3.65, Popularity: 5.8 }[name] : widths[name];
+      if (size) heading.style.width = size + 'rem';
+      if (hidden === heading.hidden) continue;
+      heading.hidden = hidden;
+      for (const row of rows) row.element.cells[index].hidden = hidden;
+    }
+    // An oversized colspan creates anonymous columns in a fixed table,
+    // leaving only a fraction of the remaining width for the model name.
+    detail.colSpan = shown.size;
+    for (const heading of table.querySelectorAll('.group-heading th')) heading.colSpan = shown.size;
+  }
+  new ResizeObserver(() => {
+    if (lastWidth !== container.clientWidth) requestAnimationFrame(resize);
+  }).observe(container);
+  return resize;
+}
+
 function localOutline(section, rows, applyFilters) {
   const form = section.querySelector('form');
   const table = section.querySelector('table');
   const body = table.tBodies[0];
-  const columns = table.tHead.rows[0].cells.length;
   const families = form.elements.creator;
   const archive = form.elements.archive;
   const layouts = form.querySelectorAll('.layout button');
@@ -328,7 +373,7 @@ function localOutline(section, rows, applyFilters) {
   detail.className = 'model-detail';
   detail.id = 'local-model-detail';
   const content = detail.insertCell();
-  content.colSpan = columns;
+  const resize = fitColumns(table, rows, content);
   const byElement = new Map();
   for (const row of rows) {
     const wrapper = row.element.querySelector('details');
@@ -472,7 +517,7 @@ function localOutline(section, rows, applyFilters) {
     const tr = document.createElement('tr');
     tr.className = 'group-heading';
     const th = document.createElement('th');
-    th.colSpan = columns;
+    th.colSpan = content.colSpan;
     const line = document.createElement('div');
     const text = document.createElement(family ? 'button' : 'strong');
     const count = document.createElement('span');
@@ -538,6 +583,7 @@ function localOutline(section, rows, applyFilters) {
     show, updateFilters, sort,
     saveSort(name, order) {
       sort = { name, order };
+      resize();
       persist();
     },
     reset() {

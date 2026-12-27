@@ -343,18 +343,7 @@ tr:has(details[open]) td { vertical-align: top; }
 }
 #local th[aria-sort=ascending] button::after { transform: rotate(225deg); margin-bottom: 0; }
 #local thead th:first-child { padding-left: 1.25rem; }
-#local th[data-label=Score] { width: 4rem; }
-#local th[data-label=Popularity] { width: 6.4rem; }
-#local th[data-label=Family] { width: 6.1rem; }
-#local th[data-label=Version] { width: 4.35rem; }
-#local th[data-label=Size], #local th[data-label=Active] { width: 3.65rem; }
-#local th[data-label=Quant] { width: 5.3rem; }
-#local th[data-label=Variant] { width: 4.15rem; }
-#local th[data-label="Mac RAM"] { width: 6.8rem; }
-#local th[data-label=Released] { width: 6.2rem; }
-#local th[data-label="Est. RAM"] { width: 4.95rem; }
-#local th[data-label=Context] { width: 4.7rem; }
-#local th[data-label=Download] { width: 7rem; }
+#local .local-controls[hidden] ~ .catalog-table th:first-child { width: 25%; }
 #local [data-model-id] { scroll-margin-top: calc(var(--heading) + 0.25rem); }
 #local .grouped [data-model-id] { scroll-margin-top: calc(2 * var(--heading) + 0.25rem); }
 #local [data-model-id] td {
@@ -378,8 +367,10 @@ tr:has(details[open]) td { vertical-align: top; }
 #local .local-controls:not([hidden]) ~ .catalog-table [data-model-id] { cursor: pointer; }
 #local tr[data-model-id]:hover td { background: var(--selected); }
 #local tr[data-model-id].selected td { background: var(--accent); color: var(--surface); }
-#local .selected :is(.verified, .model-type, .verification, .disclosure::before, a) { color: inherit; }
+#local .selected :is(.verified, .model-type, .verification, a), #local .selected .disclosure::before { color: inherit; }
 #local .selected :focus-visible { outline-color: currentColor; }
+#local .selected .disclosure:focus-visible { outline: none; }
+#local .selected:has(.disclosure:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 8px; }
 #local .group-heading th {
   top: var(--heading);
   border-top: none;
@@ -412,23 +403,10 @@ tr:has(details[open]) td { vertical-align: top; }
 .benchmarks li { display: grid; grid-template-columns: 4.8rem 6.5rem 15rem 1fr auto; gap: 0.1rem 0.75rem; }
 .benchmarks time { color: var(--muted); }
 
-/* Keep the rankings together down to phone width. The sort menu and
-   expanded row still expose every comparison when a column drops out. */
-@container (width < 79rem) { #local [data-label=Released] { display: none; } }
-@container (width < 73rem) { #local [data-label=Context] { display: none; } }
-@container (width < 68rem) { #local [data-label="Est. RAM"] { display: none; } }
-@container (width < 63rem) { #local [data-label=Family] { display: none; } }
-@container (width < 57rem) { #local [data-label="Mac RAM"] { display: none; } }
 @container (width < 50rem) {
-  #local [data-label=Active] { display: none; }
   .benchmarks li { display: flex; flex-wrap: wrap; margin-block: 0.5rem; }
 }
-@container (width < 46rem) { #local [data-label=Version] { display: none; } }
-@container (width < 42rem) { #local [data-label=Size] { display: none; } }
 @container (width < 38rem) {
-  #local [data-label=Variant], #local [data-label=Quant], #local [data-label=Download] { display: none; }
-  #local th[data-label=Score] { width: 3.65rem; }
-  #local th[data-label=Popularity] { width: 5.8rem; }
   #local [data-model-id] td { height: 3.35rem; padding-inline: 0.2rem; }
   #local .identity { white-space: normal; }
   .compact-metrics { display: block; font-size: 0.69rem; color: var(--muted); }
@@ -454,9 +432,11 @@ tr:has(details[open]) td { vertical-align: top; }
   .local-toolbar input[type=search] { font-size: 1rem; }
   .local-options :is(button, select), .actions button, .layout button { min-height: 2.25rem; }
   .local-options .sort-control { min-height: auto; }
-  .family-control { flex: 1 1 8.5rem; }
+  .family-control { flex: 1 1 7rem; min-width: 0; }
   .family-control label { min-width: 0; width: 100%; }
   .family-control select { width: 100%; max-width: none; }
+  .local-options .pills { order: -2; }
+  .local-options label:has([name=type]) { order: -1; margin-left: auto; }
   .local-options .more { padding-inline: 0.55rem; }
   .local-options .more .icon { display: none; }
   .local-controls fieldset label { min-height: 1.8rem; }
@@ -466,7 +446,8 @@ tr:has(details[open]) td { vertical-align: top; }
   .bar { gap: 0.5rem; }
   .catalog-nav { gap: 0.8rem; }
   .catalog-nav a { gap: 0.15rem; }
-  .local-options .pills { flex-basis: 100%; }
+  .local-options .sort-control { flex: 1 1 8rem; min-width: 0; }
+  .local-options .sort-menu { width: 100%; }
 }
 .local-controls[hidden] ~ .catalog-table { overflow: auto; }
 .local-controls[hidden] ~ .catalog-table table { min-width: 88rem; }

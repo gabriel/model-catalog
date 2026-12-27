@@ -24,7 +24,10 @@ async function catalog(t, site) {
     const name = path === 'catalog' ? site + '.html' : path;
     if (!Object.hasOwn(bundle, name)) return route.abort();
     const contentType = name.endsWith('.html') ? 'text/html' : name.endsWith('.css') ? 'text/css' : 'text/javascript';
-    return route.fulfill({ contentType: contentType + '; charset=utf-8', body: bundle[name] });
+    return route.fulfill({
+      contentType: contentType + '; charset=utf-8', body: bundle[name],
+      headers: { 'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'" },
+    });
   });
   await page.goto(`https://${site}.test/catalog`);
   await page.locator('.local-controls').waitFor();
@@ -35,6 +38,11 @@ async function preview(page, name, width) {
   await page.setViewportSize({ width, height: 850 });
   const main = page.locator('main');
   await main.evaluate(node => node.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await page.waitForFunction(() => {
+    const headers = document.querySelectorAll('#local thead th:not([hidden])');
+    const span = document.querySelector('#local .model-detail td, #local .group-heading th');
+    return !span || span.colSpan === headers.length;
+  });
   await page.screenshot({ path: `.build/catalog-previews/${name}.png` });
   const measurements = await page.evaluate(() => {
     const table = document.querySelector('#local table');
@@ -44,14 +52,19 @@ async function preview(page, name, width) {
       overflows: document.documentElement.scrollWidth > window.innerWidth,
       headings: [...table.tHead.rows[0].cells].map(width),
       row: [...model.cells].map(width),
-      detail: width(table.querySelector('.model-detail') ?? table),
+      rowHeight: model.offsetHeight,
+      spans: [...table.querySelectorAll('.model-detail td, .group-heading th')].map(cell => cell.colSpan),
       table: width(table),
     };
   });
   assert.equal(measurements.overflows, false, name);
   assert.deepEqual(measurements.headings, measurements.row);
-  assert.ok(measurements.row.slice(0, 3).every(size => size > 0), name);
-  assert.equal(measurements.detail, measurements.table, name);
+  assert.ok(measurements.row[0] >= 120, name + ' leaves room for the model name');
+  assert.ok(measurements.row[1] > 0 && measurements.row[2] > 0, name);
+  assert.ok(measurements.rowHeight < 125, name + ' keeps the summary compact');
+  const visible = measurements.row.filter(Boolean);
+  assert.ok(Math.abs(visible.reduce((sum, value) => sum + value, 0) - measurements.table) < 5, name);
+  for (const span of measurements.spans) assert.equal(span, visible.length, name);
 }
 
 for (const site of ['hancho', 'fritz']) {
@@ -74,6 +87,12 @@ for (const site of ['hancho', 'fritz']) {
     assert.match(await details.textContent(), /Kingy AI median 96\.1 for other builds/);
     assert.match(await details.textContent(), /IQ3_XXS/);
     await preview(page, site + '-expanded', 1440);
+    await preview(page, site + '-narrow', 940);
+    await local.locator('.sort-menu').selectOption('Released');
+    assert.ok(await local.locator('th[data-label=Released]').isVisible());
+    assert.equal(await id(active), qwen);
+    await local.locator('.sort-menu').selectOption('Score');
+    await active.locator('button').focus();
     await page.keyboard.press('ArrowDown');
     assert.notEqual(await id(active), qwen);
     assert.equal(await details.count(), 1);
@@ -105,6 +124,8 @@ for (const site of ['hancho', 'fritz']) {
     assert.equal(await rows.count(), count);
     await page.locator('.theme button[data-theme=dark]').click();
     await preview(page, site + '-families', 1100);
+    await preview(page, site + '-grouped-phone', 390);
+    await page.setViewportSize({ width: 1100, height: 850 });
     await local.locator('button[value=list]').click();
     await query.fill('M2 Pro');
     assert.equal(await model.count(), 1);
@@ -130,6 +151,10 @@ test('local comparisons, manual RAM estimates, archive and filters use the same 
   const rows = local.locator('[data-model-id]');
   const menu = local.locator('.sort-menu');
   const values = column => rows.locator(`[data-label="${column}"]`).evaluateAll(cells => cells.map(cell => cell.dataset.value));
+  await menu.selectOption('Version');
+  const versions = await rows.evaluateAll(elements => elements.map(row => row.dataset.version ?? null));
+  const compare = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+  assert.deepEqual(versions, versions.filter(Boolean).sort((a, b) => compare.compare(b, a)).concat(versions.filter(v => !v)));
   for (const column of ['Size', 'Active', 'Popularity', 'Est. RAM', 'Download']) {
     await menu.selectOption({ label: column });
     const sorted = (await values(column)).map(Number).sort((a, b) => a - b);

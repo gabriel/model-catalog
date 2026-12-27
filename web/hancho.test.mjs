@@ -23,7 +23,7 @@ test("the website and JSON list the same in-process GGUF models", () => {
     assert.equal(row.hasAttribute("data-archived"), model.archived === true);
     assert.equal(row.dataset.creator, model.family);
     const cells = row.querySelectorAll("td");
-    assert.equal(cells.length, 14);
+    assert.equal(cells.length, 13);
     assert.equal(cells[0].dataset.value, model.name);
     const score = localScore(model);
     assert.equal(cells[1].dataset.value, String(score.value));
@@ -33,18 +33,18 @@ test("the website and JSON list the same in-process GGUF models", () => {
     assert.equal(cells[2].textContent, downloads.all_time.toLocaleString("en-US"));
     assert.ok(cells[2].querySelector("span").title.includes(downloads.as_of));
     assert.equal(cells[3].dataset.value, model.family);
-    assert.equal(cells[4].dataset.value, model.model_specs.version ?? "");
-    assert.equal(Number(cells[5].dataset.value), model.model_specs.parameters_b);
-    assert.equal(Number(cells[6].dataset.value), model.model_specs.active_parameters_b);
-    assert.equal([cells[7].dataset.value, cells[8].dataset.value].filter(Boolean).join("_"), model.quantization);
-    assert.equal(Number(cells[9].dataset.value), model.memory_gb);
-    assert.equal(cells[10].dataset.value, model.release_date);
+    assert.equal(row.dataset.version, model.model_specs.version);
+    assert.equal(Number(cells[4].dataset.value), model.model_specs.parameters_b);
+    assert.equal(Number(cells[5].dataset.value), model.model_specs.active_parameters_b);
+    assert.equal([cells[6].dataset.value, cells[7].dataset.value].filter(Boolean).join("_"), model.quantization);
+    assert.equal(Number(cells[8].dataset.value), model.memory_gb);
+    assert.equal(cells[9].dataset.value, model.release_date);
     const resident = model.bytes - (model.disk_backed_weight_bytes ?? 0);
     const estimate = (resident + (model.kv_cache_estimate?.standard_bytes ?? 0)) / 2 ** 30;
-    assert.equal(Number(cells[11].dataset.value), estimate);
-    assert.equal(cells[11].textContent, Math.round(estimate * 2) / 2 + "G");
-    assert.equal(Number(cells[12].dataset.value), model.tokens);
-    assert.equal(Number(cells[13].dataset.value), model.bytes);
+    assert.equal(Number(cells[10].dataset.value), estimate);
+    assert.equal(cells[10].textContent, Math.round(estimate * 2) / 2 + "G");
+    assert.equal(Number(cells[11].dataset.value), model.tokens);
+    assert.equal(Number(cells[12].dataset.value), model.bytes);
     assert.match(row.querySelector(".model-info a").href, /^https:\/\/huggingface\.co\//);
     const pin = JSON.parse(row.querySelector(".metadata pre").textContent);
     assert.equal(pin.sha256, model.sha256);
@@ -62,8 +62,9 @@ test("the website and JSON list the same in-process GGUF models", () => {
 
 test("the shared catalog keeps sorting, filters, capabilities and accessible controls", () => {
   assert.deepEqual([...catalog.querySelectorAll("th[data-sort-type] button")].map(b => b.textContent),
-    ["Model", "Score", "Popularity", "Family", "Version", "Size", "Active", "Quant", "Variant",
+    ["Model", "Score", "Popularity", "Family", "Size", "Active", "Quant", "Variant",
       "Mac RAM", "Released", "Est. RAM", "Context", "Download"]);
+  assert.ok([...catalog.querySelectorAll('.sort-menu option')].some(option => option.textContent === "Version"));
   assert.equal(catalog.querySelectorAll('th[data-sort-type=number]').length, 8);
   for (const name of ["query", "creator", "ram", "memory", "capability", "abliterated", "archive"]) {
     assert.ok(catalog.querySelector(`form [name="${name}"]`));

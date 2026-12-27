@@ -107,7 +107,7 @@ function scoreDetails(score) {
       <span>${escape(run.hardware)}</span><span>${escape(run.file)}</span><time>${escape(run.tested)}</time></li>`).join('')}</ul>`;
 }
 
-function modelDetails({ id, name, creator, type, metadata, listing = metadata, hancho, capabilities }, local) {
+function modelDetails({ id, name, creator, type, metadata, listing = metadata, hancho, capabilities, local }, release) {
   const hardware = hardwareResults(metadata);
   const downloads = metadata.model_specs?.hugging_face_downloads;
   const popularity = downloads && `${number(downloads.all_time)} all-time downloads across ${metadata.repository} on Hugging Face as of ${downloads.as_of}.`;
@@ -139,6 +139,7 @@ function modelDetails({ id, name, creator, type, metadata, listing = metadata, h
     specs.active && `Active ${parameters(specs.active)}`, specs.full, download && `Download ${download}`,
     maximum && `Context ${number(maximum)} tokens`,
   ].filter(Boolean).map(escape);
+  if (release) metrics.push(`Released ${release}`);
   const tagsText = capabilities.filter(tag => tag !== 'Tools' || !capabilities.some(item => item.endsWith(' tools'))).join(' · ');
   const compact = [specs.full, memory != null && `${number(Math.round(memory * 2) / 2)}G RAM`, download].filter(Boolean);
   return `<details name="local-model"><summary>
@@ -167,22 +168,20 @@ function capabilityCell(capabilities) {
   return cell(capabilities.join(', ') || null, (text) => `<span title="${escape(text)}">${escape(text)}</span>`, 'capabilities');
 }
 
-function releaseCell(model) {
+function releaseLink(model) {
   const date = model.release_date;
-  if (typeof date !== 'string' || !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date)) return cell(null);
-  return cell(date, (value) => {
-    const label = /^\d{4}$/.test(value) ? escape(value) : `<time datetime="${escape(value)}">${escape(value)}</time>`;
-    const source = model.release_date_source_url;
-    const hint = model.release_date_basis === 'weight_publication' ? ' title="Publisher weight publication"' : '';
-    return typeof source === 'string' && source.startsWith('https://')
-      ? `<a href="${escape(source)}"${hint}>${label}</a>` : label;
-  });
+  if (typeof date !== 'string' || !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date)) return '';
+  const label = /^\d{4}$/.test(date) ? date : `<time datetime="${date}">${date}</time>`;
+  const source = model.release_date_source_url;
+  const hint = model.release_date_basis === 'weight_publication' ? ' title="Publisher weight publication"' : '';
+  return typeof source === 'string' && source.startsWith('https://')
+    ? `<a href="${escape(source)}"${hint}>${label}</a>` : label;
 }
 
 const localColumns = [
   ['Model', 'text'], ['Score', 'number', 'Capability out of 100. ≈ marks an estimate.'],
   ['Popularity', 'number', 'All-time downloads across the Hugging Face repository'],
-  ['Family', 'text'], ['Version', 'text'], ['Size', 'number', 'Total parameters in billions (B) or millions (M)'],
+  ['Family', 'text'], ['Size', 'number', 'Total parameters in billions (B) or millions (M)'],
   ['Active', 'number', 'Parameters active per token'], ['Quant', 'text', 'Quantization format'],
   ['Variant', 'grade', 'Quantization grade, from XXS to XXL'], ['Mac RAM', 'number', 'Recommended Mac memory'],
   ['Released', 'text'], ['Est. RAM', 'number', 'Estimated memory in GiB at the reference window'],
@@ -197,19 +196,22 @@ function comparisonCells({ specs, score }, model, family) {
     `<span title="All-time Hugging Face downloads for ${escape(model.repository)} as of ${escape(downloads.as_of)}">${number(count)}</span>`, 'popularity');
   const quantLabel = value => `<span title="${escape(specs.full)}">${escape(value)}</span>`;
   return quality + popularity + cell(family, name => `<span title="${escape(name)}">${escape(name)}</span>`)
-    + cell(specs.version) + cell(specs.size, parameters) + cell(specs.active, parameters)
+    + cell(specs.size, parameters) + cell(specs.active, parameters)
     + cell(specs.quant, quantLabel) + cell(specs.variant, quantLabel)
     + cell(model.memory_gb, value => `${number(value)} GB rec.`, 'fit');
 }
 
 function modelRow(row) {
   const { id, name, creator, type, metadata, listing, abliterated, metal, capabilities, local, cells } = row;
-  const model = `<td data-value="${escape(name || id)}">${modelDetails(row, local)}</td>`;
-  const released = releaseCell(metadata.release_date ? metadata : listing ?? metadata);
+  const publication = metadata.release_date ? metadata : listing ?? metadata;
+  const release = releaseLink(publication);
+  const model = `<td data-value="${escape(name || id)}">${modelDetails(row, release)}</td>`;
+  const released = cell(release ? publication.release_date : null, local ? escape : () => release);
   const attributes = [
     metadata.archived && 'data-archived', abliterated && 'data-abliterated', metal && 'data-metal',
     capabilities.length && `data-capabilities="${escape(capabilities.join(', '))}"`,
     local?.library && 'data-library', (local?.library || metadata.ollama_tag) && 'data-ollama',
+    local?.specs.version && `data-version="${escape(local.specs.version)}"`,
     local?.checks != null && `data-checks="${local.checks}"`,
     local?.resident != null && `data-resident="${local.resident}"`,
   ].filter(Boolean).map(attr => ' ' + attr).join('');
@@ -387,7 +389,7 @@ function localFilters(models, hancho) {
         <button type="button" class="reverse" aria-label="Reverse sort order" title="Reverse sort order">${icon('down')}</button>
         <select aria-label="Sort models" class="sort-menu">
           <option value="For This Mac" disabled>For This Mac</option>
-          ${localColumns.map(([title]) => `<option>${title}</option>`).join('')}
+          ${localColumns.map(([title]) => `<option>${title}</option>${title === 'Model' ? '<option>Version</option>' : ''}`).join('')}
         </select>
       </div>
       <div class="family-control">
