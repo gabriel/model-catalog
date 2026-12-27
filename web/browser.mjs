@@ -36,6 +36,8 @@ async function catalog(t, site) {
 
 async function preview(page, name, width) {
   await page.setViewportSize({ width, height: 850 });
+  // The resize observer schedules the column update for the following frame.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const main = page.locator('main');
   await main.evaluate(node => node.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await page.waitForFunction(() => {
@@ -48,8 +50,15 @@ async function preview(page, name, width) {
     const table = document.querySelector('#local table');
     const model = table.querySelector('[data-model-id]');
     const width = node => Math.round(node.getBoundingClientRect().width);
+    const controls = document.querySelector('#local .local-controls');
+    const bounds = controls.getBoundingClientRect();
+    const outside = [...controls.querySelectorAll('button, select, input')].filter(node => {
+      const box = node.getBoundingClientRect();
+      return box.width && (box.left < bounds.left - 1 || box.right > bounds.right + 1);
+    });
     return {
       overflows: document.documentElement.scrollWidth > window.innerWidth,
+      clippedControls: outside.map(node => node.name || node.className),
       headings: [...table.tHead.rows[0].cells].map(width),
       row: [...model.cells].map(width),
       rowHeight: model.offsetHeight,
@@ -57,6 +66,7 @@ async function preview(page, name, width) {
       table: width(table),
     };
   });
+  assert.deepEqual(measurements.clippedControls, [], name);
   assert.equal(measurements.overflows, false, name);
   assert.deepEqual(measurements.headings, measurements.row);
   assert.ok(measurements.row[0] >= 120, name + ' leaves room for the model name');
@@ -125,6 +135,9 @@ for (const site of ['hancho', 'fritz']) {
     await page.locator('.theme button[data-theme=dark]').click();
     await preview(page, site + '-families', 1100);
     await preview(page, site + '-grouped-phone', 390);
+    await local.locator('.more').click();
+    await preview(page, site + '-filters', 320);
+    await local.locator('.more').click();
     await page.setViewportSize({ width: 1100, height: 850 });
     await local.locator('button[value=list]').click();
     await query.fill('M2 Pro');

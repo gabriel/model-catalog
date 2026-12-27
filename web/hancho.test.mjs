@@ -9,6 +9,18 @@ const read = file => readFileSync(new URL(file, root), "utf8");
 const models = JSON.parse(read("models.json"));
 const { document: catalog } = parseHTML(read("hancho.html"));
 
+test("Hancho and Fritz compare each shared model using the same values", () => {
+  const { document: fritz } = parseHTML(read("fritz.html"));
+  const rows = page => [...page.querySelectorAll("#local tbody tr[data-model-id]")];
+  const byId = new Map(rows(fritz).map(row => [row.dataset.modelId, row]));
+  const comparison = row => [row.dataset.version, ...[...row.querySelectorAll("td")].map(cell => cell.dataset.value)];
+  for (const row of rows(catalog)) {
+    const id = row.dataset.modelId;
+    assert.ok(byId.has(id), id);
+    assert.deepEqual(comparison(row), comparison(byId.get(id)), id);
+  }
+});
+
 test("the website and JSON list the same in-process GGUF models", () => {
   assert.ok(models.length > 0);
   const rows = [...catalog.querySelectorAll("tbody tr")];

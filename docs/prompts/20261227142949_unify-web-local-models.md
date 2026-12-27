@@ -11,3 +11,11 @@
 ## Delegated responsive layout verification
 
 > Recheck all automatic jobs on the updated head of gabriel/model-catalog#9 in /Users/gabe/.codex/worktrees/157f/model-catalog as GPT-6 Luna. This revision fixes responsive column spans and follows the native menu-only Version sort. Report any failures to me before editing. Fix change-related failures in coordination with me, commit and push fixes, and monitor every replacement head until green. No local GUI, app launches, edits to other repos, merges or deployments. Report the SHA, run, checks and preview artifact. This follow-up is already logged.
+
+## Delegated phone layout fix
+
+> Please fix the phone overflow in web/catalog.css. The Fritz screenshot shows All Families overflowing the right edge. The .local-options :is(...) width rule outranks .family-control select, so fix the narrow width selector specificity and check the other controls. You own web/catalog.css for this fix. Wait for my go-ahead to commit and push so I can include the prompt log and browser coverage.
+
+## Delegated verification after the phone layout fix
+
+> Go ahead and commit and push your CSS fix together with my browser and shared-value tests in web/browser.mjs and web/hancho.test.mjs and the updated docs/prompts/20261227142949_unify-web-local-models.md. All 18 local tests passed. Check the new PR head through completion and report results, including the preview artifact. Coordinate with me if another job fails.

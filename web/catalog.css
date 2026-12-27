@@ -434,7 +434,7 @@ tr:has(details[open]) td { vertical-align: top; }
   .local-options .sort-control { min-height: auto; }
   .family-control { flex: 1 1 7rem; min-width: 0; }
   .family-control label { min-width: 0; width: 100%; }
-  .family-control select { width: 100%; max-width: none; }
+  .local-options .family-control select { width: 100%; max-width: none; }
   .local-options .pills { order: -2; }
   .local-options label:has([name=type]) { order: -1; margin-left: auto; }
   .local-options .more { padding-inline: 0.55rem; }
