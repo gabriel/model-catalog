@@ -18,6 +18,8 @@ final class ModelCatalogTests: XCTestCase {
             struct Group: Decodable {
                 struct Pin: Decodable {
                     let id: String
+                    let model_specs: LocalModelSpecs?
+                    let quantization: String?
                     let local_evaluation: LocalModelEvaluation?
                     let kv_cache_estimate: KVCacheEstimate?
                     let hardware_verifications: [LocalModelVerification]?
@@ -30,6 +32,20 @@ final class ModelCatalogTests: XCTestCase {
         let snapshot = try PinnedCatalog.decode(Snapshot.self)
         XCTAssertGreaterThan(snapshot.catalog_version, 0)
         let pin = try XCTUnwrap(snapshot.local_chat.models.first { $0.id == "qwen4-35b-a3b-iq3_xxs" })
+        let specs = try XCTUnwrap(pin.model_specs)
+        XCTAssertEqual(specs.version, "4")
+        XCTAssertEqual(specs.parametersB, 35)
+        XCTAssertEqual(specs.activeParametersB, 3)
+        XCTAssertEqual(specs.baseECI?.model, "Qwen4-35B-A3B")
+        XCTAssertEqual(pin.quantization, "IQ3_XXS")
+        let tuned = try XCTUnwrap(snapshot.local_chat.models.first { $0.id == "gguf-2f60415c7d53ee5e" })
+        XCTAssertNil(tuned.model_specs?.baseECI, "A fine-tune has no independent result for this base model")
+        for entry in snapshot.local_chat.models {
+            guard let model = entry.model_specs else { continue }
+            if let active = model.activeParametersB, let total = model.parametersB {
+                XCTAssertTrue(active > 0 && active <= total, entry.id)
+            }
+        }
         XCTAssertEqual(pin.local_evaluation?.chatChecksPassed, 3)
         let run = try XCTUnwrap(pin.hardware_verifications?.first)
         XCTAssertEqual(run.chip, "Apple M2 Pro")

@@ -1,3 +1,31 @@
+/// Published model sizes in billions of parameters, independent of the size
+/// of the downloaded file. New or imported weights may lack these fields.
+public struct LocalModelSpecs: Decodable, Equatable, Sendable {
+    /// Epoch AI's estimate for the named base model, before GGUF quantization.
+    public struct BaseECI: Decodable, Equatable, Sendable {
+        public let model: String
+        public let score: Double
+        public let asOf: String
+
+        private enum CodingKeys: String, CodingKey {
+            case model, score
+            case asOf = "as_of"
+        }
+    }
+
+    public let version: String?
+    public let parametersB: Double?
+    public let activeParametersB: Double?
+    public let baseECI: BaseECI?
+
+    private enum CodingKeys: String, CodingKey {
+        case version
+        case parametersB = "parameters_b"
+        case activeParametersB = "active_parameters_b"
+        case baseECI = "base_eci"
+    }
+}
+
 public struct KVCacheEstimate: Decodable, Equatable, Sendable {
     public let tokens: UInt32
     public let standardBytes: UInt64

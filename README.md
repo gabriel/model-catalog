@@ -36,6 +36,32 @@ excluded. Zero means that no chat task passed. Missing results and unfamiliar
 suites have no score. Keep these checks separate from hardware fit and runtime
 verification. Remove the evaluation if the weights change.
 
+### Local model specifications
+
+Both native feeds include `quantization` and optional `model_specs` for
+comparing downloads. Use the model family for grouping and the repository
+for the publisher. Store a published version as a string so 3.10 stays
+distinct from 3.1. Omit it for an unversioned release. Parameter counts use
+billions and the model's advertised size class, independent of file bytes.
+For dense models the active count matches the total. When the publisher
+gives an effective per-token count, use that for `active_parameters_b`.
+The [Gemma 4 model card](https://gemma.ai/models/gemma-4/model-card/)
+includes embedding weights in the total. [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
+counts three passes when reporting effective active parameters.
+[LSLM-1](https://huggingface.co/NoMusic/LSLM-1) has about 253M parameters
+and [Voltron](https://huggingface.co/Akahsizrr/voltron-1.4-mini-GGUF) reports 1.73B.
+
+Where the **same base release** appears in Epoch AI's
+[Epoch Capabilities Index](https://epoch.ai/eci), `base_eci` records its
+name, original general ECI and snapshot date. Match all three against the
+[model scores CSV](https://epoch.ai/data/eci_scores.csv) when refreshing them.
+Do not transfer a result to a fine-tune, distillation or similarly named
+model. Multiple quantizations can share this reference. Only the separate
+`local_evaluation` field describes a run on those particular weights.
+The December 27, 2026 extract credits Epoch AI and is available under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Native clients
+derive their own ranking from this reference and the available local evidence.
+
 ## Develop
 
 Use Node 24, Rust with Cargo, Python 3.12 and Swift 6. Pinned command-line tools are listed in `mise.toml`.

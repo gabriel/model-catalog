@@ -1,0 +1,10 @@
+Epoch AI, "Epoch Capabilities Index"
+https://epoch.ai/eci
+https://epoch.ai/data/eci_scores.csv
+
+Selected general ECI values retrieved December 27, 2026. These values
+describe base models. The Local Models score is a separate estimate derived
+by the app and may include results from checks on individual downloads.
+
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
