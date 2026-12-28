@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_version": 50,
-  "generated_at": "2026-12-28T06:37:14+00:00",
+  "catalog_version": 51,
+  "generated_at": "2026-12-28T22:13:21+00:00",
   "minimum_rel_version": "0.1.11",
   "verification_contract": "A verified model completed REL's bounded text generation and synthetic tool-call round trip through the named provider adapter.",
   "providers": [
@@ -29294,6 +29294,7 @@
       {
         "id": "inkling-2-mini-iq4_nl",
         "name": "Inkling Mini 2 26.4B (5.4B-IQ4_NL)",
+        "display_name": "Inkling Mini 2 26.4B",
         "family": "Inkling",
         "category": "llm",
         "benchmark_score": {
@@ -29364,6 +29365,7 @@
       {
         "id": "inkling-2-mini-ud-iq3_xxs",
         "name": "Inkling Mini 2 26.4B (5.4B-UD-IQ3-XXS)",
+        "display_name": "Inkling Mini 2 26.4B",
         "family": "Inkling",
         "model_specs": {
           "version": "2",
@@ -29456,6 +29458,7 @@
       {
         "id": "apodex-1.1-mini-q4_k_m",
         "name": "Apodex Mini 1.1 35B (3B-Q4_K-M)",
+        "display_name": "Apodex Mini 1.1 35B",
         "family": "Apodex",
         "model_specs": {
           "version": "1.1",
@@ -29515,6 +29518,7 @@
       {
         "id": "apodex-1.1-mini-q3_k_m",
         "name": "Apodex Mini 1.1 35B (3B-Q3_K-M)",
+        "display_name": "Apodex Mini 1.1 35B",
         "family": "Apodex",
         "model_specs": {
           "version": "1.1",
@@ -29574,6 +29578,7 @@
       {
         "id": "qwopus3.8-27b-flash-q4_k_m",
         "name": "Qwopus Flash 3.8 27B (27B-Q4_K-M)",
+        "display_name": "Qwopus Flash 3.8 27B",
         "family": "Qwopus",
         "model_specs": {
           "version": "3.8",
@@ -29639,6 +29644,7 @@
       {
         "id": "qwopus3.8-27b-flash-q5_k_m",
         "name": "Qwopus Flash 3.8 27B (27B-Q5_K-M)",
+        "display_name": "Qwopus Flash 3.8 27B",
         "family": "Qwopus",
         "model_specs": {
           "version": "3.8",
@@ -29704,6 +29710,7 @@
       {
         "id": "muse-glimmer-30b-q4_k_m",
         "name": "Muse Glimmer 30B (30B-Q4_K-M)",
+        "display_name": "Muse Glimmer 30B",
         "family": "Muse Glimmer",
         "model_specs": {
           "parameters_b": 30,
@@ -29768,6 +29775,7 @@
       {
         "id": "qwen4-35b-a3b-iq3_xxs",
         "name": "Qwen 4 35B (3B-IQ3-XXS)",
+        "display_name": "Qwen 4 35B",
         "family": "Qwen",
         "model_specs": {
           "version": "4",
@@ -29892,6 +29900,7 @@
       {
         "id": "qwen3.8-27b-ud-q4_k_m",
         "name": "Qwen 3.8 27B (27B-UD-Q4_K-M)",
+        "display_name": "Qwen 3.8 27B",
         "family": "Qwen",
         "model_specs": {
           "version": "3.8",
@@ -29979,6 +29988,7 @@
       {
         "id": "qwen3.8-9b-distill-q4_k_m",
         "name": "Qwen Distill 3.8 9B (9B-Q4_K-M)",
+        "display_name": "Qwen Distill 3.8 9B",
         "family": "Qwen",
         "model_specs": {
           "version": "3.8",
@@ -30039,6 +30049,7 @@
       {
         "id": "qwen3.6-27b-q4_k_m",
         "name": "Qwen 3.6 27B (27B-Q4_K-M)",
+        "display_name": "Qwen 3.6 27B",
         "family": "Qwen",
         "model_specs": {
           "version": "3.6",
@@ -30103,6 +30114,7 @@
       {
         "id": "qwen3.5-0.8b-q4_k_m",
         "name": "Qwen 3.5 0.8B (0.8B-Q4_K-M)",
+        "display_name": "Qwen 3.5 0.8B",
         "family": "Qwen",
         "model_specs": {
           "version": "3.5",
@@ -30158,6 +30170,7 @@
       {
         "id": "qwen3.5-2b-q4_k_m",
         "name": "Qwen 3.5 2B (2B-Q4_K-M)",
+        "display_name": "Qwen 3.5 2B",
         "family": "Qwen",
         "model_specs": {
           "version": "3.5",
@@ -30214,6 +30227,7 @@
       {
         "id": "qwen3.5-4b-q4_k_m",
         "name": "Qwen 3.5 4B (4B-Q4_K-M)",
+        "display_name": "Qwen 3.5 4B",
         "family": "Qwen",
         "model_specs": {
           "version": "3.5",
@@ -30272,6 +30286,7 @@
       {
         "id": "qwen3.5-9b-q4_k_m",
         "name": "Qwen 3.5 9B (9B-Q4_K-M)",
+        "display_name": "Qwen 3.5 9B",
         "family": "Qwen",
         "model_specs": {
           "version": "3.5",
@@ -30336,6 +30351,7 @@
       {
         "id": "qwen3-0.6b-ollama-q4_k_m",
         "name": "Qwen Ollama 3 0.6B (0.6B-Q4_K-M)",
+        "display_name": "Qwen Ollama 3 0.6B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwen3",
@@ -30388,6 +30404,7 @@
       {
         "id": "qwen3-0.6b-q4_k_m",
         "name": "Qwen 3 0.6B (0.6B-Q4_K-M)",
+        "display_name": "Qwen 3 0.6B",
         "family": "Qwen",
         "model_specs": {
           "version": "3",
@@ -30443,6 +30460,7 @@
       {
         "id": "qwen3-1.7b-q4_k_m",
         "name": "Qwen 3 1.7B (1.7B-Q4_K-M)",
+        "display_name": "Qwen 3 1.7B",
         "family": "Qwen",
         "model_specs": {
           "version": "3",
@@ -30498,6 +30516,7 @@
       {
         "id": "qwen3-4b-q4_k_m",
         "name": "Qwen 3 4B (4B-Q4_K-M)",
+        "display_name": "Qwen 3 4B",
         "family": "Qwen",
         "model_specs": {
           "version": "3",
@@ -30583,6 +30602,7 @@
       {
         "id": "qwen3-4b-instruct-2507-abliterated-q4_k_m",
         "name": "Qwen Huihui Instruct 2507 Abliterated 3 4B (4B-Q4_K-M)",
+        "display_name": "Qwen 3 Huihui 2507 4B",
         "family": "Qwen",
         "model_specs": {
           "version": "3",
@@ -30637,6 +30657,7 @@
       {
         "id": "qwen3-8b-q4_k_m",
         "name": "Qwen 3 8B (8B-Q4_K-M)",
+        "display_name": "Qwen 3 8B",
         "family": "Qwen",
         "model_specs": {
           "version": "3",
@@ -30728,6 +30749,7 @@
       {
         "id": "qwen3-8b-abliterated-v2-q4_k_m",
         "name": "Qwen Nueva Tech Abliterated v2 3 8B (8B-Q4_K-M)",
+        "display_name": "Qwen 3 Nueva Tech v2 8B",
         "family": "Qwen",
         "model_specs": {
           "version": "3",
@@ -30806,6 +30828,7 @@
       {
         "id": "qwen3-14b-q4_k_m",
         "name": "Qwen 3 14B (14B-Q4_K-M)",
+        "display_name": "Qwen 3 14B",
         "family": "Qwen",
         "model_specs": {
           "version": "3",
@@ -30868,6 +30891,7 @@
       {
         "id": "qwen3-30b-a3b-q4_k_m",
         "name": "Qwen 3 30B (3B-Q4_K-M)",
+        "display_name": "Qwen 3 30B",
         "family": "Qwen",
         "model_specs": {
           "version": "3",
@@ -30932,6 +30956,7 @@
       {
         "id": "qwen2.5-1.5b-instruct-q4_k_m",
         "name": "Qwen 2.5 1.5B (1.5B-Q4_K-M)",
+        "display_name": "Qwen 2.5 1.5B",
         "family": "Qwen",
         "model_specs": {
           "version": "2.5",
@@ -30981,6 +31006,7 @@
       {
         "id": "dolphin3.0-llama3.2-3b-q4_k_m",
         "name": "Dolphin Llama 3.2 3.0 3B (3B-Q4_K-M)",
+        "display_name": "Dolphin Llama 3.2 3.0 3B",
         "family": "Dolphin",
         "model_specs": {
           "version": "3.0",
@@ -31037,6 +31063,7 @@
       {
         "id": "dolphin3.0-llama3.2-3b-q3_k_m",
         "name": "Dolphin Llama 3.2 3.0 3B (3B-Q3_K-M)",
+        "display_name": "Dolphin Llama 3.2 3.0 3B",
         "family": "Dolphin",
         "model_specs": {
           "version": "3.0",
@@ -31086,6 +31113,7 @@
       {
         "id": "dolphin3.0-llama3.1-8b-q4_k_m",
         "name": "Dolphin Llama 3.1 3.0 8B (8B-Q4_K-M)",
+        "display_name": "Dolphin Llama 3.1 3.0 8B",
         "family": "Dolphin",
         "model_specs": {
           "version": "3.0",
@@ -31135,6 +31163,7 @@
       {
         "id": "hermes3-llama3.1-8b-q4_k_m",
         "name": "Hermes Llama 3.1 3 8B (8B-Q4_K-M)",
+        "display_name": "Hermes Llama 3.1 3 8B",
         "family": "Hermes",
         "model_specs": {
           "version": "3",
@@ -31185,6 +31214,7 @@
       {
         "id": "hermes3-llama3.2-3b-q4_k_m",
         "name": "Hermes Llama 3.2 3 3B (3B-Q4_K-M)",
+        "display_name": "Hermes Llama 3.2 3 3B",
         "family": "Hermes",
         "model_specs": {
           "version": "3",
@@ -31235,6 +31265,7 @@
       {
         "id": "mistral-nemo-12b-instruct-q4_k_m",
         "name": "Mistral Nemo Instruct 12B (12B-Q4_K-M)",
+        "display_name": "Mistral Nemo Instruct",
         "family": "Mistral",
         "model_specs": {
           "parameters_b": 12,
@@ -31289,6 +31320,7 @@
       {
         "id": "mistral-small-3.2-24b-instruct-q4_k_m",
         "name": "Mistral Small Instruct 3.2 24B (24B-Q4_K-M)",
+        "display_name": "Mistral Small 3.2 24B",
         "family": "Mistral",
         "model_specs": {
           "version": "3.2",
@@ -31342,6 +31374,7 @@
       {
         "id": "ollama-ripple-preview-latest-a392aaeadf2a",
         "name": "Ripple Preview 65B (65B-Q4_K-M)",
+        "display_name": "Ripple Preview 65B",
         "family": "Ripple Preview",
         "category": "llm",
         "repository": "library/ripple-preview",
@@ -31378,6 +31411,7 @@
       {
         "id": "ollama-nemotron-3.5-lightning-latest-5c19f6282f4f",
         "name": "Nemotron Lightning 3.5 30B (3B-Q4_K-M)",
+        "display_name": "Nemotron 3.5 Lightning",
         "family": "Nemotron",
         "category": "llm",
         "repository": "library/nemotron-3.5-lightning",
@@ -31432,6 +31466,7 @@
       {
         "id": "ollama-lfm3-latest-3793e1e6e226",
         "name": "LFM 3 1.7B (1.7B-Q4_K-M)",
+        "display_name": "LFM 3 1.7B",
         "family": "LFM",
         "category": "llm",
         "repository": "library/lfm3",
@@ -31485,6 +31520,7 @@
       {
         "id": "ollama-ornith-latest-af63361d2ac3",
         "name": "Ornith 9B (9B-Q4_K-M)",
+        "display_name": "Ornith 9B",
         "family": "Ornith",
         "category": "llm",
         "repository": "library/ornith",
@@ -31537,6 +31573,7 @@
       {
         "id": "ollama-flint-latest-97cc8009ff9b",
         "name": "Flint 39.8B (2.5B-NVFP4)",
+        "display_name": "Flint 39.8B",
         "family": "Flint",
         "category": "llm",
         "repository": "library/flint",
@@ -31584,6 +31621,7 @@
       {
         "id": "ollama-granite4.2-latest-16a9369d0805",
         "name": "Granite 4.2 8.8B (8.8B-Q4_K-M)",
+        "display_name": "Granite 4.2 8.8B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite4.2",
@@ -31642,6 +31680,7 @@
       {
         "id": "ollama-laguna-s-2.1-latest-948255a146c0",
         "name": "Laguna S 2.1 118B (8B-Q8_0)",
+        "display_name": "Laguna S 2.1 118B",
         "family": "Laguna",
         "category": "llm",
         "repository": "library/laguna-s-2.1",
@@ -31686,6 +31725,7 @@
       {
         "id": "ollama-laguna-xs-2.1-latest-1ac7079101fc",
         "name": "Laguna XS 2.1 33B (3B-Q4_K-M)",
+        "display_name": "Laguna XS 2.1 33B",
         "family": "Laguna",
         "category": "llm",
         "repository": "library/laguna-xs-2.1",
@@ -31741,6 +31781,7 @@
       {
         "id": "ollama-north-mini-code-1.0-latest-2e6b0d32b7ff",
         "name": "North Mini Code 1.0 30B (3B-Q4_K-M)",
+        "display_name": "North Mini Code 1.0 30B",
         "family": "North",
         "category": "llm",
         "repository": "library/north-mini-code-1.0",
@@ -31802,6 +31843,7 @@
       {
         "id": "ollama-granite4.1-3b-662b0626cd58",
         "name": "Granite 4.1 3B (3B-Q4_K-M)",
+        "display_name": "Granite 4.1 3B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite4.1",
@@ -31847,6 +31889,7 @@
       {
         "id": "ollama-nemotron-3-nano-latest-a70437c41b3b",
         "name": "Nemotron Nano 3 30B (3B-Q4_K-M)",
+        "display_name": "Nemotron Nano 3 30B",
         "family": "Nemotron",
         "category": "llm",
         "repository": "library/nemotron-3-nano",
@@ -31902,6 +31945,7 @@
         "id": "ollama-medgemma-latest-d1d201b9e957",
         "status": "unavailable",
         "name": "Gemma MedGemma 4.3B (4.3B-Q4_K-M)",
+        "display_name": "MedGemma 4.3B",
         "family": "Gemma",
         "category": "llm",
         "repository": "library/medgemma",
@@ -31934,6 +31978,7 @@
         "id": "ollama-rnj-1-latest-e0785291058c",
         "status": "unavailable",
         "name": "Rnj 1 8.3B (8.3B-Q4_K-M)",
+        "display_name": "Rnj 1 8.3B",
         "family": "Rnj",
         "category": "llm",
         "repository": "library/rnj-1",
@@ -31966,6 +32011,7 @@
       {
         "id": "ollama-granite4.1-guardian-8b-0061355a4ef8",
         "name": "Granite Guardian 4.1 8B (8B-Q6_K)",
+        "display_name": "Granite Guardian 4.1 8B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite4.1-guardian",
@@ -32008,6 +32054,7 @@
       {
         "id": "ollama-deepseek-r1-latest-e6a7edc1a4d7",
         "name": "DeepSeek R1 8.2B (8.2B-Q4_K-M)",
+        "display_name": "DeepSeek R1 8.2B",
         "family": "DeepSeek",
         "category": "llm",
         "repository": "library/deepseek-r1",
@@ -32052,6 +32099,7 @@
       {
         "id": "ollama-llama3.1-latest-667b0c1932bc",
         "name": "Llama 3.1 8B (8B-Q4_K-M)",
+        "display_name": "Llama 3.1 8B",
         "family": "Llama",
         "category": "llm",
         "repository": "library/llama3.1",
@@ -32094,6 +32142,7 @@
       {
         "id": "ollama-llama3.2-latest-dde5aa3fc5ff",
         "name": "Llama 3.2 3B (3B-Q4_K-M)",
+        "display_name": "Llama 3.2 3B",
         "family": "Llama",
         "category": "llm",
         "repository": "library/llama3.2",
@@ -32137,6 +32186,7 @@
       {
         "id": "ollama-qwen3-latest-a3de86cd1c13",
         "name": "Qwen Ollama 3 8B (8B-Q4_K-M)",
+        "display_name": "Qwen Ollama 3 8B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwen3",
@@ -32189,6 +32239,7 @@
       {
         "id": "ollama-qwen2.5-latest-2bada8a74506",
         "name": "Qwen 2.5 7B (7B-Q4_K-M)",
+        "display_name": "Qwen 2.5 7B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwen2.5",
@@ -32234,6 +32285,7 @@
       {
         "id": "ollama-gemma2-latest-ff1d1fc78170",
         "name": "Gemma 2 9.2B (9.2B-Q4_0)",
+        "display_name": "Gemma 2 9.2B",
         "family": "Gemma",
         "category": "llm",
         "repository": "library/gemma2",
@@ -32278,6 +32330,7 @@
       {
         "id": "ollama-qwen3-coder-latest-1194192cf2a1",
         "name": "Qwen Coder 3 30B (3B-Q4_K-M)",
+        "display_name": "Qwen Coder 3 30B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwen3-coder",
@@ -32326,6 +32379,7 @@
       {
         "id": "ollama-qwen2.5-coder-latest-60e05f210007",
         "name": "Qwen Coder 2.5 7B (7B-Q4_K-M)",
+        "display_name": "Qwen Coder 2.5 7B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwen2.5-coder",
@@ -32373,6 +32427,7 @@
       {
         "id": "ollama-llama3-latest-6a0746a1ec1a",
         "name": "Llama 3 8B (8B-Q4_0)",
+        "display_name": "Llama 3 8B",
         "family": "Llama",
         "category": "llm",
         "repository": "library/llama3",
@@ -32416,6 +32471,7 @@
       {
         "id": "ollama-mistral-latest-f5074b1221da",
         "name": "Mistral 7B (7B-Q4_K-M)",
+        "display_name": "Mistral 7B",
         "family": "Mistral",
         "category": "llm",
         "repository": "library/mistral",
@@ -32457,6 +32513,7 @@
       {
         "id": "ollama-phi3-latest-633fc5be925f",
         "name": "Phi 3 3.8B (3.8B-Q4_0)",
+        "display_name": "Phi 3 3.8B",
         "family": "Phi",
         "category": "llm",
         "repository": "library/phi3",
@@ -32500,6 +32557,7 @@
       {
         "id": "ollama-phi4-latest-fd7b6731c33c",
         "name": "Phi 4 14.7B (14.7B-Q4_K-M)",
+        "display_name": "Phi 4 14.7B",
         "family": "Phi",
         "category": "llm",
         "repository": "library/phi4",
@@ -32545,6 +32603,7 @@
       {
         "id": "ollama-gemma-latest-ef311de6af9d",
         "name": "Gemma 9B (9B-Q4_0)",
+        "display_name": "Gemma 9B",
         "family": "Gemma",
         "category": "llm",
         "repository": "library/gemma",
@@ -32588,6 +32647,7 @@
       {
         "id": "ollama-qwen-latest-46bb65206e0e",
         "name": "Qwen 4B (4B-Q4_0)",
+        "display_name": "Qwen 4B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwen",
@@ -32629,6 +32689,7 @@
       {
         "id": "ollama-dolphin3-latest-1eee69535308",
         "name": "Dolphin 3 8B (8B-Q4_K-M)",
+        "display_name": "Dolphin 3 8B",
         "family": "Dolphin",
         "category": "llm",
         "repository": "library/dolphin3",
@@ -32673,6 +32734,7 @@
       {
         "id": "ollama-llama3.3-latest-4824460d29f2",
         "name": "Llama 3.3 70B (70B-Q4_K-M)",
+        "display_name": "Llama 3.3 70B",
         "family": "Llama",
         "category": "llm",
         "repository": "library/llama3.3",
@@ -32709,6 +32771,7 @@
       {
         "id": "ollama-qwen2-latest-43f7a214e532",
         "name": "Qwen 2 7B (7B-Q4_0)",
+        "display_name": "Qwen 2 7B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwen2",
@@ -32754,6 +32817,7 @@
       {
         "id": "ollama-mistral-nemo-latest-b559938ab7a0",
         "name": "Mistral Nemo 12B (12B-Q4_0)",
+        "display_name": "Mistral Nemo 12B",
         "family": "Mistral",
         "category": "llm",
         "repository": "library/mistral-nemo",
@@ -32798,6 +32862,7 @@
       {
         "id": "ollama-deepseek-v3-latest-d83c18fb2a2c",
         "name": "DeepSeek V3 671B (37B-Q4_K-M)",
+        "display_name": "DeepSeek V3 671B",
         "family": "DeepSeek",
         "category": "llm",
         "repository": "library/deepseek-v3",
@@ -32835,6 +32900,7 @@
       {
         "id": "ollama-olmo2-latest-ea89e3927d5e",
         "name": "OLMo 2 7.3B (7.3B-Q4_K-M)",
+        "display_name": "OLMo 2 7.3B",
         "family": "OLMo",
         "category": "llm",
         "repository": "library/olmo2",
@@ -32879,6 +32945,7 @@
       {
         "id": "ollama-smollm2-latest-4d2396b16114",
         "name": "SmolLM 2 1.7B (1.7B-Q8_0)",
+        "display_name": "SmolLM 2 1.7B",
         "family": "SmolLM",
         "category": "llm",
         "repository": "library/smollm2",
@@ -32922,6 +32989,7 @@
       {
         "id": "ollama-tinyllama-latest-2af3b81862c6",
         "name": "Llama Tinyllama 1B (1B-Q4_0)",
+        "display_name": "TinyLlama 1B",
         "family": "Llama",
         "category": "llm",
         "repository": "library/tinyllama",
@@ -32963,6 +33031,7 @@
       {
         "id": "ollama-granite4-latest-5c7ac4aead1b",
         "name": "Granite 4 3.4B (3.4B-Q4_K-M)",
+        "display_name": "Granite 4 3.4B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite4",
@@ -33009,6 +33078,7 @@
       {
         "id": "ollama-llama2-latest-8934d96d3f08",
         "name": "Llama 2 7B (7B-Q4_0)",
+        "display_name": "Llama 2 7B",
         "family": "Llama",
         "category": "llm",
         "repository": "library/llama2",
@@ -33050,6 +33120,7 @@
       {
         "id": "ollama-granite3.1-moe-latest-4cbc52994d8c",
         "name": "Granite MoE 3.1 3.3B (0.8B-Q4_K-M)",
+        "display_name": "Granite MoE 3.1 3.3B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite3.1-moe",
@@ -33096,6 +33167,7 @@
       {
         "id": "ollama-cogito-latest-75e23a78e375",
         "name": "Cogito 8B (8B-Q4_K-M)",
+        "display_name": "Cogito 8B",
         "family": "Cogito",
         "category": "llm",
         "repository": "library/cogito",
@@ -33143,6 +33215,7 @@
       {
         "id": "ollama-falcon3-latest-3717a52b7aea",
         "name": "Falcon 3 7.5B (7.5B-Q4_K-M)",
+        "display_name": "Falcon 3 7.5B",
         "family": "Falcon",
         "category": "llm",
         "repository": "library/falcon3",
@@ -33187,6 +33260,7 @@
       {
         "id": "ollama-mistral-small-latest-102a747c1376",
         "name": "Mistral Small 24B (24B-Q4_K-M)",
+        "display_name": "Mistral Small 24B",
         "family": "Mistral",
         "category": "llm",
         "repository": "library/mistral-small",
@@ -33233,6 +33307,7 @@
       {
         "id": "ollama-deepseek-coder-latest-d040cc185215",
         "name": "DeepSeek Coder 1B (1B-Q4_0)",
+        "display_name": "DeepSeek Coder 1B",
         "family": "DeepSeek",
         "category": "llm",
         "repository": "library/deepseek-coder",
@@ -33277,6 +33352,7 @@
         "id": "ollama-qwen3-coder-next-latest-30e51a7cb1cf",
         "status": "unavailable",
         "name": "Qwen Coder Next 3 80B (3B-Q4_K-M)",
+        "display_name": "Qwen Coder Next 3 80B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwen3-coder-next",
@@ -33311,6 +33387,7 @@
         "id": "ollama-llama4-latest-9d507a36062c",
         "status": "unavailable",
         "name": "Llama Scout 4 109B (17B-Q4_K-M)",
+        "display_name": "Llama Scout 4 109B",
         "family": "Llama",
         "category": "llm",
         "repository": "library/llama4",
@@ -33343,6 +33420,7 @@
       {
         "id": "ollama-deepseek-coder-v2-latest-5ff0abeeac1d",
         "name": "DeepSeek Coder V2 16B (2.4B-Q4_0)",
+        "display_name": "DeepSeek Coder V2 16B",
         "family": "DeepSeek",
         "category": "llm",
         "repository": "library/deepseek-coder-v2",
@@ -33391,6 +33469,7 @@
       {
         "id": "ollama-phi4-reasoning-latest-89f38c5f78de",
         "name": "Phi Reasoning 4 14.7B (14.7B-Q4_K-M)",
+        "display_name": "Phi Reasoning 4 14.7B",
         "family": "Phi",
         "category": "llm",
         "repository": "library/phi4-reasoning",
@@ -33433,6 +33512,7 @@
       {
         "id": "ollama-qwq-latest-7ccc6415b2c7",
         "name": "Qwen QwQ 32B (32B-Q4_K-M)",
+        "display_name": "Qwen QwQ 32B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwq",
@@ -33480,6 +33560,7 @@
       {
         "id": "ollama-phi4-mini-latest-3c168af1dea0",
         "name": "Phi Mini 4 3.8B (3.8B-Q4_K-M)",
+        "display_name": "Phi Mini 4 3.8B",
         "family": "Phi",
         "category": "llm",
         "repository": "library/phi4-mini",
@@ -33525,6 +33606,7 @@
       {
         "id": "ollama-smollm-latest-6cafb858555d",
         "name": "SmolLM 1.7B (1.7B-Q4_0)",
+        "display_name": "SmolLM 1.7B",
         "family": "SmolLM",
         "category": "llm",
         "repository": "library/smollm",
@@ -33566,6 +33648,7 @@
       {
         "id": "ollama-devstral-latest-b3a2c9a8fef9",
         "name": "Mistral Devstral 23.6B (23.6B-Q4_K-M)",
+        "display_name": "Mistral Devstral 23.6B",
         "family": "Mistral",
         "category": "llm",
         "repository": "library/devstral",
@@ -33611,6 +33694,7 @@
       {
         "id": "ollama-mixtral-latest-f2dc41fa964b",
         "name": "Mistral Mixtral 46.7B (12.9B-Q4_0)",
+        "display_name": "Mistral Mixtral 46.7B",
         "family": "Mistral",
         "category": "llm",
         "repository": "library/mixtral",
@@ -33648,6 +33732,7 @@
       {
         "id": "ollama-granite3.3-latest-77bcee066a76",
         "name": "Granite 3.3 8.2B (8.2B-Q4_K-M)",
+        "display_name": "Granite 3.3 8.2B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite3.3",
@@ -33694,6 +33779,7 @@
       {
         "id": "ollama-hermes3-latest-c8985d236593",
         "name": "Hermes 3 8B (8B-Q4_0)",
+        "display_name": "Hermes 3 8B",
         "family": "Hermes",
         "category": "llm",
         "repository": "library/hermes3",
@@ -33738,6 +33824,7 @@
       {
         "id": "ollama-dolphin-llama3-latest-ea025c107c1c",
         "name": "Dolphin Llama 3 8B (8B-Q4_0)",
+        "display_name": "Dolphin Llama 3 8B",
         "family": "Dolphin",
         "category": "llm",
         "repository": "library/dolphin-llama3",
@@ -33782,6 +33869,7 @@
       {
         "id": "ollama-deepscaler-latest-95ff0bccfe60",
         "name": "Deepscaler 1.8B (1.8B-F16)",
+        "display_name": "Deepscaler 1.8B",
         "family": "Deepscaler",
         "category": "llm",
         "repository": "library/deepscaler",
@@ -33824,6 +33912,7 @@
       {
         "id": "ollama-deepseek-v3.1-latest-8eeb17099860",
         "name": "DeepSeek V3.1 671B (37B-Q4_K-M)",
+        "display_name": "DeepSeek V3.1 671B",
         "family": "DeepSeek",
         "category": "llm",
         "repository": "library/deepseek-v3.1",
@@ -33861,6 +33950,7 @@
       {
         "id": "ollama-openthinker-latest-8c43c12af507",
         "name": "Openthinker 7.6B (7.6B-Q4_K-M)",
+        "display_name": "Openthinker 7.6B",
         "family": "Openthinker",
         "category": "llm",
         "repository": "library/openthinker",
@@ -33901,6 +33991,7 @@
       {
         "id": "ollama-deepcoder-latest-a814bd1f5db7",
         "name": "Deepcoder 14.8B (14.8B-Q4_K-M)",
+        "display_name": "Deepcoder 14.8B",
         "family": "Deepcoder",
         "category": "llm",
         "repository": "library/deepcoder",
@@ -33947,6 +34038,7 @@
       {
         "id": "ollama-granite-code-latest-9699e81546fa",
         "name": "Granite Code 3.5B (3.5B-Q4_0)",
+        "display_name": "Granite Code 3.5B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite-code",
@@ -33988,6 +34080,7 @@
       {
         "id": "ollama-qwen3-next-latest-8476acca2ca7",
         "name": "Qwen Next 3 80B (3B-Q4_K-M)",
+        "display_name": "Qwen Next 3 80B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwen3-next",
@@ -34026,6 +34119,7 @@
       {
         "id": "ollama-openhermes-latest-54ee2a70d129",
         "name": "Hermes OpenHermes 7B (7B-Q4_0)",
+        "display_name": "OpenHermes 7B",
         "family": "Hermes",
         "category": "llm",
         "repository": "library/openhermes",
@@ -34071,6 +34165,7 @@
       {
         "id": "ollama-dolphin-mixtral-latest-5041ba427842",
         "name": "Dolphin Mixtral 46.7B (12.9B-Q4_0)",
+        "display_name": "Dolphin Mixtral 46.7B",
         "family": "Dolphin",
         "category": "llm",
         "repository": "library/dolphin-mixtral",
@@ -34108,6 +34203,7 @@
       {
         "id": "ollama-granite3.1-dense-latest-44d19d212d76",
         "name": "Granite Dense 3.1 8.2B (8.2B-Q4_K-M)",
+        "display_name": "Granite Dense 3.1 8.2B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite3.1-dense",
@@ -34155,6 +34251,7 @@
       {
         "id": "ollama-dolphin-mistral-latest-11a57a9bd0bc",
         "name": "Dolphin Mistral 7B (7B-Q4_0)",
+        "display_name": "Dolphin Mistral 7B",
         "family": "Dolphin",
         "category": "llm",
         "repository": "library/dolphin-mistral",
@@ -34198,6 +34295,7 @@
       {
         "id": "ollama-mistral-large-latest-f40bfe11b0b1",
         "name": "Mistral Large 122.6B (122.6B-Q4_K-M)",
+        "display_name": "Mistral Large 122.6B",
         "family": "Mistral",
         "category": "llm",
         "repository": "library/mistral-large",
@@ -34235,6 +34333,7 @@
       {
         "id": "ollama-command-r-latest-8e0609b8f0fe",
         "name": "Command R 32.3B (32.3B-Q4_0)",
+        "display_name": "Command R 32.3B",
         "family": "Command",
         "category": "llm",
         "repository": "library/command-r",
@@ -34279,6 +34378,7 @@
       {
         "id": "ollama-aya-expanse-latest-d1ee5fdcfdb2",
         "name": "Aya Expanse 8B (8B-Q4_K-M)",
+        "display_name": "Aya Expanse 8B",
         "family": "Aya Expanse",
         "category": "llm",
         "repository": "library/aya-expanse",
@@ -34321,6 +34421,7 @@
       {
         "id": "ollama-llama-guard3-latest-883f1adfefb2",
         "name": "Llama Guard 3 8B (8B-Q4_K-M)",
+        "display_name": "Llama Guard 3 8B",
         "family": "Llama",
         "category": "llm",
         "repository": "library/llama-guard3",
@@ -34362,6 +34463,7 @@
       {
         "id": "ollama-qwen2-math-latest-857e2f21d3ff",
         "name": "Qwen Math 2 7B (7B-Q4_0)",
+        "display_name": "Qwen Math 2 7B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwen2-math",
@@ -34407,6 +34509,7 @@
       {
         "id": "ollama-granite3-dense-latest-63dd4fe4571a",
         "name": "Granite Dense 3 2.6B (2.6B-Q4_K-M)",
+        "display_name": "Granite Dense 3 2.6B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite3-dense",
@@ -34453,6 +34556,7 @@
       {
         "id": "ollama-glm4-latest-b506a070d115",
         "name": "GLM 4 9.4B (9.4B-Q4_0)",
+        "display_name": "GLM 4 9.4B",
         "family": "GLM",
         "category": "llm",
         "repository": "library/glm4",
@@ -34498,6 +34602,7 @@
       {
         "id": "ollama-exaone-deep-latest-383cc0823946",
         "name": "EXAONE Deep 7.8B (7.8B-Q4_K-M)",
+        "display_name": "EXAONE Deep 7.8B",
         "family": "EXAONE",
         "category": "llm",
         "repository": "library/exaone-deep",
@@ -34539,6 +34644,7 @@
       {
         "id": "ollama-yi-coder-latest-8169bd33ad13",
         "name": "Yi Coder 8.8B (8.8B-Q4_0)",
+        "display_name": "Yi Coder 8.8B",
         "family": "Yi",
         "category": "llm",
         "repository": "library/yi-coder",
@@ -34584,6 +34690,7 @@
       {
         "id": "ollama-dolphin-phi-latest-4eca7304a07a",
         "name": "Dolphin Phi 3B (3B-Q4_0)",
+        "display_name": "Dolphin Phi 3B",
         "family": "Dolphin",
         "category": "llm",
         "repository": "library/dolphin-phi",
@@ -34624,6 +34731,7 @@
       {
         "id": "ollama-granite3-moe-latest-6bd48eb2b42c",
         "name": "Granite MoE 3 1.3B (0.4B-Q4_K-M)",
+        "display_name": "Granite MoE 3 1.3B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite3-moe",
@@ -34666,6 +34774,7 @@
       {
         "id": "ollama-deepseek-v2-latest-d8d69f2a1bfa",
         "name": "DeepSeek V2 16B (2.4B-Q4_0)",
+        "display_name": "DeepSeek V2 16B",
         "family": "DeepSeek",
         "category": "llm",
         "repository": "library/deepseek-v2",
@@ -34711,6 +34820,7 @@
       {
         "id": "ollama-shieldgemma-latest-0461c50bb48f",
         "name": "Gemma ShieldGemma 9.2B (9.2B-Q4_K-M)",
+        "display_name": "ShieldGemma 9.2B",
         "family": "Gemma",
         "category": "llm",
         "repository": "library/shieldgemma",
@@ -34751,6 +34861,7 @@
       {
         "id": "ollama-phi3.5-latest-b5374915da53",
         "name": "Phi 3.5 3.8B (3.8B-Q4_0)",
+        "display_name": "Phi 3.5 3.8B",
         "family": "Phi",
         "category": "llm",
         "repository": "library/phi3.5",
@@ -34793,6 +34904,7 @@
       {
         "id": "ollama-yi-latest-3502ee168c97",
         "name": "Yi 6B (6B-Q4_0)",
+        "display_name": "Yi 6B",
         "family": "Yi",
         "category": "llm",
         "repository": "library/yi",
@@ -34835,6 +34947,7 @@
       {
         "id": "ollama-internlm2-latest-fc9cdb4d5d78",
         "name": "InternLM 2 7.7B (7.7B-Q4_0)",
+        "display_name": "InternLM 2 7.7B",
         "family": "InternLM",
         "category": "llm",
         "repository": "library/internlm2",
@@ -34878,6 +34991,7 @@
       {
         "id": "ollama-reader-lm-latest-b730ecb20584",
         "name": "Reader LM 1.5B (1.5B-Q4_0)",
+        "display_name": "Reader LM 1.5B",
         "family": "Reader LM",
         "category": "llm",
         "repository": "library/reader-lm",
@@ -34918,6 +35032,7 @@
       {
         "id": "ollama-aya-latest-495401f864a6",
         "name": "Aya 8B (8B-Q4_0)",
+        "display_name": "Aya 8B",
         "family": "Aya",
         "category": "llm",
         "repository": "library/aya",
@@ -34961,6 +35076,7 @@
       {
         "id": "ollama-llama3-groq-tool-use-latest-23e78d0ea1ab",
         "name": "Llama Groq Tool Use 3 8B (8B-Q4_0)",
+        "display_name": "Llama Groq Tool Use 3 8B",
         "family": "Llama",
         "category": "llm",
         "repository": "library/llama3-groq-tool-use",
@@ -35007,6 +35123,7 @@
       {
         "id": "ollama-codeqwen-latest-504cedf78c8f",
         "name": "Qwen CodeQwen 7.3B (7.3B-Q4_0)",
+        "display_name": "CodeQwen 7.3B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/codeqwen",
@@ -35052,6 +35169,7 @@
       {
         "id": "ollama-openchat-latest-1cecc26325a1",
         "name": "Openchat 7B (7B-Q4_0)",
+        "display_name": "Openchat 7B",
         "family": "Openchat",
         "category": "llm",
         "repository": "library/openchat",
@@ -35095,6 +35213,7 @@
       {
         "id": "ollama-deepseek-llm-latest-60cfdbde0472",
         "name": "DeepSeek LLM 7B (7B-Q4_0)",
+        "display_name": "DeepSeek LLM 7B",
         "family": "DeepSeek",
         "category": "llm",
         "repository": "library/deepseek-llm",
@@ -35138,6 +35257,7 @@
       {
         "id": "ollama-llama3-gradient-latest-011c3962dbd7",
         "name": "Llama Gradient 3 8B (8B-Q4_0)",
+        "display_name": "Llama Gradient 3 8B",
         "family": "Llama",
         "category": "llm",
         "repository": "library/llama3-gradient",
@@ -35184,6 +35304,7 @@
       {
         "id": "ollama-stablelm2-latest-85fc69561fdc",
         "name": "Stable LM 2 2B (2B-Q4_0)",
+        "display_name": "Stable LM 2 2B",
         "family": "Stable LM",
         "category": "llm",
         "repository": "library/stablelm2",
@@ -35225,6 +35346,7 @@
       {
         "id": "ollama-dolphincoder-latest-c7e53d942613",
         "name": "Dolphincoder 7B (7B-Q4_0)",
+        "display_name": "Dolphincoder 7B",
         "family": "Dolphincoder",
         "category": "llm",
         "repository": "library/dolphincoder",
@@ -35266,6 +35388,7 @@
       {
         "id": "ollama-zephyr-latest-730ebed2578e",
         "name": "Zephyr 7B (7B-Q4_0)",
+        "display_name": "Zephyr 7B",
         "family": "Zephyr",
         "category": "llm",
         "repository": "library/zephyr",
@@ -35310,6 +35433,7 @@
       {
         "id": "ollama-stable-code-latest-2c0d857fd309",
         "name": "Stable LM Stable Code 3B (3B-Q4_0)",
+        "display_name": "Stable Code 3B",
         "family": "Stable LM",
         "category": "llm",
         "repository": "library/stable-code",
@@ -35351,6 +35475,7 @@
       {
         "id": "ollama-opencoder-latest-27d438e34eba",
         "name": "Opencoder 7.8B (7.8B-Q4_K-M)",
+        "display_name": "Opencoder 7.8B",
         "family": "Opencoder",
         "category": "llm",
         "repository": "library/opencoder",
@@ -35395,6 +35520,7 @@
       {
         "id": "ollama-nemotron-mini-latest-1dcbd925825b",
         "name": "Nemotron Mini 4.2B (4.2B-Q4_K-M)",
+        "display_name": "Nemotron Mini 4.2B",
         "family": "Nemotron",
         "category": "llm",
         "repository": "library/nemotron-mini",
@@ -35438,6 +35564,7 @@
       {
         "id": "ollama-exaone3.5-latest-fffbdeec0c33",
         "name": "EXAONE 3.5 7.8B (7.8B-Q4_K-M)",
+        "display_name": "EXAONE 3.5 7.8B",
         "family": "EXAONE",
         "category": "llm",
         "repository": "library/exaone3.5",
@@ -35483,6 +35610,7 @@
       {
         "id": "ollama-nemotron-latest-c147388e9931",
         "name": "Nemotron 70.6B (70.6B-Q4_K-M)",
+        "display_name": "Nemotron 70.6B",
         "family": "Nemotron",
         "category": "llm",
         "repository": "library/nemotron",
@@ -35519,6 +35647,7 @@
       {
         "id": "ollama-athene-v2-latest-e1921ce81aa9",
         "name": "Athene V2 72.7B (72.7B-Q4_K-M)",
+        "display_name": "Athene V2 72.7B",
         "family": "Athene",
         "category": "llm",
         "repository": "library/athene-v2",
@@ -35556,6 +35685,7 @@
       {
         "id": "ollama-starling-lm-latest-77bf5506c1e8",
         "name": "Starling LM 7B (7B-Q4_0)",
+        "display_name": "Starling LM 7B",
         "family": "Starling LM",
         "category": "llm",
         "repository": "library/starling-lm",
@@ -35596,6 +35726,7 @@
       {
         "id": "ollama-command-r-plus-latest-75e800abd059",
         "name": "Command R Plus 103.8B (103.8B-Q4_0)",
+        "display_name": "Command R Plus 103.8B",
         "family": "Command",
         "category": "llm",
         "repository": "library/command-r-plus",
@@ -35632,6 +35763,7 @@
       {
         "id": "ollama-cogito-2.1-latest-fca0589090b8",
         "name": "Cogito 2.1 671B (37B-F16)",
+        "display_name": "Cogito 2.1 671B",
         "family": "Cogito",
         "category": "llm",
         "repository": "library/cogito-2.1",
@@ -35675,6 +35807,7 @@
       {
         "id": "ollama-llama-pro-latest-444d96c83284",
         "name": "Llama Pro 8B (8B-Q4_0)",
+        "display_name": "Llama Pro 8B",
         "family": "Llama",
         "category": "llm",
         "repository": "library/llama-pro",
@@ -35716,6 +35849,7 @@
       {
         "id": "ollama-granite3.2-latest-59c55d0e7b6a",
         "name": "Granite 3.2 8.2B (8.2B-Q4_K-M)",
+        "display_name": "Granite 3.2 8.2B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite3.2",
@@ -35762,6 +35896,7 @@
       {
         "id": "ollama-reflection-latest-7db55972654f",
         "name": "Reflection 70.6B (70.6B-Q4_0)",
+        "display_name": "Reflection 70.6B",
         "family": "Reflection",
         "category": "llm",
         "repository": "library/reflection",
@@ -35798,6 +35933,7 @@
       {
         "id": "ollama-r1-1776-latest-2991b8dc6964",
         "name": "DeepSeek R1 1776 70.6B (70.6B-Q4_K-M)",
+        "display_name": "DeepSeek R1 1776 70.6B",
         "family": "DeepSeek",
         "category": "llm",
         "repository": "library/r1-1776",
@@ -35834,6 +35970,7 @@
       {
         "id": "ollama-bespoke-minicheck-latest-78b0a71988a5",
         "name": "Bespoke Minicheck 7.7B (7.7B-Q4_K-M)",
+        "display_name": "Bespoke Minicheck 7.7B",
         "family": "Bespoke Minicheck",
         "category": "llm",
         "repository": "library/bespoke-minicheck",
@@ -35877,6 +36014,7 @@
       {
         "id": "ollama-nuextract-latest-2fbe5c091143",
         "name": "Nuextract 3.8B (3.8B-Q4_0)",
+        "display_name": "Nuextract 3.8B",
         "family": "Nuextract",
         "category": "llm",
         "repository": "library/nuextract",
@@ -35917,6 +36055,7 @@
       {
         "id": "ollama-phi4-mini-reasoning-latest-f4dd2368e6c3",
         "name": "Phi Mini Reasoning 4 3.8B (3.8B-Q4_K-M)",
+        "display_name": "Phi 4 Mini Reasoning",
         "family": "Phi",
         "category": "llm",
         "repository": "library/phi4-mini-reasoning",
@@ -35959,6 +36098,7 @@
       {
         "id": "ollama-sailor2-latest-617bf8228b8d",
         "name": "Sailor 2 8.5B (8.5B-Q4_K-M)",
+        "display_name": "Sailor 2 8.5B",
         "family": "Sailor",
         "category": "llm",
         "repository": "library/sailor2",
@@ -36003,6 +36143,7 @@
       {
         "id": "ollama-firefunction-v2-latest-753c611024aa",
         "name": "Firefunction V2 70.6B (70.6B-Q4_0)",
+        "display_name": "Firefunction V2 70.6B",
         "family": "Firefunction",
         "category": "llm",
         "repository": "library/firefunction-v2",
@@ -36040,6 +36181,7 @@
       {
         "id": "ollama-tulu3-latest-fc9f6f010f22",
         "name": "Tulu 3 8B (8B-Q4_K-M)",
+        "display_name": "Tulu 3 8B",
         "family": "Tulu",
         "category": "llm",
         "repository": "library/tulu3",
@@ -36083,6 +36225,7 @@
       {
         "id": "ollama-falcon2-latest-ad5d403531dd",
         "name": "Falcon 2 11B (11B-Q4_0)",
+        "display_name": "Falcon 2 11B",
         "family": "Falcon",
         "category": "llm",
         "repository": "library/falcon2",
@@ -36125,6 +36268,7 @@
       {
         "id": "ollama-command-r7b-latest-b32d935e114c",
         "name": "Command R 7B (7B-Q4_K-M)",
+        "display_name": "Command R 7B",
         "family": "Command",
         "category": "llm",
         "repository": "library/command-r7b",
@@ -36165,6 +36309,7 @@
       {
         "id": "ollama-nous-hermes2-mixtral-latest-96e6f7d988dd",
         "name": "Hermes Nous Hermes Mixtral 2 46.7B (12.9B-Q4_0)",
+        "display_name": "Nous Hermes 2 Mixtral",
         "family": "Hermes",
         "category": "llm",
         "repository": "library/nous-hermes2-mixtral",
@@ -36203,6 +36348,7 @@
       {
         "id": "ollama-megadolphin-latest-c3fb7b7af35d",
         "name": "Dolphin Megadolphin 120B (120B-Q4_0)",
+        "display_name": "MegaDolphin 120B",
         "family": "Dolphin",
         "category": "llm",
         "repository": "library/megadolphin",
@@ -36240,6 +36386,7 @@
       {
         "id": "ollama-notus-latest-3da3b49a4fe1",
         "name": "Notus 7B (7B-Q4_0)",
+        "display_name": "Notus 7B",
         "family": "Notus",
         "category": "llm",
         "repository": "library/notus",
@@ -36283,6 +36430,7 @@
         "id": "ollama-notux-latest-ed9002d88b83",
         "status": "unavailable",
         "name": "Notux 46.7B (12.9B-Q4_0)",
+        "display_name": "Notux 46.7B",
         "family": "Notux",
         "category": "llm",
         "repository": "library/notux",
@@ -36314,6 +36462,7 @@
       {
         "id": "ollama-granite3-guardian-latest-ded6c5f885f5",
         "name": "Granite Guardian 3 2.5B (2.5B-Q8_0)",
+        "display_name": "Granite Guardian 3 2.5B",
         "family": "Granite",
         "category": "llm",
         "repository": "library/granite3-guardian",
@@ -36357,6 +36506,7 @@
       {
         "id": "ollama-stablelm-zephyr-latest-b6d8c8161765",
         "name": "Stable LM Zephyr 3B (3B-Q4_0)",
+        "display_name": "Stable LM Zephyr 3B",
         "family": "Stable LM",
         "category": "llm",
         "repository": "library/stablelm-zephyr",
@@ -36396,6 +36546,7 @@
       {
         "id": "ollama-command-a-latest-ffd0081a9718",
         "name": "Command A 111.1B (111.1B-Q4_K-M)",
+        "display_name": "Command A 111.1B",
         "family": "Command",
         "category": "llm",
         "repository": "library/command-a",
@@ -36432,6 +36583,7 @@
       {
         "id": "ollama-smallthinker-latest-ad361f123f77",
         "name": "Smallthinker 3.4B (3.4B-Q8_0)",
+        "display_name": "Smallthinker 3.4B",
         "family": "Smallthinker",
         "category": "llm",
         "repository": "library/smallthinker",
@@ -36472,6 +36624,7 @@
       {
         "id": "ollama-deepseek-v2.5-latest-799587243b19",
         "name": "DeepSeek V2.5 236B (21B-Q4_0)",
+        "display_name": "DeepSeek V2.5 236B",
         "family": "DeepSeek",
         "category": "llm",
         "repository": "library/deepseek-v2.5",
@@ -36509,6 +36662,7 @@
       {
         "id": "ollama-dbrx-latest-1d12441f1943",
         "name": "DBRX 132B (36B-Q4_0)",
+        "display_name": "DBRX 132B",
         "family": "DBRX",
         "category": "llm",
         "repository": "library/dbrx",
@@ -36544,6 +36698,7 @@
       {
         "id": "ollama-command-r7b-arabic-latest-8640927b1bd5",
         "name": "Command R Arabic 7B (7B-Q4_K-M)",
+        "display_name": "Command R Arabic 7B",
         "family": "Command",
         "category": "llm",
         "repository": "library/command-r7b-arabic",
@@ -36584,6 +36739,7 @@
       {
         "id": "ollama-marco-o1-latest-234ea779a388",
         "name": "Marco O1 7.6B (7.6B-Q4_K-M)",
+        "display_name": "Marco O1 7.6B",
         "family": "Marco",
         "category": "llm",
         "repository": "library/marco-o1",
@@ -36629,6 +36785,7 @@
       {
         "id": "ollama-flint-1.1-latest-bc381275acbc",
         "name": "Flint 1.1 39.8B (2.5B-Q4_K-M)",
+        "display_name": "Flint 1.1 39.8B",
         "family": "Flint",
         "category": "llm",
         "repository": "library/flint-1.1",
@@ -36674,6 +36831,7 @@
       {
         "id": "qwen4-35b-a3b-ollama-q4_k_m",
         "name": "Qwen 4 35B (3B-Q4_K-M)",
+        "display_name": "Qwen 4 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "library/qwen4",
@@ -36733,6 +36891,7 @@
       {
         "id": "qwen4-35b-a3b-iq1_m",
         "name": "Qwen 4 35B (3B-IQ1-M)",
+        "display_name": "Qwen 4 35B",
         "family": "Qwen",
         "model_specs": {
           "version": "4",
@@ -36815,6 +36974,7 @@
       {
         "id": "gguf-13e6af49c47760a4",
         "name": "Nanbeige 4.3 3B (3B-Q4_K-M)",
+        "display_name": "Nanbeige 4.3 3B",
         "family": "Nanbeige",
         "model_specs": {
           "version": "4.3",
@@ -36872,6 +37032,7 @@
       {
         "id": "gguf-5d89fb9600b8ffa8",
         "name": "Nanbeige 4.3 3B (3B-Q6_K)",
+        "display_name": "Nanbeige 4.3 3B",
         "family": "Nanbeige",
         "model_specs": {
           "version": "4.3",
@@ -36930,6 +37091,7 @@
       {
         "id": "gguf-ce7e36fe9782fbe4",
         "name": "Nanbeige 4.3 3B (3B-Q8_0)",
+        "display_name": "Nanbeige 4.3 3B",
         "family": "Nanbeige",
         "model_specs": {
           "version": "4.3",
@@ -36987,6 +37149,7 @@
       {
         "id": "gguf-dabbb25b4fb947d9",
         "name": "Nanbeige 4.3 3B (3B-BF16)",
+        "display_name": "Nanbeige 4.3 3B",
         "family": "Nanbeige",
         "model_specs": {
           "version": "4.3",
@@ -37045,6 +37208,7 @@
       {
         "id": "gguf-2f60415c7d53ee5e",
         "name": "Qwen Swift 4 35B (3B-IQ1-M)",
+        "display_name": "Qwen Swift 4 35B",
         "family": "Qwen",
         "model_specs": {
           "version": "4",
@@ -37111,6 +37275,7 @@
       {
         "id": "gguf-19692bebd415ee84",
         "name": "Qwen Swift 4 35B (3B-Q4_K-M)",
+        "display_name": "Qwen Swift 4 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "bartowski/ukisai_Swift-Qwen4-35B-A3B-GGUF",
@@ -37176,6 +37341,7 @@
       {
         "id": "gguf-89cd2a603220a3a5",
         "name": "Qwen Huihui Abliterated 4 35B (3B-IQ1-M)",
+        "display_name": "Qwen 4 Huihui 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "mradermacher/Huihui-Qwen4-35B-A3B-abliterated-i1-GGUF",
@@ -37239,6 +37405,7 @@
       {
         "id": "gguf-39261ddf8bc20ca7",
         "name": "Qwen Huihui Abliterated 4 35B (3B-Q4_K-M)",
+        "display_name": "Qwen 4 Huihui 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "mradermacher/Huihui-Qwen4-35B-A3B-abliterated-i1-GGUF",
@@ -37307,6 +37474,7 @@
       {
         "id": "gguf-ec9f7bb8f191c4e8",
         "name": "Qwen Cyber 4 35B (3B-Q4_K-M)",
+        "display_name": "Qwen Cyber 4 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "sergiogmn/Qwen4-35B-A3B-Cyber-GGUF",
@@ -37373,6 +37541,7 @@
       {
         "id": "gguf-ecc91950beaff35d",
         "name": "Gemma Persona Voice 4 31B (31B-Q4_K-M)",
+        "display_name": "Gemma 4 Persona Voice",
         "family": "Gemma",
         "category": "llm",
         "repository": "ego-ai/Gemma-4-31B-Persona-Voice-GGUF",
@@ -37434,6 +37603,7 @@
       {
         "id": "gguf-15de1f950864ffa5",
         "name": "Qwen OpenUncensored 4 35B (3B-Q4_K-M)",
+        "display_name": "Qwen 4 OpenUncensored",
         "family": "Qwen",
         "category": "llm",
         "repository": "OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF",
@@ -37501,6 +37671,7 @@
       {
         "id": "gguf-a7254fdeb94baa5f",
         "name": "Qwen dealignai Uncensored 4 35B (3B-Q4_K-M)",
+        "display_name": "Qwen 4 dealignai 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF",
@@ -37569,6 +37740,7 @@
       {
         "id": "gguf-d69c3ce95548bfbc",
         "name": "Qwen Turbo-Brilliance V2.0 200x NEO 4 35B (3B-Q4_K-M)",
+        "display_name": "Qwen 4 Turbo-Brilliance",
         "family": "Qwen",
         "category": "llm",
         "repository": "DavidAU/Qwen4-35B-A3B-Turbo-Brilliance-V2.0-200x-NEO-GGUF",
@@ -37637,6 +37809,7 @@
       {
         "id": "gguf-412000bbbca3f164",
         "name": "Qwen Heretic 4 35B (3B-Q4_K-M)",
+        "display_name": "Qwen Heretic 4 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "synthetic0x/Qwen4-35B-A3B-Heretic-GGUF",
@@ -37705,6 +37878,7 @@
       {
         "id": "gguf-412efb6176a3fac8",
         "name": "Qwen Heavy Deckard Turbo-Brilliance 2.0 200x 4 35B (3B-Q4_K-M)",
+        "display_name": "Qwen 4 Heavy Deckard 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "DavidAU/Qwen4-35B-A3B-Heavy-Deckard-Turbo-Brilliance-2.0-200x-GGUF",
@@ -37773,6 +37947,7 @@
       {
         "id": "gguf-1d7422fa4aa77eb1",
         "name": "Gemma MedGemma IT 2 26B (4B-IQ3-XXS)",
+        "display_name": "MedGemma 2 IT 26B",
         "family": "Gemma",
         "category": "llm",
         "repository": "unsloth/medgemma-2-26B-A4B-it-GGUF",
@@ -37834,6 +38009,7 @@
       {
         "id": "gguf-daa7d7c2e4f122df",
         "name": "Qwen 4 35B (3B-Q5_K-M)",
+        "display_name": "Qwen 4 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "AtomicChat/Qwen4-35B-A3B-GGUF",
@@ -37891,6 +38067,7 @@
       {
         "id": "gguf-9cff2adfa4e32eb2",
         "name": "LSLM 1 0.253B (0.253B-Q8_0)",
+        "display_name": "LSLM 1 253M",
         "family": "LSLM",
         "model_specs": {
           "version": "1",
@@ -37939,6 +38116,7 @@
       {
         "id": "gguf-af08c459099d2cd2",
         "name": "Minico M2 1.7B (1.7B-Q4_K-M)",
+        "display_name": "Minico M2 1.7B",
         "family": "Minico",
         "model_specs": {
           "version": "M2",
@@ -38004,6 +38182,7 @@
       {
         "id": "gguf-bc3200b06c84314d",
         "name": "ZAYA Diffusion 1.5 8B (1.3B-Q4_K-M)",
+        "display_name": "ZAYA Diffusion 1.5 8B",
         "family": "ZAYA",
         "category": "llm",
         "repository": "Zyphra/ZAYA1.5-8B-Diffusion-GGUF",
@@ -38065,6 +38244,7 @@
       {
         "id": "gguf-73ff46b64535b63c",
         "name": "Qwen HauhauCS Uncensored Balanced 4 35B (3B-IQ4-XS)",
+        "display_name": "Qwen 4 HauhauCS 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "HauhauCS/Qwen4-35B-A3B-Uncensored-HauhauCS-Balanced",
@@ -38118,6 +38298,7 @@
       {
         "id": "gguf-e7c326f1addc8224",
         "name": "Qwen SelfForge 4 35B (3B-Q4_K-M)",
+        "display_name": "Qwen SelfForge 4 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "joshuaswarren/SelfForge-35B",
@@ -38171,6 +38352,7 @@
       {
         "id": "gguf-8550cacbb313e343",
         "name": "Muse Glimmer Uncensored 1.5 30B (30B-Q4_K-M)",
+        "display_name": "Glimmer 1.5 Uncensored",
         "family": "Muse Glimmer",
         "category": "llm",
         "repository": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
@@ -38228,6 +38410,7 @@
       {
         "id": "gguf-fba4cde418354a15",
         "name": "Muse Glimmer CHiPS Abliterated 1.5 30B (30B-IQ4-XS)",
+        "display_name": "Muse Glimmer 1.5 CHiPS",
         "family": "Muse Glimmer",
         "category": "llm",
         "repository": "Kujirachan/Muse-Glimmer-1.5-30B-CHiPS-Abliterated-GGUF",
@@ -38286,6 +38469,7 @@
       {
         "id": "gguf-7544b6eacd471fd8",
         "name": "Muse Glimmer Obliterated 1.5 30B (30B-Q4_K-M)",
+        "display_name": "Glimmer 1.5 Obliterated",
         "family": "Muse Glimmer",
         "category": "llm",
         "repository": "OBLITERATUS/Muse-Glimmer-1.5-30B-OBLITERATED",
@@ -38343,6 +38527,7 @@
       {
         "id": "gguf-325e01002d883209",
         "name": "SmolSwarm 9B (9B-Q4_K-M)",
+        "display_name": "SmolSwarm 9B",
         "family": "SmolSwarm",
         "model_specs": {
           "parameters_b": 9,
@@ -38392,6 +38577,7 @@
       {
         "id": "gguf-5faa54acf9990af9",
         "name": "Qwen Swift Max v3 Uncensored 4 35B (3B-Q4_K-M)",
+        "display_name": "Qwen 4 Swift Max v3 35B",
         "family": "Qwen",
         "category": "llm",
         "repository": "jadaspecialist/Qwen4-35B-A3B-Swift-DeepSeekV4.1-FLASH-1214-Distill-Uncensored-Q8_0-BF16PLE",
@@ -38450,6 +38636,7 @@
       {
         "id": "gguf-9ef7408c4b362cf5",
         "name": "Voltron Mini 1.4 1.73B (1.73B-Q4_K-M)",
+        "display_name": "Voltron Mini 1.4 1.73B",
         "family": "Voltron",
         "model_specs": {
           "version": "1.4",
@@ -38501,6 +38688,7 @@
       {
         "id": "gguf-0e9c64737b4d660a",
         "name": "Muse Glimmer 1.5 30B (30B-Q4_K-M)",
+        "display_name": "Muse Glimmer 1.5 30B",
         "family": "Muse Glimmer",
         "category": "llm",
         "repository": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
@@ -38557,6 +38745,7 @@
       {
         "id": "ollama-mistral-5-nano-latest-958508076de8",
         "name": "Mistral Nano 5 95B (7B-Q4_K-M)",
+        "display_name": "Mistral Nano 5 95B",
         "family": "Mistral",
         "category": "llm",
         "repository": "library/mistral-5-nano",
@@ -38608,6 +38797,7 @@
       {
         "id": "ollama-mistral-5-flash-latest-0914b33c89df",
         "name": "Mistral Flash 5 422B (24B-Q4_K-M)",
+        "display_name": "Mistral Flash 5 422B",
         "family": "Mistral",
         "category": "llm",
         "repository": "library/mistral-5-flash",
@@ -38659,6 +38849,7 @@
       {
         "id": "gguf-d9179760aa34f5dd",
         "name": "OpenZeka Bilge 1.0 9B (9B-Q4_K-M)",
+        "display_name": "OpenZeka Bilge 1.0 9B",
         "family": "OpenZeka",
         "model_specs": {
           "version": "1.0",
@@ -38710,6 +38901,7 @@
       {
         "id": "gguf-7e049bbdd05ac4fa",
         "name": "NavCoder 4B (4B-Q4_K-M)",
+        "display_name": "NavCoder 4B",
         "family": "NavCoder",
         "model_specs": {
           "parameters_b": 4,
@@ -38753,6 +38945,7 @@
       {
         "id": "gguf-1fdce3615ac671f9",
         "name": "FineRich 4B (4B-Q4_K-M)",
+        "display_name": "FineRich 4B",
         "family": "FineRich",
         "model_specs": {
           "parameters_b": 4,
@@ -38795,6 +38988,7 @@
       {
         "id": "gguf-740185b21d22ceb8",
         "name": "Gemma E2B IT 4 5.1B (2.3B-Q4_K-M)",
+        "display_name": "Gemma E2B IT 4 5.1B",
         "family": "Gemma",
         "model_specs": {
           "version": "4",
@@ -38846,6 +39040,7 @@
       {
         "id": "gguf-85a896a047553e84",
         "name": "Gemma E4B IT 4 8B (4.5B-Q4_K-M)",
+        "display_name": "Gemma E4B IT 4 8B",
         "family": "Gemma",
         "model_specs": {
           "version": "4",
@@ -38897,6 +39092,7 @@
       {
         "id": "gguf-56dac2e192ff0d9a",
         "name": "LFM VL 3 2B (2B-Q4_K-M)",
+        "display_name": "LFM VL 3 2B",
         "family": "LFM",
         "model_specs": {
           "version": "3",
@@ -38948,6 +39144,7 @@
       {
         "id": "gguf-702612e45ad7b9ee",
         "name": "Nanbeige Chiseled 4.3 3B (3B-Q4_K-M)",
+        "display_name": "Nanbeige Chiseled 4.3 3B",
         "family": "Nanbeige",
         "model_specs": {
           "version": "4.3",
@@ -38999,6 +39196,7 @@
       {
         "id": "gguf-ac986e46435afecd",
         "name": "PrismTool Clean 4B (4B-Q4_K-M)",
+        "display_name": "PrismTool Clean 4B",
         "family": "PrismTool",
         "model_specs": {
           "parameters_b": 4,
@@ -39049,6 +39247,7 @@
       {
         "id": "gguf-eb05391f4c9c6092",
         "name": "Ametrine 8B (8B-Q4_K-M)",
+        "display_name": "Ametrine 8B",
         "family": "Ametrine",
         "model_specs": {
           "parameters_b": 8,
@@ -39091,6 +39290,7 @@
       {
         "id": "gguf-ca65ed0454d2759a",
         "name": "Gemma Voidspark 4 26B (4B-Q4_K-M)",
+        "display_name": "Gemma Voidspark 4 26B",
         "family": "Gemma",
         "category": "llm",
         "repository": "bartowski/armstrong64_Voidspark-26B-A4B-GGUF",
@@ -39136,6 +39336,7 @@
       {
         "id": "gguf-03a38c83897fe361",
         "name": "Nemotron Labs Cascade 3 30B (3B-Q4_K-M)",
+        "display_name": "Nemotron 3 Cascade 30B",
         "family": "Nemotron",
         "category": "llm",
         "repository": "bartowski/Nemotron-Labs-Cascade-3-30B-A3B-GGUF",
@@ -39181,6 +39382,7 @@
       {
         "id": "gguf-8c59770ab09ec2f9",
         "name": "Relic Y2K Chat 20B (20B-Q4_K-M)",
+        "display_name": "Relic Y2K Chat 20B",
         "family": "Relic",
         "category": "llm",
         "repository": "bartowski/GeneralReasoning_Relic-Y2K-20B-Chat-GGUF",
@@ -39225,6 +39427,7 @@
       {
         "id": "gguf-744d7b43e7b25604",
         "name": "Muse Glimmer GSQ-RCO 1.5 30B (30B-IQ3-XXS)",
+        "display_name": "Muse Glimmer 1.5 GSQ-RCO",
         "family": "Muse Glimmer",
         "model_specs": {
           "version": "1.5",
@@ -39297,6 +39500,7 @@
       {
         "id": "gguf-2cf406d8e2e4d1ac",
         "name": "Mistral NemoChonk Nano Preview GSQ-RCO 5 95B (7B-IQ3-XXS)",
+        "display_name": "Mistral 5 NemoChonk 95B",
         "family": "Mistral",
         "category": "llm",
         "repository": "ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
@@ -39342,6 +39546,7 @@
       {
         "id": "gguf-929560ec9d37cf3c",
         "name": "Ternary Bonsai 2.5 27B (27B-PTQ1_0)",
+        "display_name": "Ternary Bonsai 2.5 27B",
         "family": "Ternary Bonsai",
         "category": "llm",
         "repository": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
@@ -39392,6 +39597,7 @@
       {
         "id": "gguf-93567e57a8fe10b2",
         "name": "Gemma IT QAT 4 12B (12B-Q4_0)",
+        "display_name": "Gemma IT QAT 4 12B",
         "family": "Gemma",
         "model_specs": {
           "version": "4",
@@ -39443,6 +39649,7 @@
       {
         "id": "gguf-87e863020ea6678a",
         "name": "Swooplet Omni 2B (2B-Q4_K-M)",
+        "display_name": "Swooplet Omni 2B",
         "family": "Swooplet",
         "model_specs": {
           "parameters_b": 2,
@@ -39493,6 +39700,7 @@
       {
         "id": "gguf-ded20b3bb3e98b98",
         "name": "Muse Glimmer 1.5 30B (30B-Q4_K-S)",
+        "display_name": "Muse Glimmer 1.5 30B",
         "family": "Muse Glimmer",
         "model_specs": {
           "version": "1.5",
@@ -39577,6 +39785,7 @@
       {
         "id": "gguf-918bf98a2073289d",
         "name": "Muse Glimmer 1.5 30B (30B-UD-IQ3-XXS)",
+        "display_name": "Muse Glimmer 1.5 30B",
         "family": "Muse Glimmer",
         "model_specs": {
           "version": "1.5",

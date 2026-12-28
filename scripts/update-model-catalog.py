@@ -324,6 +324,7 @@ def native_pin(listing, artifact, architectures, quantizations):
     gib = 1 << 30
     return {
         "id": model_id, "name": listing["name"] if tag == "latest" else f'{listing["name"]} ({tag})',
+        "display_name": listing["name"],
         "family": listing["family"], "category": "llm", "repository": f"library/{name}", "revision": revision,
         "file": f"{model_id}.gguf", "size": size, "sha256": sha256,
         "architecture": architecture, "quantization": quantization, "disable_thinking": False,
@@ -428,7 +429,8 @@ def hub_pin(repository, requested, architectures, quantizations):
             raise ValueError("Q4_K filename does not match GGUF file type")
     title = re.sub(r"(?i)-gguf$", "", repository.split("/")[1]).replace("_", " ")
     return {
-        "id": f"gguf-{digest[:16]}", "name": f"{title} ({variant})", "family": repository.split("/")[0],
+        "id": f"gguf-{digest[:16]}", "name": f"{title} ({variant})", "display_name": title,
+        "family": repository.split("/")[0],
         "category": "llm", "repository": repository, "revision": revision, "file": name, "size": size,
         "sha256": digest, "architecture": arch, "quantization": variant, "disable_thinking": False,
         **({"abliterated": True} if "abliterated" in title.lower() else {}),
@@ -641,11 +643,16 @@ def normalize_names(catalog):
             raise SystemExit(f"Review {pin['id']} before naming it. Missing {error}.") from error
     if len({name.casefold() for name in names}) != len(names):
         raise SystemExit("Give duplicate local chat builds distinct editions before normalizing names.")
-    if names == [pin["name"] for pin in pins]:
-        return False
+    changed = False
     for pin, name in zip(pins, names):
-        pin["name"] = name
-    return True
+        # Refresh generated labels, preserving hand-edited names for long editions.
+        display = pin.get("display_name")
+        if not display or display == pin["name"].rsplit(" (", 1)[0]:
+            display = name.rsplit(" (", 1)[0]
+        if pin["name"] != name or pin.get("display_name") != display:
+            pin.update(name=name, display_name=display)
+            changed = True
+    return changed
 
 
 def check_installed_files(before, after):

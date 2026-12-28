@@ -43,13 +43,19 @@ For example, **Qwen 4 35B (3B-IQ3-XXS)** identifies the family, version,
 total parameters, active parameters, quantization and grade. An optional
 `model_specs.edition` follows the family for distinct builds such as Swift.
 Omit the version for an unversioned release. Keep the engine spelling of
-`quantization` intact. Only the display name separates the grade with a hyphen.
+`quantization` intact. Only the full name separates the grade with a hyphen.
+
+Use `display_name` for the selected model in a compact chat composer.
+It usually keeps the family, edition, version and size, as in **Muse Glimmer
+1.5 30B**. Downloads with different quantizations can share this label.
+Use `name` when choosing between them and `id` for saved selections.
 
 Review the family, edition, version and parameter counts when adding pins.
 Run `python3 scripts/update-model-catalog.py --normalize-names` to regenerate
-labels from those fields. The command checks for missing fields and duplicate
-names before writing. Keep fine-tune names distinct and use the source name
-when two downloads would otherwise have the same label.
+both labels from those fields. The command preserves hand-edited short labels
+and checks for missing fields and duplicate full names before writing.
+Keep fine-tune names distinct and use the source name when two downloads
+would otherwise have the same label.
 
 For the initial normalization, Ollama model types came from registry configs
 whose model layer matched the pinned SHA-256. Advertised sizes and sparse

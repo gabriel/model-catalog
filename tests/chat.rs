@@ -22,6 +22,7 @@ fn selection_preserves_only_supported_pins_and_their_verified_measurements() {
         let model = selected.unwrap();
         for name in [
             "name",
+            "display_name",
             "sha256",
             "file",
             "family",
