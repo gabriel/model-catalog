@@ -35,6 +35,7 @@ fn main() {
         for key in [
             "id",
             "name",
+            "display_name",
             "family",
             "model_specs",
             "quantization",
