@@ -620,6 +620,34 @@ def import_info(upstream, previous):
     return previous | providers
 
 
+def local_chat_name(pin):
+    """Format reviewed labels without modifying the engine's quantization or file identity."""
+    specs = pin["model_specs"]
+    labels = [pin["family"], specs.get("edition"), specs.get("version")]
+    title = " ".join(part for part in labels if part)
+    size = specs["parameters_b"]
+    active = specs["active_parameters_b"]
+    quant = re.sub(r"_(XXS|XS|S|M|L|XL|XXL)$", r"-\1", pin["quantization"])
+    return f"{title} {size:g}B ({active:g}B-{quant})"
+
+
+def normalize_names(catalog):
+    pins = catalog["local_chat"]["models"]
+    names = []
+    for pin in pins:
+        try:
+            names.append(local_chat_name(pin))
+        except KeyError as error:
+            raise SystemExit(f"Review {pin['id']} before naming it. Missing {error}.") from error
+    if len({name.casefold() for name in names}) != len(names):
+        raise SystemExit("Give duplicate local chat builds distinct editions before normalizing names.")
+    if names == [pin["name"] for pin in pins]:
+        return False
+    for pin, name in zip(pins, names):
+        pin["name"] = name
+    return True
+
+
 def check_installed_files(before, after):
     """Saved chats and already-installed files must keep their original identity."""
     for section in ("local_chat", "local_decision"):
@@ -656,6 +684,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check-version", metavar="BASE", help="Check that changes since a Git revision increase catalog_version")
+    mode.add_argument("--normalize-names", action="store_true", help="Rebuild local chat names from reviewed model specifications")
     mode.add_argument("--input", type=Path, help="Import an already downloaded models.dev API response")
     mode.add_argument("--capability-results", type=Path, metavar="LOG", help="Import checksum-matched Fritz probe results")
     mode.add_argument("--hugging-face", nargs="*", metavar="OWNER/REPO[:FILE]",
@@ -673,7 +702,10 @@ def main():
         return
     catalog_path = ROOT / CATALOG
     catalog = json.loads(catalog_path.read_text())
-    if args.hugging_face_downloads:
+    if args.normalize_names:
+        if not normalize_names(catalog):
+            return
+    elif args.hugging_face_downloads:
         if not refresh_hub_downloads(catalog):
             return
     elif args.estimate_kv_cache:

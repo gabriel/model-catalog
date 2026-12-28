@@ -132,8 +132,6 @@ function modelDetails({ id, name, creator, type, metadata, listing = metadata, h
   }
 
   const { specs, score, maximum, download, memory, memoryHelp, source } = local;
-  const suffix = ` (${specs.full})`;
-  const summary = specs.full && name.toUpperCase().endsWith(suffix) ? name.slice(0, -suffix.length) : name;
   const metrics = [
     specs.version && `Version ${specs.version}`, specs.size && `Size ${parameters(specs.size)}`,
     specs.active && `Active ${parameters(specs.active)}`, specs.full, download && `Download ${download}`,
@@ -143,7 +141,7 @@ function modelDetails({ id, name, creator, type, metadata, listing = metadata, h
   const tagsText = capabilities.filter(tag => tag !== 'Tools' || !capabilities.some(item => item.endsWith(' tools'))).join(' · ');
   const compact = [specs.full, memory != null && `${number(Math.round(memory * 2) / 2)}G RAM`, download].filter(Boolean);
   return `<details name="local-model"><summary>
-    <span class="identity" title="${escape(name)}">${escape(summary)}<span class="compact-metrics">${escape(compact.join(' · '))}</span></span>${type === 'LLM' ? '' : `<span class="model-type">${type}</span>`}${verification}${verified}${hardware.summary}
+    <span class="identity" title="${escape(name)}">${escape(name)}<span class="compact-metrics">${escape(compact.join(' · '))}</span></span>${type === 'LLM' ? '' : `<span class="model-type">${type}</span>`}${verification}${verified}${hardware.summary}
     </summary><div class="metadata">
     <div class="model-facts"><strong>${escape(name)}</strong><span>${metrics.join(' · ')}</span></div>
     ${scoreDetails(score)}
@@ -179,7 +177,7 @@ function releaseLink(model) {
 }
 
 const localColumns = [
-  ['Model', 'text'], ['Score', 'number', 'Capability out of 100. ≈ marks an estimate.'],
+  ['Model', 'text'], ['Score', 'number', 'Capability out of 100. Expand a model to see how its score was determined.'],
   ['Popularity', 'number', 'All-time downloads across the Hugging Face repository'],
   ['Family', 'text'], ['Size', 'number', 'Total parameters in billions (B) or millions (M)'],
   ['Active', 'number', 'Parameters active per token'], ['Quant', 'text', 'Quantization format'],
@@ -191,7 +189,7 @@ const localColumns = [
 function comparisonCells({ specs, score }, model, family) {
   const downloads = model.model_specs?.hugging_face_downloads;
   const quality = cell(score?.value, value =>
-    `<span title="${score.estimate ? 'Estimated' : 'Measured'} · ${escape(score.basis)}">${score.estimate ? '≈' : ''}${number(value)}</span>`, 'score');
+    `<span title="${score.estimate ? 'Estimated' : 'Measured'} · ${escape(score.basis)}">${number(value)}</span>`, 'score');
   const popularity = cell(downloads?.all_time, count =>
     `<span title="All-time Hugging Face downloads for ${escape(model.repository)} as of ${escape(downloads.as_of)}">${number(count)}</span>`, 'popularity');
   const quantLabel = value => `<span title="${escape(specs.full)}">${escape(value)}</span>`;
@@ -527,7 +525,7 @@ ${head}
     ${hancho ? '' : '<p class="catalog-note"><a href="/local-model-results/">Compare local model test results</a> across five everyday tasks.</p>'}
     <details class="capability-key"><summary>About scores, popularity and capabilities</summary>
     <p>Score measures chat capability out of 100. Direct scores use the median quality on the same file from
-    <a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI</a>. ≈ marks estimates from other builds,
+    <a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI</a>. Estimates use results from other builds,
     <a href="https://epoch.ai/eci">Epoch AI ECI</a> or parameter count. Unknown sizes start at 50.
     Chat checks on the file contribute 30% when available. The underlying benchmark data is
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
