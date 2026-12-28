@@ -39,7 +39,8 @@ test("the website and JSON list the same in-process GGUF models", () => {
     assert.equal(cells[0].dataset.value, model.name);
     const score = localScore(model);
     assert.equal(cells[1].dataset.value, String(score.value));
-    assert.equal(cells[1].textContent, (score.estimate ? "≈" : "") + score.value);
+    assert.equal(cells[0].querySelector(".identity").firstChild.textContent, model.name);
+    assert.equal(cells[1].textContent, String(score.value));
     const downloads = model.model_specs?.hugging_face_downloads;
     assert.equal(cells[2].dataset.value, String(downloads.all_time));
     assert.equal(cells[2].textContent, downloads.all_time.toLocaleString("en-US"));

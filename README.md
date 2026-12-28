@@ -38,6 +38,27 @@ verification. Remove the evaluation if the weights change.
 
 ### Local model specifications
 
+Local chat downloads use the catalog's **name** as their primary label.
+For example, **Qwen 4 35B (3B-IQ3-XXS)** identifies the family, version,
+total parameters, active parameters, quantization and grade. An optional
+`model_specs.edition` follows the family for distinct builds such as Swift.
+Omit the version for an unversioned release. Keep the engine spelling of
+`quantization` intact. Only the display name separates the grade with a hyphen.
+
+Review the family, edition, version and parameter counts when adding pins.
+Run `python3 scripts/update-model-catalog.py --normalize-names` to regenerate
+labels from those fields. The command checks for missing fields and duplicate
+names before writing. Keep fine-tune names distinct and use the source name
+when two downloads would otherwise have the same label.
+
+For the initial normalization, Ollama model types came from registry configs
+whose model layer matched the pinned SHA-256. Advertised sizes and sparse
+active counts take precedence over stored tensor counts. Examples include
+[Granite MoE](https://huggingface.co/ibm-granite/granite-3.1-1b-a400m-base),
+[Mixtral](https://mistral.ai/news/mixtral-of-experts),
+[DeepSeek V2](https://huggingface.co/deepseek-ai/DeepSeek-V2) and
+[Qwen3 Next](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct).
+
 The local tables open with **Score** in descending order. **Popularity**
 shows the raw all-time download count for the source repository. **Download**
 still measures the file in bytes. The three values sort independently.
