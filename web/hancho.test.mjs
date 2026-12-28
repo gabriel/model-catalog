@@ -2,11 +2,24 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parseHTML } from "linkedom";
+import { localScore, localSpecs } from "./local-comparison.mjs";
 
 const root = new URL("../dist/", import.meta.url);
 const read = file => readFileSync(new URL(file, root), "utf8");
 const models = JSON.parse(read("models.json"));
 const { document: catalog } = parseHTML(read("hancho.html"));
+
+test("Hancho and Fritz compare each shared model using the same values", () => {
+  const { document: fritz } = parseHTML(read("fritz.html"));
+  const rows = page => [...page.querySelectorAll("#local tbody tr[data-model-id]")];
+  const byId = new Map(rows(fritz).map(row => [row.dataset.modelId, row]));
+  const comparison = row => [row.dataset.version, ...[...row.querySelectorAll("td")].map(cell => cell.dataset.value)];
+  for (const row of rows(catalog)) {
+    const id = row.dataset.modelId;
+    assert.ok(byId.has(id), id);
+    assert.deepEqual(comparison(row), comparison(byId.get(id)), id);
+  }
+});
 
 test("the website and JSON list the same in-process GGUF models", () => {
   assert.ok(models.length > 0);
@@ -22,13 +35,29 @@ test("the website and JSON list the same in-process GGUF models", () => {
     assert.equal(row.hasAttribute("data-archived"), model.archived === true);
     assert.equal(row.dataset.creator, model.family);
     const cells = row.querySelectorAll("td");
-    assert.equal(cells.length, 7);
+    assert.equal(cells.length, 13);
     assert.equal(cells[0].dataset.value, model.name);
-    assert.equal(cells[1].dataset.value, model.release_date);
-    assert.equal(Number(cells[2].dataset.value), model.bytes);
-    assert.ok(Number(cells[3].dataset.value) > 0);
-    assert.equal(Number(cells[4].dataset.value), model.tokens);
-    assert.match(cells[6].querySelector("a").href, /^https:\/\/huggingface\.co\//);
+    const score = localScore(model);
+    assert.equal(cells[1].dataset.value, String(score.value));
+    assert.equal(cells[1].textContent, (score.estimate ? "≈" : "") + score.value);
+    const downloads = model.model_specs?.hugging_face_downloads;
+    assert.equal(cells[2].dataset.value, String(downloads.all_time));
+    assert.equal(cells[2].textContent, downloads.all_time.toLocaleString("en-US"));
+    assert.ok(cells[2].querySelector("span").title.includes(downloads.as_of));
+    assert.equal(cells[3].dataset.value, model.family);
+    assert.equal(row.dataset.version, model.model_specs.version);
+    assert.equal(Number(cells[4].dataset.value), model.model_specs.parameters_b);
+    assert.equal(Number(cells[5].dataset.value), model.model_specs.active_parameters_b);
+    assert.equal([cells[6].dataset.value, cells[7].dataset.value].filter(Boolean).join("_"), model.quantization);
+    assert.equal(Number(cells[8].dataset.value), model.memory_gb);
+    assert.equal(cells[9].dataset.value, model.release_date);
+    const resident = model.bytes - (model.disk_backed_weight_bytes ?? 0);
+    const estimate = (resident + (model.kv_cache_estimate?.standard_bytes ?? 0)) / 2 ** 30;
+    assert.equal(Number(cells[10].dataset.value), estimate);
+    assert.equal(cells[10].textContent, Math.round(estimate * 2) / 2 + "G");
+    assert.equal(Number(cells[11].dataset.value), model.tokens);
+    assert.equal(Number(cells[12].dataset.value), model.bytes);
+    assert.match(row.querySelector(".model-info a").href, /^https:\/\/huggingface\.co\//);
     const pin = JSON.parse(row.querySelector(".metadata pre").textContent);
     assert.equal(pin.sha256, model.sha256);
     assert.deepEqual(model.hardware_verifications, pin.hardware_verifications, model.id);
@@ -45,16 +74,59 @@ test("the website and JSON list the same in-process GGUF models", () => {
 
 test("the shared catalog keeps sorting, filters, capabilities and accessible controls", () => {
   assert.deepEqual([...catalog.querySelectorAll("th[data-sort-type] button")].map(b => b.textContent),
-    ["Model", "Released", "Download", "Est. RAM", "Context", "Capabilities", "Source"]);
-  for (const name of ["query", "creator", "memory", "capability", "abliterated", "archive"]) {
+    ["Model", "Score", "Popularity", "Family", "Size", "Active", "Quant", "Variant",
+      "Mac RAM", "Released", "Est. RAM", "Context", "Download"]);
+  assert.ok([...catalog.querySelectorAll('.sort-menu option')].some(option => option.textContent === "Version"));
+  assert.equal(catalog.querySelectorAll('th[data-sort-type=number]').length, 8);
+  for (const name of ["query", "creator", "ram", "memory", "capability", "abliterated", "archive"]) {
     assert.ok(catalog.querySelector(`form [name="${name}"]`));
   }
-  for (const selector of ['.features button[value="Reasoning"]', '[type="reset"]', '[role="status"]',
+  for (const selector of ['[name="capability"][value="Reasoning"]', '[type="reset"]', '[role="status"]',
+    '.layout button[value="families"]', '.shuffle[aria-label]', '.sort-menu[aria-label]',
     '.theme [data-theme="dark"]', 'a[href="/models.json"]', 'a[href="https://github.com/gabriel/hancho"]']) {
     assert.ok(catalog.querySelector(selector), selector);
   }
   assert.equal(catalog.querySelector("#remote, [name=provider], [name=hardware], [name=source]"), null);
   assert.ok(catalog.querySelector('script[src^="/catalog.mjs"]'));
+});
+
+test("native labels distinguish parameters, active parameters, version and quantization grade", () => {
+  const parsed = localSpecs({ name: "Qwen4 35B-A3B (IQ_3_XXS)" });
+  assert.deepEqual(parsed, { version: "4", size: 35, active: 3, full: "IQ3_XXS", quant: "IQ3", variant: "XXS" });
+  const spec = localSpecs({ name: "Example 7B-A1B 2507 Q4_0", model_specs: { version: "3.10", parameters_b: 8 } });
+  assert.equal(spec.version, "3.10");
+  assert.equal(spec.size, 8);
+  assert.equal(spec.active, undefined);
+  assert.equal(spec.quant, "Q4_0");
+  assert.equal(spec.variant, undefined);
+  assert.equal(localSpecs({ name: "Example 7B 2507 BF16" }).version, undefined);
+  assert.equal(localSpecs({ name: "LSLM-1 253M" }).size, 0.253);
+  assert.equal(localSpecs({ name: "Other", file: "Other-1.5T-A70B-UD-Q4_K_M.gguf" }).size, 1500);
+  assert.equal(localSpecs({ name: "Other", quantization: "UD-Q4_K_M" }).quant, "UD-Q4_K");
+});
+
+test("popularity is independent of estimated and measured capability", () => {
+  const pin = id => models.find(model => model.id === id);
+  const iq3 = pin("qwen4-35b-a3b-iq3_xxs");
+  assert.equal(localScore(iq3).value, 97.3);
+  assert.equal(localScore(iq3).estimate, true);
+  assert.equal(localScore(pin("qwen4-35b-a3b-iq1_m")).value, 67.3);
+  const measured = pin("qwen3.8-27b-ud-q4_k_m");
+  assert.equal(localScore(measured).value, 93);
+  assert.equal(localScore(measured).estimate, false);
+  assert.equal(localScore({ ...measured, sha256: "0".repeat(64) }).estimate, true);
+  assert.equal(localScore({ ...measured, sha256: "0".repeat(64) }).benchmark, undefined);
+  const other = structuredClone(iq3);
+  other.model_specs.hugging_face_downloads.all_time = 0;
+  assert.deepEqual(localScore(other), localScore(iq3));
+  const bySource = new Map();
+  for (const model of models) {
+    const total = model.model_specs.hugging_face_downloads.all_time;
+    assert.ok(Number.isSafeInteger(total) && total >= 0);
+    if (bySource.has(model.repository)) assert.equal(bySource.get(model.repository), total);
+    bySource.set(model.repository, total);
+  }
+  assert.ok(bySource.size < models.length);
 });
 
 test("Hancho's recommendations and report links belong to exact native pins", () => {

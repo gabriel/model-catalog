@@ -344,6 +344,32 @@ def hub_json(url):
         return json.load(response)
 
 
+def hub_downloads(repository):
+    """Count all GGUF downloads in the source repo, across quantizations."""
+    info = hub_json(f"{HUB}/api/models/{repository}?expand=downloadsAllTime")
+    count = info.get("downloadsAllTime")
+    if info.get("id", "").casefold() != repository.casefold() or type(count) is not int or not 0 <= count < 2**53:
+        raise ValueError(f"Unexpected Hugging Face download statistics for {repository}")
+    return count
+
+
+def refresh_hub_downloads(catalog):
+    models = [m for m in catalog["local_chat"]["models"] if m.get("repository") and not m.get("ollama_tag")]
+    repositories = sorted({model["repository"] for model in models})
+    as_of = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    # Finish the whole batch before changing any pin. Never turn a failed lookup into zero.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        counts = dict(zip(repositories, pool.map(hub_downloads, repositories)))
+    changed = False
+    for model in models:
+        stats = {"all_time": counts[model["repository"]], "as_of": as_of}
+        specs = model.setdefault("model_specs", {})
+        if specs.get("hugging_face_downloads") != stats:
+            specs["hugging_face_downloads"] = stats
+            changed = True
+    return changed
+
+
 def recent_hub_repositories():
     cutoff = datetime.date.today() - datetime.timedelta(days=14)
     return [model["id"] for model in hub_json(HF_TRENDING)
@@ -634,6 +660,8 @@ def main():
     mode.add_argument("--capability-results", type=Path, metavar="LOG", help="Import checksum-matched Fritz probe results")
     mode.add_argument("--hugging-face", nargs="*", metavar="OWNER/REPO[:FILE]",
                       help="Refresh trending public GGUFs or pin selected Hugging Face files")
+    mode.add_argument("--hugging-face-downloads", action="store_true",
+                      help="Refresh all-time repository download counts for pinned Hugging Face models")
     mode.add_argument("--ollama", action="store_true", help="Refresh Ollama's local library listings")
     mode.add_argument("--ollama-native", type=Path, metavar="LLAMA_SOURCE",
                       help="Pin compatible chat GGUFs for the Ollama local library's reference variants")
@@ -645,7 +673,10 @@ def main():
         return
     catalog_path = ROOT / CATALOG
     catalog = json.loads(catalog_path.read_text())
-    if args.estimate_kv_cache:
+    if args.hugging_face_downloads:
+        if not refresh_hub_downloads(catalog):
+            return
+    elif args.estimate_kv_cache:
         if not add_cache_estimates(catalog, args.estimate_kv_cache.resolve(strict=True)):
             return
     elif args.capability_results:

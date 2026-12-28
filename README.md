@@ -36,6 +36,80 @@ excluded. Zero means that no chat task passed. Missing results and unfamiliar
 suites have no score. Keep these checks separate from hardware fit and runtime
 verification. Remove the evaluation if the weights change.
 
+### Local model specifications
+
+The local tables open with **Score** in descending order. **Popularity**
+shows the raw all-time download count for the source repository. **Download**
+still measures the file in bytes. The three values sort independently.
+
+Both websites share a **List** and **Families** view. Collapse a family,
+choose **Show Only**, or filter by family from either view. The arrow keys
+move between visible models. Escape closes the expanded row. Shuffle picks
+another visible result. Each site remembers the layout, collapsed families
+and column sort when browser storage is available.
+
+Choose **Mac RAM** to enable **Runnable** and **For This Mac**. These use
+the native estimate for an Apple silicon Mac when only installed RAM is
+known. The budget is at most 75% of RAM and reserves at least 4 GiB for
+Metal models or 2 GiB for CPU models. The browser cannot measure current
+memory pressure, Metal allocations or installed downloads. Hardware tests
+in the expanded row describe the recorded machine. Use the app for live fit.
+
+Hancho shows the in-process chat selection. In Fritz, **Local** includes all
+Fritz-managed downloads. **Ollama** includes managed downloads sourced from
+Ollama and additional library listings. Clear both to see the full inventory.
+
+Run `python3 scripts/update-model-catalog.py --hugging-face-downloads` to
+refresh `model_specs.hugging_face_downloads` without fetching weights. The
+importer asks the Hub for `downloadsAllTime` once per public GGUF repository
+and records the UTC date in `as_of`. [Hugging Face counts GGUF downloads
+across a repository](https://huggingface.co/docs/hub/models-download-stats).
+Files in the same repository share the count, including archived variants.
+Zero is a valid count. Omit the field for an unknown total. A failed batch
+leaves the last snapshot intact. New counts ship with normal catalog updates.
+
+Both native feeds include `quantization` and optional `model_specs` for
+comparing downloads. Use the model family for grouping and the repository
+for the publisher. Store a published version as a string so 3.10 stays
+distinct from 3.1. Omit it for an unversioned release. Parameter counts use
+billions and the model's advertised size class, independent of file bytes.
+For dense models the active count matches the total. When the publisher
+gives an effective per-token count, use that for `active_parameters_b`.
+The [Gemma 4 model card](https://gemma.ai/models/gemma-4/model-card/)
+includes embedding weights in the total. [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
+counts three passes when reporting effective active parameters.
+[LSLM-1](https://huggingface.co/NoMusic/LSLM-1) has about 253M parameters
+and [Voltron](https://huggingface.co/Akahsizrr/voltron-1.4-mini-GGUF) reports 1.73B.
+
+[Kingy AI’s Local AI Scoreboard](https://kingy.ai/local-ai-scoreboard/)
+supplies measured quality and throughput on consumer hardware. The
+[reviewed edition](https://github.com/kingy-ai/open-data/tree/e2f698a066aaf0e6fd474f3f0e900c5e04004c65/datasets/kingy-local-ai-scoreboard)
+runs nine equally weighted jobs three times each. Use the quality score
+for capability and keep tokens per second with the tested configuration.
+For each reviewed release use Mac results first, then other non-rented
+hardware where there are no Mac results. Keep the same job set, grading
+edition and engine. See [attribution and license](Kingy-AI.txt).
+
+To reproduce the selection, save that edition’s `scores.csv` and run
+`python3 scripts/import-kingy.py /path/to/scores.csv`. The importer checks
+the CSV digest. When updating, verify each full Hugging Face LFS SHA-256 at
+the recorded `hf_revision` against the published prefix before adding it to
+`FILES`. The optional `model_specs.kingy.file_sha256` binds all the results
+to a single download. Without it, the measurements are comparisons from
+other builds of the same release. Review these by explicit ID, including
+both shards for split files. Neither type changes local runtime verification.
+
+Where the **same base release** appears in Epoch AI's
+[Epoch Capabilities Index](https://epoch.ai/eci), `base_eci` records its
+name, original general ECI and snapshot date. Match all three against the
+[model scores CSV](https://epoch.ai/data/eci_scores.csv) when refreshing them.
+Do not transfer a result to a fine-tune, distillation or similarly named
+model. Multiple quantizations can share this reference. The separate
+`local_evaluation` field describes Fritz chat checks on those particular weights.
+The December 27, 2026 extract credits Epoch AI and is available under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Native clients
+derive their own ranking from this reference and the available local evidence.
+
 ## Develop
 
 Use Node 24, Rust with Cargo, Python 3.12 and Swift 6. Pinned command-line tools are listed in `mise.toml`.
@@ -53,6 +127,6 @@ CATALOG_FEED_DIR="$PWD/dist" swift test
 
 Before publishing, Rust checks the pins and Swift decodes both generated native files using the [v1 client formats](tests/ModelCatalogTests/NativeV1CompatibilityTests.swift). Keep these checks compatible with installed apps. If a newer client needs a different enum value or field type, preserve the v1 representation and introduce a separately versioned feed.
 
-`npm test` generates `dist/` before checking both websites and the publishing Worker with local R2 storage. `npm run build` generates the files alone. The renderer accepts the selected native pins for Hancho. Each site supplies its own branding, navigation, fonts and links. Runtime code, provider credentials, release feeds and app signing stay in the application repositories.
+`npm test` generates `dist/` before checking both websites and the publishing Worker with local R2 storage. `npm run build` generates the files alone. CI then runs `npm run test:browser` with headless Chrome against those files, including the compact layout and keyboard navigation. The `catalog-previews` artifact contains screenshots of the catalog without the separate homepage assets. The renderer accepts the selected native pins for Hancho. Each site supplies its own branding, navigation, fonts and links. Runtime code, provider credentials, release feeds and app signing stay in the application repositories.
 
 Derived from the catalog, import tooling, UI data types and web code in [Fritz](https://github.com/gabriel/fritz/tree/5bde1a452318686db4180742a93f31858e183cea) and [Hancho](https://github.com/gabriel/hancho/tree/353d74a1bbbfd9add3285329c4ad9957c4832c32). Licensed under [AGPL-3.0-only](LICENSE).

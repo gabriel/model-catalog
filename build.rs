@@ -36,6 +36,8 @@ fn main() {
             "id",
             "name",
             "family",
+            "model_specs",
+            "quantization",
             "file",
             "memory_gb",
             "size",

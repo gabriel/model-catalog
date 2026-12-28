@@ -1,3 +1,71 @@
+/// Optional comparison data for a published model. Parameter counts are in
+/// billions, independent of the size of the downloaded file.
+public struct LocalModelSpecs: Decodable, Equatable, Sendable {
+    /// The Hub reports one all-time total for all GGUF variants in a repository.
+    public struct HuggingFaceDownloads: Decodable, Equatable, Sendable {
+        public let allTime: UInt64
+        public let asOf: String
+
+        private enum CodingKeys: String, CodingKey {
+            case allTime = "all_time"
+            case asOf = "as_of"
+        }
+    }
+
+    /// Epoch AI's estimate for the named base model, before GGUF quantization.
+    public struct BaseECI: Decodable, Equatable, Sendable {
+        public let model: String
+        public let score: Double
+        public let asOf: String
+
+        private enum CodingKeys: String, CodingKey {
+            case model, score
+            case asOf = "as_of"
+        }
+    }
+
+    /// Selected llama.cpp configurations from the Kingy Local AI Scoreboard.
+    /// A missing file digest means these runs used other builds of this release.
+    public struct KingyBenchmark: Decodable, Equatable, Sendable {
+        public struct Measurement: Decodable, Equatable, Sendable {
+            public let file: String
+            public let hardware: String
+            public let tested: String
+            public let score: Double
+            public let tokensPerSecond: Double
+
+            private enum CodingKeys: String, CodingKey {
+                case file, hardware, tested, score
+                case tokensPerSecond = "tokens_per_second"
+            }
+        }
+
+        public let edition: String
+        public let fileSHA256: String?
+        public let measurements: [Measurement]
+
+        private enum CodingKeys: String, CodingKey {
+            case edition, measurements
+            case fileSHA256 = "file_sha256"
+        }
+    }
+
+    public let version: String?
+    public let parametersB: Double?
+    public let activeParametersB: Double?
+    public let baseECI: BaseECI?
+    public let kingy: KingyBenchmark?
+    public let huggingFaceDownloads: HuggingFaceDownloads?
+
+    private enum CodingKeys: String, CodingKey {
+        case version, kingy
+        case parametersB = "parameters_b"
+        case activeParametersB = "active_parameters_b"
+        case baseECI = "base_eci"
+        case huggingFaceDownloads = "hugging_face_downloads"
+    }
+}
+
 public struct KVCacheEstimate: Decodable, Equatable, Sendable {
     public let tokens: UInt32
     public let standardBytes: UInt64

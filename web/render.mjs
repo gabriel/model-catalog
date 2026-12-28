@@ -1,4 +1,5 @@
 import catalog from '../Sources/ModelCatalog/ModelCatalog.json' with { type: 'json' };
+import { chatChecks, localScore, localSpecs } from './local-comparison.mjs';
 
 export { catalog };
 
@@ -15,7 +16,11 @@ const creatorNames = {
   mistralai: 'Mistral AI', deepseek: 'DeepSeek', 'x-ai': 'xAI', 'z-ai': 'Z.ai',
   moonshotai: 'Moonshot AI', nvidia: 'NVIDIA', nousresearch: 'Nous Research',
 };
-const gigabytes = (bytes) => `${(bytes / 1e9).toLocaleString('en-US', { maximumFractionDigits: 2 })} GB`;
+const decimal = value => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const fileSize = bytes => bytes < 1e9 ? `${decimal(bytes / 1e6)} MB` : `${decimal(bytes / 1e9)} GB`;
+const parameters = value => value < 0.5 ? `${decimal(value * 1000)}M` : `${decimal(value)}B`;
+const compactTokens = value => value >= 999500 ? `${Math.round(value / 1e5) / 10}M`
+  : value >= 1000 ? `${Math.round(value / 1000)}k` : number(value);
 const ollamaListings = new Map(catalog.ollama_local.models.map((model) => [model.id, model]));
 const ollamaURL = (id) => `https://ollama.com/library/${encodeURIComponent(id)}`;
 const ollamaLink = (id) => `<a href="${ollamaURL(id)}">Ollama</a>`;
@@ -28,6 +33,13 @@ const icons = {
   cloud: '<path d="M7 19a5 5 0 0 1-1-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8Z"/>',
   search: '<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
   filters: '<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
+  shuffle: '<path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.4 5-3.5m4-5C15.5 7.4 17 6 19 6h2m-3-3 3 3-3 3"/>',
+  archive: '<path d="M4 9v11h16V9M3 4h18v5H3zM10 13h4"/>',
+  down: '<path d="M12 4v16m-6-6 6 6 6-6"/>',
+  download: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10m-4-4 4 4 4-4"/>',
+  close: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',
+  verified: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  warning: '<path d="M12 3 1.5 21h21L12 3Zm0 6v5m0 3v.2"/>',
 };
 
 function icon(name) {
@@ -43,14 +55,14 @@ function localEvaluation(model, hancho) {
 }
 
 function hardwareResults(model) {
-  const runs = model.hardware_verifications?.filter(run => run.measurements.length);
+  const runs = model.hardware_verifications?.filter(run => run.weights_sha256 === model.sha256 && run.measurements.length);
   if (!runs?.length) return { summary: '', details: '' };
   const first = runs[0];
   const low = Math.min(...first.measurements.map(result => result.minimum_available_gib));
   const chip = first.chip.replace(/^Apple /, '');
   const apps = new Set(first.measurements.map(result => result.app));
   const scope = apps.size === 1 ? ` in ${escape(first.measurements[0].app)}` : '';
-  const summary = `<span class="hardware-summary"><span>Verified on ${escape(chip)} · ${number(first.memory_gb)} GB</span> · <span>${low.toFixed(2)} GiB left${scope}</span></span>`;
+  const summary = `<span class="hardware-summary visually-hidden">Verified on ${escape(chip)} · ${number(first.memory_gb)} GB · ${low.toFixed(2)} GiB left${scope}</span>`;
   const details = runs.map(run => {
     const rows = run.measurements.map(result => {
       const cache = result.kv_cache === 'q8_0' ? '8-bit' : 'Standard';
@@ -84,22 +96,65 @@ function reasoningSummary(model) {
   return `Reasoning effort · ${levels}`;
 }
 
-function modelDetails(id, name, creator, type, metadata, listing = metadata, hancho) {
-  const memory = hancho ? `<p>Recommended Mac memory · ${number(metadata.memory_gb)} GB</p>` : '';
+function scoreDetails(score) {
+  if (!score) return '';
+  const result = score.benchmark;
+  const label = `${score.estimate ? 'Estimated score' : 'Score'} ${number(score.value)}/100 · ${escape(score.basis)}`;
+  if (!result) return `<p>${label}</p>`;
+  return `<p>${label} · <a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI Scoreboard</a></p>
+    <ul class="benchmarks" aria-label="Benchmark results">${result.measurements.map(run =>
+      `<li><strong>${number(run.score)}/100</strong><span>${number(run.tokens_per_second)} tokens/s</span>
+      <span>${escape(run.hardware)}</span><span>${escape(run.file)}</span><time>${escape(run.tested)}</time></li>`).join('')}</ul>`;
+}
+
+function modelDetails({ id, name, creator, type, metadata, listing = metadata, hancho, capabilities, local }, release) {
   const hardware = hardwareResults(metadata);
-  const guidance = [metadata.description ?? listing.description, reasoningSummary(metadata)]
+  const downloads = metadata.model_specs?.hugging_face_downloads;
+  const popularity = downloads && `${number(downloads.all_time)} all-time downloads across ${metadata.repository} on Hugging Face as of ${downloads.as_of}.`;
+  const guidance = [metadata.description ?? listing.description, reasoningSummary(metadata), popularity]
     .filter(Boolean).map(text => `<p class="guidance">${escape(text)}</p>`).join('');
   const verification = metadata.runtime_verified === false
-    ? '<span class="model-type verification" title="Fritz has no recorded pass for the separate streaming, cancellation and shutdown check">Unverified</span>' : '';
+    ? `<span class="verification" title="Unverified chat">${icon('warning')}<span class="visually-hidden">Unverified</span></span>` : '';
+  const verified = local && capabilities.includes('Verified tools')
+    ? `<span class="verified" title="Verified tools">${icon('verified')}<span class="visually-hidden">Verified tools</span></span>` : '';
   const sources = metadata.weight_variants ?? listing.weight_variants ?? [{ url: metadata.weights_url ?? listing.weights_url }];
   const weights = sources.filter(({ url }) => url?.startsWith('https://huggingface.co/'))
     .map(({ format, url }) => `<p><a href="${escape(url)}">${format ? `${escape(format)} weights` : 'Weights'} on Hugging Face</a></p>`).join('');
   const variants = listing.variants?.map(({ tag, download_sizes: sizes }) =>
     `<li><a href="${ollamaURL(`${listing.id ?? id}:${tag}`)}">${escape(tag)}</a> · ${escape(sizes.join('–'))}</li>`).join('');
-  const tags = variants ? `<ul aria-label="Ollama tags">${variants}</ul>` : '';
-  return `<details><summary>
-    <span class="identity">${escape(name || id)} <span class="model-type">${escape(type)}</span>${hardware.summary}</span>${verification}
-    </summary><div class="metadata"><small>${escape(creator)} · ${escape(id)}</small>${memory}${hardware.details}${guidance}${localEvaluation(metadata, hancho)}${weights}${tags}<details><summary>Technical details</summary><pre>${escape(JSON.stringify(metadata, null, 2))}</pre></details></div></details>`;
+  const tags = variants ? `<details><summary>Ollama tags</summary><ul aria-label="Ollama tags">${variants}</ul></details>` : '';
+  const technical = `<details><summary>Technical details</summary><pre>${escape(JSON.stringify(metadata, null, 2))}</pre></details>`;
+  const identity = `<small>${escape(creator)} · ${escape(id)}</small>`;
+  if (!local) {
+    return `<details><summary>
+    <span class="identity">${escape(name || id)} <span class="model-type">${escape(type)}</span></span>
+    </summary><div class="metadata">${identity}${guidance}${weights}${technical}</div></details>`;
+  }
+
+  const { specs, score, maximum, download, memory, memoryHelp, source } = local;
+  const suffix = ` (${specs.full})`;
+  const summary = specs.full && name.toUpperCase().endsWith(suffix) ? name.slice(0, -suffix.length) : name;
+  const metrics = [
+    specs.version && `Version ${specs.version}`, specs.size && `Size ${parameters(specs.size)}`,
+    specs.active && `Active ${parameters(specs.active)}`, specs.full, download && `Download ${download}`,
+    maximum && `Context ${number(maximum)} tokens`,
+  ].filter(Boolean).map(escape);
+  if (release) metrics.push(`Released ${release}`);
+  const tagsText = capabilities.filter(tag => tag !== 'Tools' || !capabilities.some(item => item.endsWith(' tools'))).join(' · ');
+  const compact = [specs.full, memory != null && `${number(Math.round(memory * 2) / 2)}G RAM`, download].filter(Boolean);
+  return `<details name="local-model"><summary>
+    <span class="identity" title="${escape(name)}">${escape(summary)}<span class="compact-metrics">${escape(compact.join(' · '))}</span></span>${type === 'LLM' ? '' : `<span class="model-type">${type}</span>`}${verification}${verified}${hardware.summary}
+    </summary><div class="metadata">
+    <div class="model-facts"><strong>${escape(name)}</strong><span>${metrics.join(' · ')}</span></div>
+    ${scoreDetails(score)}
+    <div class="model-info"><div>${guidance}
+      <p>${identity} · ${source}</p>
+      ${metadata.memory_gb ? `<p>Recommended Mac memory · ${number(metadata.memory_gb)} GB</p>` : ''}
+      ${memoryHelp ? `<p>${escape(memoryHelp)}</p>` : ''}
+      ${tagsText ? `<p>${escape(tagsText)}</p>` : ''}
+      ${localEvaluation(metadata, hancho)}${weights}
+    </div>${hardware.details}</div>
+    ${tags}${technical}</div></details>`;
 }
 
 function cell(value, format = escape, className = '') {
@@ -113,30 +168,62 @@ function capabilityCell(capabilities) {
   return cell(capabilities.join(', ') || null, (text) => `<span title="${escape(text)}">${escape(text)}</span>`, 'capabilities');
 }
 
-function releaseCell(model) {
+function releaseLink(model) {
   const date = model.release_date;
-  if (typeof date !== 'string' || !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date)) return cell(null);
-  return cell(date, (value) => {
-    const label = /^\d{4}$/.test(value) ? escape(value) : `<time datetime="${escape(value)}">${escape(value)}</time>`;
-    const source = model.release_date_source_url;
-    const hint = model.release_date_basis === 'weight_publication' ? ' title="Publisher weight publication"' : '';
-    return typeof source === 'string' && source.startsWith('https://')
-      ? `<a href="${escape(source)}"${hint}>${label}</a>` : label;
-  });
+  if (typeof date !== 'string' || !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(date)) return '';
+  const label = /^\d{4}$/.test(date) ? date : `<time datetime="${date}">${date}</time>`;
+  const source = model.release_date_source_url;
+  const hint = model.release_date_basis === 'weight_publication' ? ' title="Publisher weight publication"' : '';
+  return typeof source === 'string' && source.startsWith('https://')
+    ? `<a href="${escape(source)}"${hint}>${label}</a>` : label;
 }
 
-function modelRow({ id, name, creator, type, metadata, listing, hancho, abliterated, metal, capabilities = [], cells }) {
-  const model = `<td data-value="${escape(name || id)}">${modelDetails(id, name, creator, type, metadata, listing, hancho)}</td>`;
-  const released = releaseCell(metadata.release_date ? metadata : listing ?? metadata);
+const localColumns = [
+  ['Model', 'text'], ['Score', 'number', 'Capability out of 100. ≈ marks an estimate.'],
+  ['Popularity', 'number', 'All-time downloads across the Hugging Face repository'],
+  ['Family', 'text'], ['Size', 'number', 'Total parameters in billions (B) or millions (M)'],
+  ['Active', 'number', 'Parameters active per token'], ['Quant', 'text', 'Quantization format'],
+  ['Variant', 'grade', 'Quantization grade, from XXS to XXL'], ['Mac RAM', 'number', 'Recommended Mac memory'],
+  ['Released', 'text'], ['Est. RAM', 'number', 'Estimated memory in GiB at the reference window'],
+  ['Context', 'number', 'Published maximum in tokens'], ['Download', 'number', 'File size'],
+];
+
+function comparisonCells({ specs, score }, model, family) {
+  const downloads = model.model_specs?.hugging_face_downloads;
+  const quality = cell(score?.value, value =>
+    `<span title="${score.estimate ? 'Estimated' : 'Measured'} · ${escape(score.basis)}">${score.estimate ? '≈' : ''}${number(value)}</span>`, 'score');
+  const popularity = cell(downloads?.all_time, count =>
+    `<span title="All-time Hugging Face downloads for ${escape(model.repository)} as of ${escape(downloads.as_of)}">${number(count)}</span>`, 'popularity');
+  const quantLabel = value => `<span title="${escape(specs.full)}">${escape(value)}</span>`;
+  return quality + popularity + cell(family, name => `<span title="${escape(name)}">${escape(name)}</span>`)
+    + cell(specs.size, parameters) + cell(specs.active, parameters)
+    + cell(specs.quant, quantLabel) + cell(specs.variant, quantLabel)
+    + cell(model.memory_gb, value => `${number(value)} GB rec.`, 'fit');
+}
+
+function modelRow(row) {
+  const { id, name, creator, type, metadata, listing, abliterated, metal, capabilities, local, cells } = row;
+  const publication = metadata.release_date ? metadata : listing ?? metadata;
+  const release = releaseLink(publication);
+  const model = `<td data-value="${escape(name || id)}">${modelDetails(row, release)}</td>`;
+  const released = cell(release ? publication.release_date : null, local ? escape : () => release);
+  const attributes = [
+    metadata.archived && 'data-archived', abliterated && 'data-abliterated', metal && 'data-metal',
+    capabilities.length && `data-capabilities="${escape(capabilities.join(', '))}"`,
+    local?.library && 'data-library', (local?.library || metadata.ollama_tag) && 'data-ollama',
+    local?.specs.version && `data-version="${escape(local.specs.version)}"`,
+    local?.checks != null && `data-checks="${local.checks}"`,
+    local?.resident != null && `data-resident="${local.resident}"`,
+  ].filter(Boolean).map(attr => ' ' + attr).join('');
   return {
     creator, capabilities,
-    html: `<tr data-creator="${escape(creator)}" data-type="${type}" data-model-id="${escape(id)}"${metadata.archived ? ' data-archived' : ''}${abliterated ? ' data-abliterated' : ''}${metal ? ' data-metal' : ''}${capabilities.length ? ` data-capabilities="${escape(capabilities.join(', '))}"` : ''}>${model}${released}${cells}</tr>`,
+    html: `<tr data-creator="${escape(creator)}" data-type="${type}" data-model-id="${escape(id)}"${attributes}>${model}${local ? comparisonCells(local, metadata, creator) : ''}${released}${cells}</tr>`,
   };
 }
 
 function table(title, headings, models) {
-  const columns = headings.map(([heading, mode]) =>
-    `<th scope="col" data-sort-type="${mode}"><button type="button" disabled>${escape(heading)}</button></th>`).join('');
+  const columns = headings.map(([heading, mode, help]) =>
+    `<th scope="col" data-sort-type="${mode}" data-label="${escape(heading)}"><button type="button"${help ? ` title="${escape(help)}"` : ''} disabled>${escape(heading)}</button></th>`).join('');
   return `<div class="catalog-table" role="region" aria-label="${escape(title)}">
     <table><thead><tr>${columns}</tr></thead><tbody>${models.map(({ html }) => html).join('')}</tbody></table></div>`;
 }
@@ -144,12 +231,20 @@ function table(title, headings, models) {
 const linkedOllamaID = (model) => model.ollama_library_id
   ?? (model.ollama_tag ? model.repository.split('/').at(-1) : undefined);
 
-function memoryCell(model, maximum) {
-  const cache = model.kv_cache_estimate;
-  if (!cache || !(cache.tokens > 0 && cache.tokens <= maximum)) return cell(null);
-  const resident = Math.max(0, model.size - (model.disk_backed_weight_bytes ?? 0));
-  const gib = (resident + cache.standard_bytes) / 2 ** 30;
-  return cell(gib, () => `<span title="Resident weights and standard KV cache at ${number(cache.tokens)} tokens">${number(Math.ceil(gib * 10) / 10)} GiB</span>`);
+function localModel(row, { maximum, bytes, download, source, library = false, resident, memory, memoryHelp }) {
+  const { metadata, type } = row;
+  const specs = localSpecs(metadata);
+  const score = type === 'LLM' ? localScore(metadata, specs.size) : null;
+  const checks = chatChecks(metadata);
+  return modelRow({
+    ...row,
+    local: { specs, score, checks, maximum, download, source, library, resident, memory, memoryHelp },
+    cells: [
+      cell(memory, gib => `<span title="${escape(memoryHelp)}">${number(Math.round(gib * 2) / 2)}G</span>`),
+      cell(maximum, tokens => `<span title="${number(tokens)} tokens">${compactTokens(tokens)}</span>`),
+      cell(bytes, () => `${icon('download')}${escape(download)}`, 'download'),
+    ].join(''),
+  });
 }
 
 function libraryTags(listing) {
@@ -172,19 +267,19 @@ function localRow(model, hancho = false) {
     tags.some(tag => tag.endsWith(' tools')) && 'Tools',
     model.runtime_verified === true && 'Verified chat', model.runtime_verified === false && 'Unverified chat',
   ].filter(Boolean))];
-  return modelRow({
+  const resident = Math.max(0, model.size - (model.disk_backed_weight_bytes ?? 0)) / 2 ** 30;
+  const cache = model.kv_cache_estimate;
+  const known = cache?.tokens > 0 && cache.tokens <= maximum;
+  const memory = resident + (known ? cache.standard_bytes / 2 ** 30 : 0);
+  const memoryHelp = known
+    ? `Est. RAM · ${decimal(memory)} GiB for resident weights and standard KV cache at ${number(cache.tokens)} tokens`
+    : `Est. RAM · ${decimal(resident)} GiB for resident weights only. Cache estimate unavailable.`;
+  const source = model.ollama_tag && ollamaID ? ollamaLink(ollamaID) : model.repository
+    ? `<a href="https://huggingface.co/${model.repository.split('/').map(encodeURIComponent).join('/')}">Hugging Face</a>` : 'Local';
+  return localModel({
     id: model.id, name: model.name, creator: model.family, type, capabilities, metadata, listing, hancho,
     abliterated: model.abliterated === true, metal: type === 'LLM' || ['bosun', 'pplx'].includes(model.engine),
-    cells: [
-      cell(model.size, gigabytes),
-      memoryCell(model, maximum),
-      cell(maximum, number),
-      capabilityCell(capabilities.filter(tag => tag !== 'Unverified chat')),
-      hancho ? cell('Hugging Face', () =>
-        `<a href="https://huggingface.co/${model.repository.split('/').map(encodeURIComponent).join('/')}">Hugging Face</a>`)
-        : model.ollama_tag && ollamaID ? cell('Ollama', () => ollamaLink(ollamaID)) : cell('Local'),
-    ].join(''),
-  });
+  }, { maximum, bytes: model.size, download: fileSize(model.size), source, resident, memory, memoryHelp });
 }
 
 // Match OllamaModelListing.Kind in the app.
@@ -200,17 +295,21 @@ function ollamaRow(model) {
   const { id, reference_variant: variant } = model;
   const capabilities = libraryTags(model);
   const sizes = variant?.download_sizes ?? [];
-  const size = /^(\d+(?:\.\d+)?) ([KMGT])B$/.exec(sizes[0]);
-  const bytes = size ? Number(size[1]) * 1000 ** ('KMGT'.indexOf(size[2]) + 1) : null;
+  function sizeInBytes(label) {
+    const size = /^(\d+(?:\.\d+)?) ([KMGT])B$/.exec(label);
+    return size ? Number(size[1]) * 1000 ** ('KMGT'.indexOf(size[2]) + 1) : null;
+  }
   const context = /^(\d+(?:\.\d+)?)([KM])?$/.exec(variant?.context_window);
-  const tokens = context ? Number(context[1]) * ({ K: 1e3, M: 1e6 }[context[2]] ?? 1) : null;
-  return modelRow({
+  const maximum = context ? Number(context[1]) * ({ K: 1e3, M: 1e6 }[context[2]] ?? 1) : null;
+  const weights = sizeInBytes(sizes.at(-1));
+  const download = sizes.length > 1 && sizes[0].split(' ')[1] === sizes.at(-1).split(' ')[1]
+    ? `${sizes[0].split(' ')[0]}–${sizes.at(-1)}` : sizes.join('–');
+  return localModel({
     id: `ollama:${id}`, name: model.name, creator: model.family, type: ollamaType(id, model.capabilities), capabilities, metadata: model,
-    cells: [
-      cell(bytes, () => escape(sizes.join('–'))),
-      cell(null), cell(tokens, number),
-      capabilityCell(capabilities), cell('Ollama', () => ollamaLink(id)),
-    ].join(''),
+  }, {
+    maximum, bytes: sizeInBytes(sizes[0]), download, source: ollamaLink(id), library: true,
+    memory: weights ? weights / 2 ** 30 : null,
+    memoryHelp: weights ? `Est. RAM · about ${sizes.at(-1)} for weights based on the Ollama download size. Runtime overhead varies.` : '',
   });
 }
 
@@ -258,44 +357,81 @@ function pills(label, name, entries, selected = '') {
   </div>`;
 }
 
-function filters({ local = false, models, hancho = false }) {
+function allCapabilities(models) {
+  return [...new Set(models.flatMap(model => model.capabilities))].sort((a, b) => a.localeCompare(b));
+}
+
+function localFilters(models, hancho) {
+  const families = [...new Map(models.map(({ creator }) => [creator.trim().toLowerCase(), creator.trim()])).entries()]
+    .sort(([, a], [, b]) => a.localeCompare(b, 'en', { numeric: true }));
+  const ram = [8, 12, 16, 18, 24, 32, 36, 48, 64, 96, 128, 192, 256, 512];
+  const types = [['', 'All Types'], ['LLM', 'LLMs'], ['Decision', 'Decision Models'], ['Embedding', 'Embeddings'], ['Speech', 'Speech'], ['OCR', 'OCR']];
+  return `<form class="local-controls" hidden>
+    <div class="local-toolbar">
+      <div class="results">
+        <p class="catalog-status" role="status"></p>
+        <button type="reset" hidden>Clear filters</button>
+        <button type="button" class="expand-all" hidden>Expand All Families</button>
+      </div>
+      <div class="layout" role="group" aria-label="View">
+        <button type="button" value="list" aria-pressed="true">List</button>
+        <button type="button" value="families" aria-pressed="false">Families</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="shuffle" aria-label="Pick a Random Model" title="Pick a Random Model">${icon('shuffle')}</button>
+        <button type="button" name="archive" aria-pressed="false" aria-label="Archived Models" title="Show Archived Models">${icon('archive')}</button>
+      </div>
+      <label class="catalog-search">${icon('search')}<input name="query" type="search" aria-label="Search Models" placeholder="Search Models"></label>
+    </div>
+    <div class="local-options">
+      ${hancho ? '' : pills('Source', 'source', [['Local', 'Local'], ['Ollama', 'Ollama']], 'Local')}
+      <div class="sort-control">
+        <button type="button" class="reverse" aria-label="Reverse sort order" title="Reverse sort order">${icon('down')}</button>
+        <select aria-label="Sort models" class="sort-menu">
+          <option value="For This Mac" disabled>For This Mac</option>
+          ${localColumns.map(([title]) => `<option>${title}</option>${title === 'Model' ? '<option>Version</option>' : ''}`).join('')}
+        </select>
+      </div>
+      <div class="family-control">
+        ${select('Model family', 'creator', [['', 'All Families'], ...families])}
+        <button type="button" class="show-all" title="Show All Families" aria-label="Show All Families" hidden>${icon('close')}</button>
+      </div>
+      ${select('Installed Mac memory', 'ram', [['', 'Mac RAM'], ...ram.map(gb => [gb, `${gb} GB Mac`])])}
+      <button type="button" class="runnable" aria-pressed="false" disabled title="Choose Mac RAM to estimate which models fit">Runnable</button>
+      <button class="more" type="button" aria-expanded="false" aria-controls="local-filters">${icon('filters')} Filters <span hidden></span></button>
+      ${hancho ? '' : select('Model Type', 'type', types)}
+      <span class="budget" hidden></span>
+    </div>
+    <div class="extra" id="local-filters" hidden>
+      <label>Max RAM (GiB) <input name="memory" type="number" min="0.1" step="0.1" inputmode="decimal"></label>
+      ${hancho ? '' : select('Hardware', 'hardware', [['', 'Any hardware'], ['cpu', 'CPU only']])}
+      <label class="check"><input name="abliterated" type="checkbox"> Abliterated</label>
+      <fieldset><legend>Capabilities</legend>${allCapabilities(models).map(tag =>
+        `<label><input type="checkbox" name="capability" value="${escape(tag)}"> ${escape(tag)}</label>`).join('')}</fieldset>
+    </div>
+  </form>`;
+}
+
+function remoteFilters(models) {
   const creators = [...new Set(models.map(({ creator }) => creator))].sort((a, b) => a.localeCompare(b));
-  const creatorFilter = select('Creator', 'creator', [['', 'All creators'], ...creators.map((name) => [name, name])]);
-  const localFilters = [
-    '<label>Max RAM (GiB) <input name="memory" type="number" min="0.1" step="0.1" inputmode="decimal"></label>',
-    hancho ? '' : select('Hardware', 'hardware', [['', 'Any hardware'], ['cpu', 'CPU only']]),
-    '<label class="check"><input name="abliterated" type="checkbox"> Abliterated</label>',
-  ];
-  const remoteFilters = [
-    select('Provider', 'provider', [['', 'All providers'], ...Object.values(providerNames).concat(
-      Object.values(catalog.remote_decision).map((model) => model.provider_name)).map((name) => [name, name])]),
-  ];
-  const capabilities = [...new Set(models.flatMap((model) => model.capabilities))]
-    .sort((a, b) => a.localeCompare(b));
-  const types = [['LLM', 'LLMs'], ['Decision', 'Decision Models'], ['Speech', 'Speech']];
-  if (local) {
-    types.splice(2, 0, ['Embedding', 'Embeddings']);
-    types.push(['OCR', 'OCR']);
-  }
-  const id = local ? 'local' : 'remote';
+  const capabilities = allCapabilities(models);
   return `<form class="catalog-filters" hidden>
     <label class="catalog-search">${icon('search')}<input name="query" type="search" aria-label="Search models" placeholder="Search models, creators, capabilities…"></label>
-    ${creatorFilter}
-    <button class="more" type="button" aria-expanded="false" aria-controls="${id}-filters">${icon('filters')} Filters <span hidden></span></button>
-    <div class="extra" id="${id}-filters" hidden>
-    ${(local ? localFilters : remoteFilters).join('')}
+    ${select('Creator', 'creator', [['', 'All creators'], ...creators.map(name => [name, name])])}
+    <button class="more" type="button" aria-expanded="false" aria-controls="remote-filters">${icon('filters')} Filters <span hidden></span></button>
+    <div class="extra" id="remote-filters" hidden>
+    ${select('Provider', 'provider', [['', 'All providers'], ...Object.values(providerNames).concat(
+      Object.values(catalog.remote_decision).map(model => model.provider_name)).map(name => [name, name])])}
     ${select('Capability', 'capability', [['', 'All capabilities'],
-      ...capabilities.map((value) => [value, value[0].toUpperCase() + value.slice(1)])])}
+      ...capabilities.map(value => [value, value[0].toUpperCase() + value.slice(1)])])}
     </div>
     <div class="results"><p class="catalog-status" role="status"></p><button type="reset" hidden>Clear filters</button></div>
     <div class="quick">
-      ${local && !hancho ? pills('Source', 'source', [['Local', 'Local'], ['Ollama', 'Ollama']], 'Local') : ''}
       <div class="pills features" role="group" aria-label="Capabilities">
         ${['Reasoning', 'Tools', 'Vision', 'Coding', 'Verified tools'].filter(tag => capabilities.includes(tag))
           .map(tag => `<button type="button" aria-pressed="false" value="${tag}">${tag}</button>`).join('')}
       </div>
-      ${hancho ? '' : pills('Model type', 'type', types)}
-      ${local ? pills('Archive', 'archive', [['archived', 'Archived models']]) : ''}
+      ${pills('Model type', 'type', [['LLM', 'LLMs'], ['Decision', 'Decision Models'], ['Speech', 'Speech']])}
     </div>
   </form>`;
 }
@@ -354,13 +490,11 @@ function renderPage({ local, remote, hancho = false, assets }) {
   const head = hancho
     ? `<title>Local model catalog · Hancho</title><link rel="icon" href="/hancho.png">
 <link rel="canonical" href="https://hancho.app/catalog">
-<meta name="description" content="Compare local GGUF chat models for Hancho by download size, memory, context and capabilities.">`
+<meta name="description" content="Compare local GGUF chat models for Hancho by score, popularity, download size, memory, context and capabilities.">`
     : '<title>Fritz model catalog</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css">';
   const wordmark = hancho
     ? '<a class="wordmark" href="/" aria-label="Hancho home"><img src="/hancho.png" width="36" height="36" alt="">Hancho</a>'
     : '<a class="wordmark" href="/" aria-label="Fritz home"><span class="raven raven--mark" aria-hidden="true"></span><span>fritz</span></a>';
-  const localColumns = [['Model', 'text'], ['Released', 'text'], ['Download', 'number'], ['Est. RAM', 'number'],
-    ['Context', 'number'], ['Capabilities', 'text'], ['Source', 'text']];
   const remoteColumns = [['Model', 'text'], ['Released', 'text'], ['Provider', 'text'], ['Input', 'number'],
     ['Output', 'number'], ['Cache read', 'number'], ['Context', 'number'], ['Capabilities', 'text']];
   return `<!doctype html>
@@ -378,28 +512,38 @@ ${head}
   </div>
 </div></header>
 <main class="catalog">
-  <div class="title"><h1>Model catalog</h1><span class="catalog-version">Version ${escape(catalog.catalog_version)}</span></div>
-  <nav class="catalog-nav" aria-label="Model locations">
-    <a href="#local">${icon('laptop')} Local models <span>${local.length}</span></a>
-    ${hancho ? '' : `<a href="#remote">${icon('cloud')} Remote models <span>${remote.length}</span></a>`}
-  </nav>
+  <div class="title"><h1>${hancho ? 'Local Models' : 'Model catalog'}</h1><span class="catalog-version">Version ${escape(catalog.catalog_version)}</span>
+    ${hancho ? '' : `<nav class="catalog-nav" aria-label="Model locations">
+      <a href="#local">${icon('laptop')} Local models <span>${local.length}</span></a>
+      <a href="#remote">${icon('cloud')} Remote models <span>${remote.length}</span></a>
+    </nav>`}
+  </div>
   <section id="local" data-catalog-location>
-    <h2>Local models</h2>
-    ${filters({ local: true, models: local, hancho })}
+    ${hancho ? '' : '<h2>Local models</h2>'}
+    ${localFilters(local, hancho)}
+    <div class="no-matches" hidden>${icon('search')}<strong>No Matching Models</strong>
+      <button type="button">Clear Search and Filters</button></div>
+    ${table('Local models', localColumns, local)}
     ${hancho ? '' : '<p class="catalog-note"><a href="/local-model-results/">Compare local model test results</a> across five everyday tasks.</p>'}
-    <details class="capability-key"><summary>About capabilities</summary>
+    <details class="capability-key"><summary>About scores, popularity and capabilities</summary>
+    <p>Score measures chat capability out of 100. Direct scores use the median quality on the same file from
+    <a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI</a>. ≈ marks estimates from other builds,
+    <a href="https://epoch.ai/eci">Epoch AI ECI</a> or parameter count. Unknown sizes start at 50.
+    Chat checks on the file contribute 30% when available. The underlying benchmark data is
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    <p>Popularity counts <a href="https://huggingface.co/docs/hub/models-download-stats">all-time Hugging Face downloads</a>
+    across the source repository. Variants in one repository share its count. A dash means no count is available.</p>
     <p>${hancho
       ? 'Capabilities describe the models and Fritz’s tests. Hancho runs text chat locally. It doesn’t call tools or process images. Open a model to see reasoning options, test results and technical details.'
       : 'Native and emulated tools describe how Fritz requests actions. Verified tools passed a call, argument and result check. Reasoning and vision can reflect the publisher’s model. Fritz runs local GGUFs in text mode. Chat verification is separate.'}</p></details>
-    ${table('Local models', localColumns, local)}
-    <p class="catalog-note">Context shows the published maximum. ${hancho
+    <p class="catalog-note">Choose Mac RAM to estimate fit on an Apple silicon Mac. The estimate reserves at least 25% for other uses and at least 4 GiB for Metal models. Only the app can check available memory. Context shows the published maximum. ${hancho
       ? 'Hancho starts with up to 32,768 tokens and can grow to 262,144 for longer chats if the model and available memory allow.'
-      : 'Fritz <a href="https://github.com/gabriel/fritz/blob/main/docs/local-models.md#context-and-memory">fits the local chat window to available memory</a> at startup.'} Est. RAM includes resident weights and the standard KV cache at the token count shown on hover. Runtime buffers require additional memory.</p>
+      : 'Fritz <a href="https://github.com/gabriel/fritz/blob/main/docs/local-models.md#context-and-memory">fits the local chat window to available memory</a> at startup.'} Est. RAM shows resident weights plus the standard KV cache when known, rounded to the nearest half GiB. Runtime buffers require additional memory.</p>
   </section>
   ${hancho ? '' : `<section id="remote" data-catalog-location>
     <h2>Remote models</h2>
     <p class="catalog-note">Pricing from provider documentation and <a href="https://models.dev">Models.dev</a> is shown in USD per million tokens. Context limits are published snapshots. Providers can apply different limits to your account or route.</p>
-    ${filters({ models: remote })}
+    ${remoteFilters(remote)}
     ${table('Remote models', remoteColumns, remote)}
   </section>`}
 </main></body></html>`;

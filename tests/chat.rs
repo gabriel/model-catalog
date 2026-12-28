@@ -23,6 +23,9 @@ fn selection_preserves_only_supported_pins_and_their_verified_measurements() {
         for name in [
             "sha256",
             "file",
+            "family",
+            "model_specs",
+            "quantization",
             "reasoning_options",
             "hardware_verifications",
             "local_evaluation",

@@ -124,12 +124,18 @@ test('local catalog separates the RAM reference window from the model limit', as
     return html.slice(start, html.indexOf('</tr>', start));
   };
   // Qwen4 streams part of its weights from disk. Both models support a 1M window.
-  assert.match(row('inkling-2-mini-iq4_nl'), /16,384 tokens">19\.5 GiB/);
-  assert.match(row('qwen4-35b-a3b-iq3_xxs'), /8,192 tokens">15\.6 GiB/);
+  assert.match(row('inkling-2-mini-iq4_nl'), /19\.42 GiB for resident weights and standard KV cache at 16,384 tokens">19\.5G/);
+  assert.match(row('qwen4-35b-a3b-iq3_xxs'), /15\.53 GiB for resident weights and standard KV cache at 8,192 tokens">15\.5G/);
   for (const id of ['inkling-2-mini-iq4_nl', 'qwen4-35b-a3b-iq3_xxs']) {
-    assert.match(row(id), /<td data-value="1048576">1,048,576<\/td>/);
+    assert.match(row(id), /<td data-value="1048576"><span title="1,048,576 tokens">1M<\/span><\/td>/);
   }
-  assert.doesNotMatch(html, /name="score"|>Score<|benchmark_score|artificialanalysis\.ai/);
+  const [local, remote] = html.split('<section id="remote"');
+  assert.match(local, />Score</);
+  assert.match(local, />Popularity</);
+  assert.doesNotMatch(remote, />Score<|>Popularity</);
+  assert.doesNotMatch(html, /name="score"|benchmark_score|artificialanalysis\.ai/);
+  assert.match(row('qwen4-35b-a3b-iq3_xxs'), /class="score" data-value="97.3"/);
+  assert.match(row('qwen4-35b-a3b-ollama-q4_k_m'), /class="popularity" data-value="">—</);
 });
 
 test('hardware observations belong to the tested weights and appear outside technical JSON', async () => {
