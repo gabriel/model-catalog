@@ -1,3 +1,4 @@
+import { planFile } from '../worker/snapshot.mjs';
 import { localSpecs } from './local-comparison.mjs';
 
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -494,7 +495,7 @@ ${head}
     <button type="button" data-theme="dark" aria-label="Dark mode" title="Dark mode">${icon('moon')}</button>
   </div>
 </div></header>
-<main class="catalog" data-snapshot="${data.hash}">
+<main class="catalog" data-snapshot="${assets[planFile] ?? data.hash}">
   <div class="title"><h1>${hancho ? 'Local Models' : 'Model catalog'}</h1><span class="catalog-version">Version ${escape(data.version)}</span>
     ${hancho ? '' : `<nav class="catalog-nav" aria-label="Model locations">
       <a href="#local">${icon('laptop')} Local models <span>${local.length}</span></a>

@@ -1,8 +1,9 @@
+import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { database } from './database.mjs';
-import { databaseFile, files, generatedFiles, stylesAndScript } from '../worker/snapshot.mjs';
+import { databaseFile, files, generatedFiles, pagesFile, planFile, stylesAndScript } from '../worker/snapshot.mjs';
 
 const path = name => new URL(`../dist/${name}`, import.meta.url);
 
@@ -25,13 +26,15 @@ export function readBundle() {
   return bundle;
 }
 
-// The Worker renders the six release candidates from SQLite. Bind their
-// tested hashes to the upload without sending any HTML or JSON documents.
+// Keep the reviewed HTML together with its SQL and presentation labels.
+// The Worker derives all four JSON files independently from SQLite.
 export function encodeBundle(bundle) {
-  const files = Object.fromEntries(stylesAndScript.map(name => [name, bundle[name]]));
+  const files = Object.fromEntries([...stylesAndScript, planFile].map(name => [name, bundle[name]]));
+  const pages = { 'fritz.html': bundle['fritz.html'], 'hancho.html': bundle['hancho.html'] };
+  files[pagesFile] = gzipSync(JSON.stringify(pages)).toString('base64');
   files[databaseFile] = bundle[databaseFile]?.toString('base64');
   const expected = Object.fromEntries(generatedFiles.map(name => [
     name, typeof bundle[name] === 'string' ? createHash('sha256').update(bundle[name]).digest('hex') : null,
   ]));
-  return JSON.stringify({ format: 2, files, expected });
+  return JSON.stringify({ format: 3, files, expected });
 }

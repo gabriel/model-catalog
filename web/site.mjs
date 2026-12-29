@@ -1,7 +1,8 @@
 import fields from '../Sources/ModelCatalogUpdates/chat-fields.json' with { type: 'json' };
 import { describe, labels, renderPage } from './pages.mjs';
-import { nativeFeeds } from './native.mjs';
-import { parameters, queryCards } from './query.mjs';
+import formats from '../native-v1.json' with { type: 'json' };
+import { eligibleSQL, nativeFeeds } from './native.mjs';
+import { headings, parameters, queryCards, querySQL } from './query.mjs';
 import { generatedFiles } from '../worker/snapshot.mjs';
 
 // serde_json emits object keys in order. The Worker must produce exactly the
@@ -19,8 +20,12 @@ export function openSite(db, sql, hash) {
   const [{ catalog_version: version }] = db.all('SELECT catalog_version FROM catalog WHERE schema_version=2');
   if (!Number.isSafeInteger(version) || version < 1) throw new Error('Invalid SQLite release');
   const catalog = JSON.parse(db.all(sql.projection)[0].catalog);
-  const rows = describe(catalog);
-  db.run(sql.index, [JSON.stringify(rows.map(labels))]);
+  if (catalog.catalog_version !== version) throw new Error('Wrong projection version');
+  // CI derives the labels once. A published query never depends on the
+  // presentation code that happened to ship with the serving Worker.
+  const rows = sql.labels ? null : describe(catalog);
+  const entries = sql.labels ?? rows.map(labels);
+  db.run(sql.index, [JSON.stringify(entries)]);
   db.exec('CREATE UNIQUE INDEX temp.card_key ON cards(n); CREATE INDEX temp.card_location ON cards(area,archived,hancho); PRAGMA query_only=ON;');
   const cards = (area, hancho) => db.all(`SELECT * FROM cards WHERE area=? AND (?=0 OR hancho)
     ORDER BY ${area === 'local' ? 'score' : 'released'} DESC NULLS LAST, model, n`, [area, Number(hancho)]);
@@ -42,9 +47,13 @@ export function openSite(db, sql, hash) {
 
   const site = {
     version, hash, rows, catalog, cards, options,
-    query: params => queryCards(db, params),
+    plan: () => JSON.stringify({
+      database: hash, projection: sql.projection, index: sql.index, labels: entries,
+      query: querySQL, headings, eligible: eligibleSQL, formats, fields,
+    }),
+    query: params => queryCards(db, params, sql.query, sql.headings),
     initial(area, hancho) {
-      const result = queryCards(db, parameters(hancho ? 'hancho' : 'fritz', {
+      const result = site.query(parameters(hancho ? 'hancho' : 'fritz', {
         area, column: area === 'local' ? 'Score' : 'Released', direction: -1,
         source: area === 'local' && !hancho ? 'Local' : '',
       }));
@@ -55,10 +64,11 @@ export function openSite(db, sql, hash) {
     // Resolve the exact set and order from the pinned release, without
     // exposing provider metadata to the native local-only reader.
     chat() {
-      return db.all('SELECT n FROM cards WHERE hancho ORDER BY n').map(({ n }) => {
-        const model = rows[n].metadata;
+      const pins = new Map(catalog.local_chat.models.map(pin => [pin.id, pin]));
+      return db.all('SELECT id FROM cards WHERE hancho ORDER BY n').map(({ id }) => {
+        const model = pins.get(id);
         const pin = { context: model.limit.context };
-        for (const field of fields) if (Object.hasOwn(model, field)) pin[field] = model[field];
+        for (const field of sql.fields ?? fields) if (Object.hasOwn(model, field)) pin[field] = model[field];
         return canonical(pin);
       });
     },
@@ -69,7 +79,7 @@ export function openSite(db, sql, hash) {
         return { ...model, bytes: model.size, memory: model.memory_gb, tokens: model.context };
       });
     },
-    native: (chat = site.chat(), formats) => nativeFeeds(db, catalog, chat, formats),
+    native: (chat = site.chat(), policy = sql.formats) => nativeFeeds(db, catalog, chat, policy, sql.eligible),
     renderFile(file, assets, chat, feeds) {
       switch (file) {
         case 'fritz.html': return site.page(false, assets);
@@ -84,9 +94,9 @@ export function openSite(db, sql, hash) {
         default: throw new Error('Unknown catalog output');
       }
     },
-    render(assets, chat = site.chat()) {
+    render(assets, chat = site.chat(), pages) {
       const feeds = site.native(chat);
-      return Object.fromEntries(generatedFiles.map(file => [file, site.renderFile(file, assets, chat, feeds)]));
+      return Object.fromEntries(generatedFiles.map(file => [file, pages?.[file] ?? site.renderFile(file, assets, chat, feeds)]));
     },
   };
   return site;

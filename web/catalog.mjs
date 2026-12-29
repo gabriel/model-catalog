@@ -240,7 +240,7 @@ function enableCatalog(section) {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key, credentials: 'omit',
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
         });
-        changed = response.status === 409 || (response.ok && response.headers.get('X-Catalog-Database') !== snapshot);
+        changed = response.status === 409 || (response.ok && response.headers.get('X-Catalog-Snapshot') !== snapshot);
         if (!response.ok || changed) throw new Error('Catalog query failed');
         const result = await response.json();
         if (pending === controller) display(result);
