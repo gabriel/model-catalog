@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_version": 52,
-  "generated_at": "2026-12-29T00:59:58+00:00",
+  "generated_at": "2026-12-29T01:20:36+00:00",
   "minimum_rel_version": "0.1.11",
   "verification_contract": "A verified model completed REL's bounded text generation and synthetic tool-call round trip through the named provider adapter.",
   "providers": [
@@ -29904,1700 +29904,6 @@
         "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token."
       },
       {
-        "id": "qwen4-35b-a3b-ud-iq1_s",
-        "name": "Qwen 4 35B (3B-UD-IQ1-S)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
-        "size": 21894140192,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "defe6c22cfd4134054eb8fdd157834f01c69e6c8855b124a170f429f1496c053",
-        "architecture": "qwen4exp",
-        "quantization": "UD-IQ1_S",
-        "disable_thinking": false,
-        "memory_gb": 16,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
-            "source_file": "UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
-            "size": 10373881952,
-            "sha256": "defe6c22cfd4134054eb8fdd157834f01c69e6c8855b124a170f429f1496c053"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf",
-            "source_file": "UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-iq1_m",
-        "name": "Qwen 4 35B (3B-UD-IQ1-M)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf",
-        "size": 22984134944,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "f531de246bfa3f7d1a5b4a3c8e5782a6637ca29b50d2cdef93287eb86ca8e83e",
-        "architecture": "qwen4exp",
-        "quantization": "UD-IQ1_M",
-        "disable_thinking": false,
-        "memory_gb": 16,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf",
-            "source_file": "UD-IQ1_M/Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf",
-            "size": 11463876704,
-            "sha256": "f531de246bfa3f7d1a5b4a3c8e5782a6637ca29b50d2cdef93287eb86ca8e83e"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ1_M-00002-of-00002.gguf",
-            "source_file": "UD-IQ1_M/Qwen4-35B-A3B-UD-IQ1_M-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-iq2_xxs",
-        "name": "Qwen 4 35B (3B-UD-IQ2-XXS)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
-        "size": 23916876064,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "ec9685f94d5e0340e5a13c1064d6aaaf0b595fc7720ac4c2bc808fc5a5d5fa80",
-        "architecture": "qwen4exp",
-        "quantization": "UD-IQ2_XXS",
-        "disable_thinking": false,
-        "memory_gb": 24,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
-            "source_file": "UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
-            "size": 12396617824,
-            "sha256": "ec9685f94d5e0340e5a13c1064d6aaaf0b595fc7720ac4c2bc808fc5a5d5fa80"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
-            "source_file": "UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-iq2_xs",
-        "name": "Qwen 4 35B (3B-UD-IQ2-XS)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
-        "size": 24520077600,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "b8c795d710b3c5c52a2546948237c2816d2b968ac1555ff6e357e85b265fbbad",
-        "architecture": "qwen4exp",
-        "quantization": "UD-IQ2_XS",
-        "disable_thinking": false,
-        "memory_gb": 24,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
-            "source_file": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
-            "size": 12999819360,
-            "sha256": "b8c795d710b3c5c52a2546948237c2816d2b968ac1555ff6e357e85b265fbbad"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf",
-            "source_file": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-iq2_s",
-        "name": "Qwen 4 35B (3B-UD-IQ2-S)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf",
-        "size": 25540333856,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "b3564a9210e118b22a3062d741ab28a8e1038f6a94ae9b8e0ae3217cb368f8c4",
-        "architecture": "qwen4exp",
-        "quantization": "UD-IQ2_S",
-        "disable_thinking": false,
-        "memory_gb": 24,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf",
-            "source_file": "UD-IQ2_S/Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf",
-            "size": 14020075616,
-            "sha256": "b3564a9210e118b22a3062d741ab28a8e1038f6a94ae9b8e0ae3217cb368f8c4"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ2_S-00002-of-00002.gguf",
-            "source_file": "UD-IQ2_S/Qwen4-35B-A3B-UD-IQ2_S-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-iq2_m",
-        "name": "Qwen 4 35B (3B-UD-IQ2-M)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",
-        "size": 26612994336,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "8d1e8959bfc6d8311ddb67caf71b3334fccff0d74550abccf89b92babd1327cd",
-        "architecture": "qwen4exp",
-        "quantization": "UD-IQ2_M",
-        "disable_thinking": false,
-        "memory_gb": 24,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",
-            "source_file": "UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",
-            "size": 15092736096,
-            "sha256": "8d1e8959bfc6d8311ddb67caf71b3334fccff0d74550abccf89b92babd1327cd"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ2_M-00002-of-00002.gguf",
-            "source_file": "UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-q2_k_xl",
-        "name": "Qwen 4 35B (3B-UD-Q2_K-XL)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
-        "size": 27681796384,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "ba1ed0ef5fb65487e798b3cda07960e525329a6de4f99370507962f0cf124e70",
-        "architecture": "qwen4exp",
-        "quantization": "UD-Q2_K_XL",
-        "disable_thinking": false,
-        "memory_gb": 24,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
-            "source_file": "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
-            "size": 16161538144,
-            "sha256": "ba1ed0ef5fb65487e798b3cda07960e525329a6de4f99370507962f0cf124e70"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-Q2_K_XL-00002-of-00002.gguf",
-            "source_file": "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-iq3_xxs",
-        "name": "Qwen 4 35B (3B-UD-IQ3-XXS)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
-        "size": 28822122784,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "0a55bfdb706aef740d138c4d1c4c0ac19ca4d715eaf5c37523bb0a028edc20e4",
-        "architecture": "qwen4exp",
-        "quantization": "UD-IQ3_XXS",
-        "disable_thinking": false,
-        "memory_gb": 24,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
-            "source_file": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
-            "size": 17301864544,
-            "sha256": "0a55bfdb706aef740d138c4d1c4c0ac19ca4d715eaf5c37523bb0a028edc20e4"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
-            "source_file": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-iq3_s",
-        "name": "Qwen 4 35B (3B-UD-IQ3-S)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
-        "size": 29885378848,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "2a4b83f05d1f335012f9dc1368c8ddfc7ab409d4a00361c6fe8931e075be80bf",
-        "architecture": "qwen4exp",
-        "quantization": "UD-IQ3_S",
-        "disable_thinking": false,
-        "memory_gb": 32,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
-            "source_file": "UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
-            "size": 18365120608,
-            "sha256": "2a4b83f05d1f335012f9dc1368c8ddfc7ab409d4a00361c6fe8931e075be80bf"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ3_S-00002-of-00002.gguf",
-            "source_file": "UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-q3_k_xl",
-        "name": "Qwen 4 35B (3B-UD-Q3_K-XL)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
-        "size": 30881001760,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "00a6fed8ad4548162940ba7e112ab9150f416fd452da5b78394bfc043aa9b5be",
-        "architecture": "qwen4exp",
-        "quantization": "UD-Q3_K_XL",
-        "disable_thinking": false,
-        "memory_gb": 32,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
-            "source_file": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
-            "size": 19360743520,
-            "sha256": "00a6fed8ad4548162940ba7e112ab9150f416fd452da5b78394bfc043aa9b5be"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf",
-            "source_file": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-iq4_xs",
-        "name": "Qwen 4 35B (3B-UD-IQ4-XS)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
-        "size": 32036540704,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
-        "architecture": "qwen4exp",
-        "quantization": "UD-IQ4_XS",
-        "disable_thinking": false,
-        "memory_gb": 32,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
-            "source_file": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
-            "size": 20516282464,
-            "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
-            "source_file": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-iq4_nl",
-        "name": "Qwen 4 35B (3B-UD-IQ4_NL)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
-        "size": 33102024992,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "4bf992f33edca0846495fd2ca4cf2ebd1bebca039447bebeb0d990d816b6d119",
-        "architecture": "qwen4exp",
-        "quantization": "UD-IQ4_NL",
-        "disable_thinking": false,
-        "memory_gb": 32,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
-            "source_file": "UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
-            "size": 21581766752,
-            "sha256": "4bf992f33edca0846495fd2ca4cf2ebd1bebca039447bebeb0d990d816b6d119"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf",
-            "source_file": "UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-q4_k_s",
-        "name": "Qwen 4 35B (3B-UD-Q4_K-S)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf",
-        "size": 34175766816,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "abc32169ddeeec56f2a246a9372d2456ffe03073b5ef0fd901a9f38fe77f3080",
-        "architecture": "qwen4exp",
-        "quantization": "UD-Q4_K_S",
-        "disable_thinking": false,
-        "memory_gb": 32,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf",
-            "source_file": "UD-Q4_K_S/Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf",
-            "size": 22655508576,
-            "sha256": "abc32169ddeeec56f2a246a9372d2456ffe03073b5ef0fd901a9f38fe77f3080"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf",
-            "source_file": "UD-Q4_K_S/Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-q4_k_m",
-        "name": "Qwen 4 35B (3B-UD-Q4_K-M)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
-        "size": 35184587040,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433",
-        "architecture": "qwen4exp",
-        "quantization": "UD-Q4_K_M",
-        "disable_thinking": false,
-        "memory_gb": 32,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
-            "source_file": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
-            "size": 23664328800,
-            "sha256": "d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
-            "source_file": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-q4_k_xl",
-        "name": "Qwen 4 35B (3B-UD-Q4_K-XL)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
-        "size": 36616810784,
-        "disk_backed_weight_bytes": 11520258048,
-        "sha256": "a890a0e126b81d9718d67d35f848c6e92d63d25e34984d4d2d663cedb40fd9ce",
-        "architecture": "qwen4exp",
-        "quantization": "UD-Q4_K_XL",
-        "disable_thinking": false,
-        "memory_gb": 48,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
-            "source_file": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
-            "size": 25096552544,
-            "sha256": "a890a0e126b81d9718d67d35f848c6e92d63d25e34984d4d2d663cedb40fd9ce"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
-            "source_file": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
-            "size": 11520258240,
-            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-q5_k_s",
-        "name": "Qwen 4 35B (3B-UD-Q5_K-S)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-Q5_K_S-00001-of-00002.gguf",
-        "size": 41258550048,
-        "disk_backed_weight_bytes": 15360344064,
-        "sha256": "e65c5fe755ffb60147fd533a185d310a0a25d09237537dd8081a0d8595401f46",
-        "architecture": "qwen4exp",
-        "quantization": "UD-Q5_K_S",
-        "disable_thinking": false,
-        "memory_gb": 48,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-Q5_K_S-00001-of-00002.gguf",
-            "source_file": "UD-Q5_K_S/Qwen4-35B-A3B-UD-Q5_K_S-00001-of-00002.gguf",
-            "size": 25898205792,
-            "sha256": "e65c5fe755ffb60147fd533a185d310a0a25d09237537dd8081a0d8595401f46"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-Q5_K_S-00002-of-00002.gguf",
-            "source_file": "UD-Q5_K_S/Qwen4-35B-A3B-UD-Q5_K_S-00002-of-00002.gguf",
-            "size": 15360344256,
-            "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-q5_k_m",
-        "name": "Qwen 4 35B (3B-UD-Q5_K-M)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf",
-        "size": 42378167072,
-        "disk_backed_weight_bytes": 15360344064,
-        "sha256": "c771c1adb2327a9948a272853e727b2e416a2e8f05b1f2dd4dfc73a9cb05db5d",
-        "architecture": "qwen4exp",
-        "quantization": "UD-Q5_K_M",
-        "disable_thinking": false,
-        "memory_gb": 48,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf",
-            "source_file": "UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf",
-            "size": 27017822816,
-            "sha256": "c771c1adb2327a9948a272853e727b2e416a2e8f05b1f2dd4dfc73a9cb05db5d"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-Q5_K_M-00002-of-00002.gguf",
-            "source_file": "UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00002-of-00002.gguf",
-            "size": 15360344256,
-            "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-q5_k_xl",
-        "name": "Qwen 4 35B (3B-UD-Q5_K-XL)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf",
-        "size": 43198980896,
-        "disk_backed_weight_bytes": 15360344064,
-        "sha256": "22db74d363c3e30d1c5d6aee2a73cecbf845cb4d072119bafe2b942cd26639a3",
-        "architecture": "qwen4exp",
-        "quantization": "UD-Q5_K_XL",
-        "disable_thinking": false,
-        "memory_gb": 48,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf",
-            "source_file": "UD-Q5_K_XL/Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf",
-            "size": 27838636640,
-            "sha256": "22db74d363c3e30d1c5d6aee2a73cecbf845cb4d072119bafe2b942cd26639a3"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-Q5_K_XL-00002-of-00002.gguf",
-            "source_file": "UD-Q5_K_XL/Qwen4-35B-A3B-UD-Q5_K_XL-00002-of-00002.gguf",
-            "size": 15360344256,
-            "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-q6_k",
-        "name": "Qwen 4 35B (3B-UD-Q6_K)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-Q6_K-00001-of-00002.gguf",
-        "size": 50947469600,
-        "disk_backed_weight_bytes": 21760487424,
-        "sha256": "803fa804febe849e9a649f688b158fd1aeaf2a47e4a2a73379987f08e8948745",
-        "architecture": "qwen4exp",
-        "quantization": "UD-Q6_K",
-        "disable_thinking": false,
-        "memory_gb": 48,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-Q6_K-00001-of-00002.gguf",
-            "source_file": "UD-Q6_K/Qwen4-35B-A3B-UD-Q6_K-00001-of-00002.gguf",
-            "size": 29186981984,
-            "sha256": "803fa804febe849e9a649f688b158fd1aeaf2a47e4a2a73379987f08e8948745"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-Q6_K-00002-of-00002.gguf",
-            "source_file": "UD-Q6_K/Qwen4-35B-A3B-UD-Q6_K-00002-of-00002.gguf",
-            "size": 21760487616,
-            "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-q6_k_xl",
-        "name": "Qwen 4 35B (3B-UD-Q6_K-XL)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
-        "size": 52211487008,
-        "disk_backed_weight_bytes": 21760487424,
-        "sha256": "106ea147064cf7844dd3c078c294542cdf71280bb71cd9fed33a3cfebbf41f33",
-        "architecture": "qwen4exp",
-        "quantization": "UD-Q6_K_XL",
-        "disable_thinking": false,
-        "memory_gb": 48,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
-            "source_file": "UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
-            "size": 30450999392,
-            "sha256": "106ea147064cf7844dd3c078c294542cdf71280bb71cd9fed33a3cfebbf41f33"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf",
-            "source_file": "UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf",
-            "size": 21760487616,
-            "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-q8_0",
-        "name": "Qwen 4 35B (3B-Q8_0)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
-        "size": 59993231392,
-        "disk_backed_weight_bytes": 21760487424,
-        "sha256": "6c05843b3969dfe5cddd363859390cbd3c945442feee71928c03a15ac539ba04",
-        "architecture": "qwen4exp",
-        "quantization": "Q8_0",
-        "disable_thinking": false,
-        "memory_gb": 64,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
-            "source_file": "Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
-            "size": 38232743776,
-            "sha256": "6c05843b3969dfe5cddd363859390cbd3c945442feee71928c03a15ac539ba04"
-          },
-          {
-            "file": "Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
-            "source_file": "Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
-            "size": 21760487616,
-            "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
-        "id": "qwen4-35b-a3b-ud-q8_k_xl",
-        "name": "Qwen 4 35B (3B-UD-Q8_K-XL)",
-        "display_name": "Qwen 4 35B",
-        "family": "Qwen",
-        "model_specs": {
-          "version": "4",
-          "parameters_b": 35,
-          "active_parameters_b": 3,
-          "hugging_face_downloads": {
-            "all_time": 47589146,
-            "as_of": "2026-12-29"
-          },
-          "artificial_analysis": {
-            "model": "Qwen4 35B A3B (Xhigh)",
-            "slug": "qwen4-35b-a3b",
-            "score": 24,
-            "as_of": "2026-12-29"
-          }
-        },
-        "category": "llm",
-        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
-        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
-        "file": "Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
-        "size": 63411568928,
-        "disk_backed_weight_bytes": 21760487424,
-        "sha256": "2a199b175fe27557ead317ce53982960ea8c9d507fa35cee965664155fe572de",
-        "architecture": "qwen4exp",
-        "quantization": "UD-Q8_K_XL",
-        "disable_thinking": false,
-        "memory_gb": 64,
-        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
-        "repository_created": "2026-12-03",
-        "limit": {
-          "context": 1048576,
-          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
-        },
-        "kv_cache_estimate": {
-          "tokens": 8192,
-          "standard_bytes": 275873792,
-          "quantized_bytes": 182976512
-        },
-        "release_date": "2026-12-04",
-        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
-        "capabilities": [
-          "Native tools",
-          "Reasoning"
-        ],
-        "reasoning_options": [
-          {
-            "type": "effort",
-            "values": [
-              "none",
-              "low",
-              "high",
-              "xhigh"
-            ],
-            "default": "high"
-          }
-        ],
-        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
-        "shards": [
-          {
-            "file": "Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
-            "source_file": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
-            "size": 41651081312,
-            "sha256": "2a199b175fe27557ead317ce53982960ea8c9d507fa35cee965664155fe572de"
-          },
-          {
-            "file": "Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf",
-            "source_file": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf",
-            "size": 21760487616,
-            "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
-          }
-        ],
-        "minimum_native_runtime": 2
-      },
-      {
         "id": "qwen3.8-27b-ud-q4_k_m",
         "name": "Qwen 3.8 27B (27B-UD-Q4_K-M)",
         "display_name": "Qwen 3.8 27B",
@@ -41581,6 +39887,1700 @@
             "default": "low"
           }
         ]
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-iq1_s",
+        "name": "Qwen 4 35B (3B-UD-IQ1-S)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
+        "size": 21894140192,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "defe6c22cfd4134054eb8fdd157834f01c69e6c8855b124a170f429f1496c053",
+        "architecture": "qwen4exp",
+        "quantization": "UD-IQ1_S",
+        "disable_thinking": false,
+        "memory_gb": 16,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
+            "source_file": "UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
+            "size": 10373881952,
+            "sha256": "defe6c22cfd4134054eb8fdd157834f01c69e6c8855b124a170f429f1496c053"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf",
+            "source_file": "UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-iq1_m",
+        "name": "Qwen 4 35B (3B-UD-IQ1-M)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf",
+        "size": 22984134944,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "f531de246bfa3f7d1a5b4a3c8e5782a6637ca29b50d2cdef93287eb86ca8e83e",
+        "architecture": "qwen4exp",
+        "quantization": "UD-IQ1_M",
+        "disable_thinking": false,
+        "memory_gb": 16,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf",
+            "source_file": "UD-IQ1_M/Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf",
+            "size": 11463876704,
+            "sha256": "f531de246bfa3f7d1a5b4a3c8e5782a6637ca29b50d2cdef93287eb86ca8e83e"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ1_M-00002-of-00002.gguf",
+            "source_file": "UD-IQ1_M/Qwen4-35B-A3B-UD-IQ1_M-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-iq2_xxs",
+        "name": "Qwen 4 35B (3B-UD-IQ2-XXS)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+        "size": 23916876064,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "ec9685f94d5e0340e5a13c1064d6aaaf0b595fc7720ac4c2bc808fc5a5d5fa80",
+        "architecture": "qwen4exp",
+        "quantization": "UD-IQ2_XXS",
+        "disable_thinking": false,
+        "memory_gb": 24,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+            "source_file": "UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+            "size": 12396617824,
+            "sha256": "ec9685f94d5e0340e5a13c1064d6aaaf0b595fc7720ac4c2bc808fc5a5d5fa80"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+            "source_file": "UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-iq2_xs",
+        "name": "Qwen 4 35B (3B-UD-IQ2-XS)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+        "size": 24520077600,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "b8c795d710b3c5c52a2546948237c2816d2b968ac1555ff6e357e85b265fbbad",
+        "architecture": "qwen4exp",
+        "quantization": "UD-IQ2_XS",
+        "disable_thinking": false,
+        "memory_gb": 24,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+            "source_file": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+            "size": 12999819360,
+            "sha256": "b8c795d710b3c5c52a2546948237c2816d2b968ac1555ff6e357e85b265fbbad"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf",
+            "source_file": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-iq2_s",
+        "name": "Qwen 4 35B (3B-UD-IQ2-S)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf",
+        "size": 25540333856,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "b3564a9210e118b22a3062d741ab28a8e1038f6a94ae9b8e0ae3217cb368f8c4",
+        "architecture": "qwen4exp",
+        "quantization": "UD-IQ2_S",
+        "disable_thinking": false,
+        "memory_gb": 24,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf",
+            "source_file": "UD-IQ2_S/Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf",
+            "size": 14020075616,
+            "sha256": "b3564a9210e118b22a3062d741ab28a8e1038f6a94ae9b8e0ae3217cb368f8c4"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ2_S-00002-of-00002.gguf",
+            "source_file": "UD-IQ2_S/Qwen4-35B-A3B-UD-IQ2_S-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-iq2_m",
+        "name": "Qwen 4 35B (3B-UD-IQ2-M)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",
+        "size": 26612994336,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "8d1e8959bfc6d8311ddb67caf71b3334fccff0d74550abccf89b92babd1327cd",
+        "architecture": "qwen4exp",
+        "quantization": "UD-IQ2_M",
+        "disable_thinking": false,
+        "memory_gb": 24,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",
+            "source_file": "UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",
+            "size": 15092736096,
+            "sha256": "8d1e8959bfc6d8311ddb67caf71b3334fccff0d74550abccf89b92babd1327cd"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ2_M-00002-of-00002.gguf",
+            "source_file": "UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-q2_k_xl",
+        "name": "Qwen 4 35B (3B-UD-Q2_K-XL)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
+        "size": 27681796384,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "ba1ed0ef5fb65487e798b3cda07960e525329a6de4f99370507962f0cf124e70",
+        "architecture": "qwen4exp",
+        "quantization": "UD-Q2_K_XL",
+        "disable_thinking": false,
+        "memory_gb": 24,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
+            "source_file": "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
+            "size": 16161538144,
+            "sha256": "ba1ed0ef5fb65487e798b3cda07960e525329a6de4f99370507962f0cf124e70"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-Q2_K_XL-00002-of-00002.gguf",
+            "source_file": "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-iq3_xxs",
+        "name": "Qwen 4 35B (3B-UD-IQ3-XXS)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+        "size": 28822122784,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "0a55bfdb706aef740d138c4d1c4c0ac19ca4d715eaf5c37523bb0a028edc20e4",
+        "architecture": "qwen4exp",
+        "quantization": "UD-IQ3_XXS",
+        "disable_thinking": false,
+        "memory_gb": 24,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+            "source_file": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+            "size": 17301864544,
+            "sha256": "0a55bfdb706aef740d138c4d1c4c0ac19ca4d715eaf5c37523bb0a028edc20e4"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+            "source_file": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-iq3_s",
+        "name": "Qwen 4 35B (3B-UD-IQ3-S)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
+        "size": 29885378848,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "2a4b83f05d1f335012f9dc1368c8ddfc7ab409d4a00361c6fe8931e075be80bf",
+        "architecture": "qwen4exp",
+        "quantization": "UD-IQ3_S",
+        "disable_thinking": false,
+        "memory_gb": 32,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
+            "source_file": "UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
+            "size": 18365120608,
+            "sha256": "2a4b83f05d1f335012f9dc1368c8ddfc7ab409d4a00361c6fe8931e075be80bf"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ3_S-00002-of-00002.gguf",
+            "source_file": "UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-q3_k_xl",
+        "name": "Qwen 4 35B (3B-UD-Q3_K-XL)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+        "size": 30881001760,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "00a6fed8ad4548162940ba7e112ab9150f416fd452da5b78394bfc043aa9b5be",
+        "architecture": "qwen4exp",
+        "quantization": "UD-Q3_K_XL",
+        "disable_thinking": false,
+        "memory_gb": 32,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+            "source_file": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+            "size": 19360743520,
+            "sha256": "00a6fed8ad4548162940ba7e112ab9150f416fd452da5b78394bfc043aa9b5be"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf",
+            "source_file": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-iq4_xs",
+        "name": "Qwen 4 35B (3B-UD-IQ4-XS)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+        "size": 32036540704,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+        "architecture": "qwen4exp",
+        "quantization": "UD-IQ4_XS",
+        "disable_thinking": false,
+        "memory_gb": 32,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+            "source_file": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+            "size": 20516282464,
+            "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+            "source_file": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-iq4_nl",
+        "name": "Qwen 4 35B (3B-UD-IQ4_NL)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+        "size": 33102024992,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "4bf992f33edca0846495fd2ca4cf2ebd1bebca039447bebeb0d990d816b6d119",
+        "architecture": "qwen4exp",
+        "quantization": "UD-IQ4_NL",
+        "disable_thinking": false,
+        "memory_gb": 32,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+            "source_file": "UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+            "size": 21581766752,
+            "sha256": "4bf992f33edca0846495fd2ca4cf2ebd1bebca039447bebeb0d990d816b6d119"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf",
+            "source_file": "UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-q4_k_s",
+        "name": "Qwen 4 35B (3B-UD-Q4_K-S)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf",
+        "size": 34175766816,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "abc32169ddeeec56f2a246a9372d2456ffe03073b5ef0fd901a9f38fe77f3080",
+        "architecture": "qwen4exp",
+        "quantization": "UD-Q4_K_S",
+        "disable_thinking": false,
+        "memory_gb": 32,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf",
+            "source_file": "UD-Q4_K_S/Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf",
+            "size": 22655508576,
+            "sha256": "abc32169ddeeec56f2a246a9372d2456ffe03073b5ef0fd901a9f38fe77f3080"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf",
+            "source_file": "UD-Q4_K_S/Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-q4_k_m",
+        "name": "Qwen 4 35B (3B-UD-Q4_K-M)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+        "size": 35184587040,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433",
+        "architecture": "qwen4exp",
+        "quantization": "UD-Q4_K_M",
+        "disable_thinking": false,
+        "memory_gb": 32,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+            "source_file": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+            "size": 23664328800,
+            "sha256": "d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+            "source_file": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-q4_k_xl",
+        "name": "Qwen 4 35B (3B-UD-Q4_K-XL)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 36616810784,
+        "disk_backed_weight_bytes": 11520258048,
+        "sha256": "a890a0e126b81d9718d67d35f848c6e92d63d25e34984d4d2d663cedb40fd9ce",
+        "architecture": "qwen4exp",
+        "quantization": "UD-Q4_K_XL",
+        "disable_thinking": false,
+        "memory_gb": 48,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+            "source_file": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+            "size": 25096552544,
+            "sha256": "a890a0e126b81d9718d67d35f848c6e92d63d25e34984d4d2d663cedb40fd9ce"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+            "source_file": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+            "size": 11520258240,
+            "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-q5_k_s",
+        "name": "Qwen 4 35B (3B-UD-Q5_K-S)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-Q5_K_S-00001-of-00002.gguf",
+        "size": 41258550048,
+        "disk_backed_weight_bytes": 15360344064,
+        "sha256": "e65c5fe755ffb60147fd533a185d310a0a25d09237537dd8081a0d8595401f46",
+        "architecture": "qwen4exp",
+        "quantization": "UD-Q5_K_S",
+        "disable_thinking": false,
+        "memory_gb": 48,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-Q5_K_S-00001-of-00002.gguf",
+            "source_file": "UD-Q5_K_S/Qwen4-35B-A3B-UD-Q5_K_S-00001-of-00002.gguf",
+            "size": 25898205792,
+            "sha256": "e65c5fe755ffb60147fd533a185d310a0a25d09237537dd8081a0d8595401f46"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-Q5_K_S-00002-of-00002.gguf",
+            "source_file": "UD-Q5_K_S/Qwen4-35B-A3B-UD-Q5_K_S-00002-of-00002.gguf",
+            "size": 15360344256,
+            "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-q5_k_m",
+        "name": "Qwen 4 35B (3B-UD-Q5_K-M)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf",
+        "size": 42378167072,
+        "disk_backed_weight_bytes": 15360344064,
+        "sha256": "c771c1adb2327a9948a272853e727b2e416a2e8f05b1f2dd4dfc73a9cb05db5d",
+        "architecture": "qwen4exp",
+        "quantization": "UD-Q5_K_M",
+        "disable_thinking": false,
+        "memory_gb": 48,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf",
+            "source_file": "UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf",
+            "size": 27017822816,
+            "sha256": "c771c1adb2327a9948a272853e727b2e416a2e8f05b1f2dd4dfc73a9cb05db5d"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-Q5_K_M-00002-of-00002.gguf",
+            "source_file": "UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00002-of-00002.gguf",
+            "size": 15360344256,
+            "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-q5_k_xl",
+        "name": "Qwen 4 35B (3B-UD-Q5_K-XL)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf",
+        "size": 43198980896,
+        "disk_backed_weight_bytes": 15360344064,
+        "sha256": "22db74d363c3e30d1c5d6aee2a73cecbf845cb4d072119bafe2b942cd26639a3",
+        "architecture": "qwen4exp",
+        "quantization": "UD-Q5_K_XL",
+        "disable_thinking": false,
+        "memory_gb": 48,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf",
+            "source_file": "UD-Q5_K_XL/Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf",
+            "size": 27838636640,
+            "sha256": "22db74d363c3e30d1c5d6aee2a73cecbf845cb4d072119bafe2b942cd26639a3"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-Q5_K_XL-00002-of-00002.gguf",
+            "source_file": "UD-Q5_K_XL/Qwen4-35B-A3B-UD-Q5_K_XL-00002-of-00002.gguf",
+            "size": 15360344256,
+            "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-q6_k",
+        "name": "Qwen 4 35B (3B-UD-Q6_K)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-Q6_K-00001-of-00002.gguf",
+        "size": 50947469600,
+        "disk_backed_weight_bytes": 21760487424,
+        "sha256": "803fa804febe849e9a649f688b158fd1aeaf2a47e4a2a73379987f08e8948745",
+        "architecture": "qwen4exp",
+        "quantization": "UD-Q6_K",
+        "disable_thinking": false,
+        "memory_gb": 48,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-Q6_K-00001-of-00002.gguf",
+            "source_file": "UD-Q6_K/Qwen4-35B-A3B-UD-Q6_K-00001-of-00002.gguf",
+            "size": 29186981984,
+            "sha256": "803fa804febe849e9a649f688b158fd1aeaf2a47e4a2a73379987f08e8948745"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-Q6_K-00002-of-00002.gguf",
+            "source_file": "UD-Q6_K/Qwen4-35B-A3B-UD-Q6_K-00002-of-00002.gguf",
+            "size": 21760487616,
+            "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-q6_k_xl",
+        "name": "Qwen 4 35B (3B-UD-Q6_K-XL)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
+        "size": 52211487008,
+        "disk_backed_weight_bytes": 21760487424,
+        "sha256": "106ea147064cf7844dd3c078c294542cdf71280bb71cd9fed33a3cfebbf41f33",
+        "architecture": "qwen4exp",
+        "quantization": "UD-Q6_K_XL",
+        "disable_thinking": false,
+        "memory_gb": 48,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
+            "source_file": "UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
+            "size": 30450999392,
+            "sha256": "106ea147064cf7844dd3c078c294542cdf71280bb71cd9fed33a3cfebbf41f33"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf",
+            "source_file": "UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf",
+            "size": 21760487616,
+            "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-q8_0",
+        "name": "Qwen 4 35B (3B-Q8_0)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+        "size": 59993231392,
+        "disk_backed_weight_bytes": 21760487424,
+        "sha256": "6c05843b3969dfe5cddd363859390cbd3c945442feee71928c03a15ac539ba04",
+        "architecture": "qwen4exp",
+        "quantization": "Q8_0",
+        "disable_thinking": false,
+        "memory_gb": 64,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+            "source_file": "Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+            "size": 38232743776,
+            "sha256": "6c05843b3969dfe5cddd363859390cbd3c945442feee71928c03a15ac539ba04"
+          },
+          {
+            "file": "Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+            "source_file": "Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+            "size": 21760487616,
+            "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+          }
+        ],
+        "minimum_native_runtime": 2
+      },
+      {
+        "id": "qwen4-35b-a3b-ud-q8_k_xl",
+        "name": "Qwen 4 35B (3B-UD-Q8_K-XL)",
+        "display_name": "Qwen 4 35B",
+        "family": "Qwen",
+        "model_specs": {
+          "version": "4",
+          "parameters_b": 35,
+          "active_parameters_b": 3,
+          "hugging_face_downloads": {
+            "all_time": 47589146,
+            "as_of": "2026-12-29"
+          },
+          "artificial_analysis": {
+            "model": "Qwen4 35B A3B (Xhigh)",
+            "slug": "qwen4-35b-a3b",
+            "score": 24,
+            "as_of": "2026-12-29"
+          }
+        },
+        "category": "llm",
+        "repository": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "b068eeccbecff93347583944ec4d42bca763b8ce",
+        "file": "Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
+        "size": 63411568928,
+        "disk_backed_weight_bytes": 21760487424,
+        "sha256": "2a199b175fe27557ead317ce53982960ea8c9d507fa35cee965664155fe572de",
+        "architecture": "qwen4exp",
+        "quantization": "UD-Q8_K_XL",
+        "disable_thinking": false,
+        "memory_gb": 64,
+        "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/LICENSE",
+        "repository_created": "2026-12-03",
+        "limit": {
+          "context": 1048576,
+          "source_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/e45bb9529f2e6c3f4c2c91984926a3e1619f296d/config.json"
+        },
+        "kv_cache_estimate": {
+          "tokens": 8192,
+          "standard_bytes": 275873792,
+          "quantized_bytes": 182976512
+        },
+        "release_date": "2026-12-04",
+        "release_date_source_url": "https://github.com/QwenLM/Qwen4",
+        "capabilities": [
+          "Native tools",
+          "Reasoning"
+        ],
+        "reasoning_options": [
+          {
+            "type": "effort",
+            "values": [
+              "none",
+              "low",
+              "high",
+              "xhigh"
+            ],
+            "default": "high"
+          }
+        ],
+        "description": "Qwen’s open mixture-of-experts model for coding, tool use and long documents. It activates about 3B of its 35B parameters per token.",
+        "shards": [
+          {
+            "file": "Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
+            "source_file": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
+            "size": 41651081312,
+            "sha256": "2a199b175fe27557ead317ce53982960ea8c9d507fa35cee965664155fe572de"
+          },
+          {
+            "file": "Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf",
+            "source_file": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf",
+            "size": 21760487616,
+            "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+          }
+        ],
+        "minimum_native_runtime": 2
       }
     ]
   },
