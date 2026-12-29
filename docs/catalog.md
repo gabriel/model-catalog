@@ -32,6 +32,17 @@ The selector in [build.rs](../build.rs) runs without Xcode, Metal or llama.cpp.
 
 Keep the same local ID and filenames for saved chats. Assign a new ID and filenames to different weights. Use `archived` to hide a listing by default and `status: "unavailable"` to keep an incompatible pin resolvable. Keep removed provider IDs as `unlisted`.
 
+### Replay the v1 migration
+
+If another v1 change lands during the transition, [replay the conversion](../scripts/migrate-v1.py) on that final snapshot. Use a new directory so the result can be reviewed alongside the current files.
+
+```sh
+git show origin/main:Sources/ModelCatalog/ModelCatalog.json |
+  python3 scripts/migrate-v1.py - .build/migrated
+```
+
+The converter increments the release counter and writes `catalog/data/` and `Sources/ModelCatalog/catalog-v2.sqlite` under the destination. It checks the regenerated v1 values and array order, allowing only the version, timestamp, verification wording, old client gates and global verification date to change. Supply `--generated-at` with the original migration timestamp to reproduce its bytes. Review the diff and keep any later v2-only edits when reconciling branches.
+
 ## Native updates
 
 The bundled snapshot is an offline baseline. New runtime support still ships in an app build. The first updating clients use [Fritz v1](https://getfritz.app/catalog/native-v1.json) and [Hancho v1](https://hancho.app/catalog/native-v1.json). Each signed release binds the app name, native schema, catalog version and payload. Hancho gets only its in-process GGUF selection. Clients retain a validated local copy, ignore older versions and recheck the signature on disk. The feed contains metadata. Weights download only on explicit installation.

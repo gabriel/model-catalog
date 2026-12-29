@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import shutil
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -35,6 +37,27 @@ class CatalogSourceTests(unittest.TestCase):
 
     def changed(self):
         return {p.stem for p in self.data.glob("*.jsonl") if p.read_bytes() != (source.DATA / p.name).read_bytes()}
+
+    def test_migration_replays_a_final_v1_release_and_refuses_lossy_changes(self):
+        legacy = copy.deepcopy(self.original)
+        legacy["catalog_version"] -= 1
+        legacy["minimum_rel_version"] = "0.1.11"
+        legacy["verification_contract"] = "Original provider verification description"
+        legacy["local_chat"]["verified_on"] = "2026-09-21"
+        for pin in legacy["local_chat"]["models"]:
+            if pin.get("shards"):
+                pin["minimum_native_runtime"] = 2
+        destination = self.data.parent / "migration"
+        cmd = [sys.executable, source.ROOT / "scripts/migrate-v1.py", "-", destination,
+               "--generated-at", self.original["generated_at"]]
+        unsupported = legacy | {"unknown_metadata": [1, 2, 3]}
+        failure = subprocess.run(cmd, input=json.dumps(unsupported), text=True, capture_output=True)
+        self.assertNotEqual(failure.returncode, 0)
+        self.assertIn("unknown_metadata", failure.stderr)
+        self.assertFalse(destination.exists())
+        subprocess.run(cmd, input=json.dumps(legacy), text=True, check=True)
+        self.assertEqual(read(destination / source.DATABASE), self.original)
+        self.assertEqual(self.changed(), set())
 
     def test_projected_records_round_trip_to_reviewable_rows(self):
         tables = source.local_rows(self.original) | source.remote_rows(self.original)

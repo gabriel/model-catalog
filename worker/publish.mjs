@@ -65,14 +65,17 @@ export async function publish(request, bucket, signingKey) {
 
   let bundle, version, expected;
   try {
-    bundle = JSON.parse(body);
-    version = JSON.parse(bundle['supported-models.json']).catalog_version;
-    // Deploy this Worker before the producer. Older main builds can still
-    // publish during rollout, but v2 releases always require the database.
-    expected = version < 53 ? files.filter(name => name !== databaseFile) : files;
+    // The upload format is independent of the catalog release counter.
+    // V1 producers sent a flat map. V2 requires the entire ten-file bundle.
+    const upload = JSON.parse(body);
+    const legacy = !Object.hasOwn(upload, 'format');
+    if (!legacy && (upload.format !== 2 || Object.keys(upload).length !== 2)) throw new Error();
+    bundle = legacy ? upload : upload.files;
+    expected = legacy ? files.filter(name => name !== databaseFile) : files;
     if (Object.keys(bundle).length !== expected.length ||
       expected.some(file => typeof bundle[file] !== 'string' || !bundle[file])) throw new Error();
-    if (expected.includes(databaseFile)) bundle[databaseFile] = decodeDatabase(bundle[databaseFile]);
+    if (!legacy) bundle[databaseFile] = decodeDatabase(bundle[databaseFile]);
+    version = JSON.parse(bundle['supported-models.json']).catalog_version;
     for (const file of nativeFiles) {
       const feed = JSON.parse(bundle[file]);
       if (feed.native_schema !== 1 || feed.catalog_version !== version ||
@@ -90,6 +93,9 @@ export async function publish(request, bucket, signingKey) {
   if (active?.run === producer.run && active.digest === hash) return Response.json(active);
   if (active && (active.run >= producer.run || active.version > version)) return error('Outdated catalog', 409);
 
+  if (active?.files[databaseFile] && !bundle[databaseFile]) {
+    return error('Cannot remove the published SQLite catalog', 409);
+  }
   const snapshot = { ...producer, version, digest: hash, files: await hashes(bundle) };
   const full = 'supported-models.json';
   if (active?.version === version && active.files[full] !== snapshot.files[full]) {

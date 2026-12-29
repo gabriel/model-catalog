@@ -27,5 +27,8 @@ export function readBundle() {
 // Only the authenticated upload uses base64. Storage, digests, signatures,
 // ETags and downloads use the original SQLite bytes.
 export function encodeBundle(bundle) {
-  return JSON.stringify({ ...bundle, [databaseFile]: bundle[databaseFile]?.toString('base64') });
+  return JSON.stringify({
+    format: 2,
+    files: { ...bundle, [databaseFile]: bundle[databaseFile]?.toString('base64') },
+  });
 }

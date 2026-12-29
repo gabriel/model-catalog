@@ -4,7 +4,7 @@
 
 One SQLite file contains the local download manifests, Ollama listings, remote provider routes, pricing, request profiles and test results. The file contains no credentials or weights. A client chooses which models its runtime can use.
 
-Open the database read-only. SQLite 3.38 or later with JSON functions can read the schema. The first v2 release has **catalog version 53**. The file format and release counter advance independently.
+Open the database read-only. SQLite 3.38 or later with JSON functions can read the schema. The file format and release counter advance independently. Read `catalog_version` from the database to identify the release.
 
 ```sh
 sqlite3 -readonly Sources/ModelCatalog/catalog-v2.sqlite
@@ -76,6 +76,8 @@ ORDER BY p.id, v.model_id;
 Provider tests have no global app requirement. Hancho can supply local runtime evidence when the specified checks run. Hardware measurements on their own establish neither a runtime pass nor remote tool support.
 
 ## Migrating a client
+
+The Swift resource `ModelCatalog.json` and the Node subpath `@gabriel/model-catalog/catalog.json` are removed in package 0.2. Before changing the pinned package revision, update any tests or scripts that open either path. Use the SQLite file directly, or use `import { catalog } from '@gabriel/model-catalog'` in Node while transitioning. The public JSON URLs and signed native v1 feeds remain available.
 
 | Previous data | SQLite interface |
 | --- | --- |

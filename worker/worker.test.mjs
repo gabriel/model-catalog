@@ -19,9 +19,9 @@ const claims = {
   workflow_ref: 'gabriel/model-catalog/.github/workflows/catalog.yml@refs/heads/main',
 };
 
-async function release(bundle, overrides = {}, signedBody = bundle) {
-  const body = encodeBundle(bundle);
-  const hash = await digest(encodeBundle(signedBody));
+async function release(bundle, overrides = {}, signedBody = bundle, encode = encodeBundle) {
+  const body = encode(bundle);
+  const hash = await digest(encode(signedBody));
   const token = await new SignJWT({ ...claims, ...overrides }).setProtectedHeader({ alg: 'RS256', kid: 'ci' })
     .setIssuer(issuer).setAudience(`${publishURL}#${hash}`).setIssuedAt().setExpirationTime('2m').sign(privateKey);
   return new Request(publishURL, { method: 'PUT', body, headers: {
@@ -190,21 +190,31 @@ test('both sites serve identical signed SQLite bytes and reject an incomplete da
 
 test('the Worker can serve a v1-only release during the rollout', async t => {
   const env = await store(t);
-  const legacy = { ...original };
-  delete legacy[databaseFile];
-  const version = JSON.parse(legacy['supported-models.json']).catalog_version;
-  for (const file of ['supported-models.json', 'fritz-v1.json', 'hancho-v1.json']) {
-    const feed = JSON.parse(legacy[file]);
-    feed.catalog_version = 52;
-    legacy[file] = JSON.stringify(feed);
+  const version = JSON.parse(original['supported-models.json']).catalog_version;
+  async function legacyRelease(number, run) {
+    const legacy = { ...original };
+    delete legacy[databaseFile];
+    for (const file of ['supported-models.json', 'fritz-v1.json', 'hancho-v1.json']) {
+      const feed = JSON.parse(legacy[file]);
+      feed.catalog_version = number;
+      legacy[file] = JSON.stringify(feed);
+    }
+    for (const file of ['fritz.html', 'hancho.html']) {
+      legacy[file] = legacy[file].replace(`>Version ${version}</span>`, `>Version ${number}</span>`);
+    }
+    return release(legacy, { run_number: String(run) }, legacy, JSON.stringify);
   }
-  for (const file of ['fritz.html', 'hancho.html']) {
-    legacy[file] = legacy[file].replace(`>Version ${version}</span>`, '>Version 52</span>');
-  }
-  assert.equal((await worker.fetch(await release(legacy), env)).status, 200);
+  // Another v1 release may land before migration. No version number selects the upload format.
+  assert.equal((await worker.fetch(await legacyRelease(version + 1, 4), env)).status, 200);
+  await env.CATALOG.delete(currentKey);
+  assert.equal((await worker.fetch(await legacyRelease(version - 1, 4), env)).status, 200);
   const get = path => worker.fetch(new Request('https://getfritz.app/catalog/' + path), env);
   assert.equal((await get('native-v1.json')).status, 200);
   assert.equal((await get('v2.sqlite')).status, 503);
   assert.equal((await worker.fetch(await release(original, { run_number: '5' }), env)).status, 200);
   assert.equal((await get('v2.sqlite')).status, 200);
+  assert.equal((await worker.fetch(await legacyRelease(version + 1, 6), env)).status, 409);
+  const retained = await get('v2.sqlite');
+  assert.equal(retained.status, 200);
+  assert.equal(retained.headers.get('X-Catalog-Version'), String(version));
 });
