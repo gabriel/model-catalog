@@ -21,17 +21,24 @@ final class CatalogUpdatesTests: XCTestCase {
         }
     }
 
-    private func signed(_ version: Int, schema: Int = 2) throws -> Data {
+    private func signed(_ version: Int, schema: Int = 2, edit: String = "") throws -> Data {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let path = root.appendingPathComponent(UUID().uuidString)
         try FileManager.default.copyItem(at: PinnedCatalog.databaseURL(), to: path)
         var db: OpaquePointer?
         defer { sqlite3_close(db) }
         guard sqlite3_open(path.path, &db) == SQLITE_OK,
-              sqlite3_exec(db, "PRAGMA user_version=\(schema); UPDATE catalog SET catalog_version=\(version)",
+              sqlite3_exec(db, "PRAGMA user_version=\(schema); UPDATE catalog SET catalog_version=\(version); \(edit)",
                            nil, nil, nil) == SQLITE_OK else { throw CatalogUpdateError.incompatible }
         let body = try Data(contentsOf: path)
         return try key.signature(for: body) + body
+    }
+
+    func testUpgradeSkipsOlderAuthenticatedCachesBeforeReadingNewViews() throws {
+        let updates = CatalogUpdates(app: .fritz, cacheURL: cache, key: key.publicKey.rawRepresentation) { _ in nil }
+        try signed(55, edit: "DROP VIEW catalog_scores").write(to: cache)
+        XCTAssertNil(try updates.cached(after: 56))
+        XCTAssertThrowsError(try updates.cached(after: 54))
     }
 
     func testBothAppProjectionsMatchPublishedV1Inventories() throws {

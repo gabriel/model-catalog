@@ -112,6 +112,8 @@ def local_rows(catalog):
                         rows["hardware_measurements"].append(key | group | {"harness": sample["app"]} |
                                                             {k: v for k, v in sample.items() if k != "app"})
                 specs = dict(model.pop("model_specs", {}))
+                # A projection of benchmark_scores, never a second editable source.
+                specs.pop("catalog_score", None)
                 if "hugging_face_downloads" in specs:
                     repo = model["repository"]
                     count = specs.pop("hugging_face_downloads")

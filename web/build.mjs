@@ -3,13 +3,14 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { site } from './render.mjs';
 import { database } from '../scripts/database.mjs';
-import { hashes, databaseFile } from '../worker/snapshot.mjs';
+import { hashes, databaseFile, planFile } from '../worker/snapshot.mjs';
 
 const chat = JSON.parse(execFileSync('cargo',
   ['run', '--quiet', '--locked', '--no-default-features', '--features', 'chat', '--bin', 'export-chat'],
   { maxBuffer: 8 * 1024 * 1024 }));
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const files = {
+  [planFile]: site.plan(),
   'catalog.css': read('./catalog.css'),
   'catalog.mjs': read('./catalog.mjs'),
   'hancho-catalog.css': read('./hancho.css'),

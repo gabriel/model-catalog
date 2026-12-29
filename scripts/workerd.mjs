@@ -7,10 +7,15 @@ import { join } from 'node:path';
 import { Miniflare } from 'miniflare';
 import { issuer, jwk, signingSecret, release } from './test-release.mjs';
 
+// Exercise the candidate upload and verifier against the Worker in production,
+// even when its source differs from the revision that built the website.
+const publisher = process.env.CATALOG_PUBLISHER_DIR ?? '.';
+
 function manifest() {
   const root = mkdtempSync(join(tmpdir(), 'catalog-worker-'));
   try {
     execFileSync('node_modules/.bin/wrangler', ['deploy', '--dry-run', '--outdir', root], {
+      cwd: publisher,
       env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
     });
     const modules = {};
@@ -26,7 +31,7 @@ function manifest() {
 }
 
 export async function testDeployment(bundle) {
-  const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+  const config = JSON.parse(readFileSync(join(publisher, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
   const instance = new Miniflare({
     cf: false, enableDevRegistry: false, logRequests: false, telemetry: { enabled: false },
     workers: [{

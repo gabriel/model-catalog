@@ -47,7 +47,7 @@ visible AS (
            CASE WHEN p.kv_tokens <= coalesce(p.context_tokens,p.input_tokens)
                 THEN p.kv_standard_bytes / 1073741824.0 ELSE 0 END AS kv,
            coalesce(price.input,audio.input) AS input, coalesce(price.output,audio.output) AS output,
-           price.cache_read, t.checks, a.score
+           price.cache_read, t.checks, ranking.points AS score
     FROM labels l
     LEFT JOIN pins p ON l.kind='pin' AND p.id=l.id
     LEFT JOIN ollama_listings o ON o.id=CASE WHEN l.kind='library' THEN l.id ELSE p.library_id END
@@ -56,9 +56,8 @@ visible AS (
     LEFT JOIN prices price ON price.provider_id=r.provider_id AND price.model_id=r.id AND price.kind='base'
     LEFT JOIN prices audio ON audio.provider_id=r.provider_id AND audio.model_id=r.id AND audio.kind='audio'
     LEFT JOIN trials t ON t.model_id=p.id AND p.task='chat'
-    -- Only compare published Intelligence Index values. A missing score stays
-    -- NULL so it sorts last in either direction. Trials are for Mac picks.
-    LEFT JOIN benchmark_scores a ON a.model_id=p.id AND a.benchmark='artificial_analysis' AND a.score BETWEEN 0 AND 100
+    -- Trials are only for Mac picks. The shared catalog supplies Score.
+    LEFT JOIN catalog_scores ranking ON ranking.model_id=p.id
     WHERE p.id IS NOT NULL
        OR (l.kind='library' AND o.id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM pins WHERE library_id=o.id))
        OR (l.kind='remote' AND r.unlisted=0 AND r.access IS NOT 'restricted'

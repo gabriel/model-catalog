@@ -54,9 +54,11 @@ function check(db) {
   reject(`SELECT v.provider_id,v.model_id FROM provider_verifications v
           JOIN providers p ON p.id=v.provider_id WHERE p.adapter IS NULL`, 'Missing verified adapter');
   reject(`SELECT model_id FROM benchmark_scores WHERE benchmark='artificial_analysis'
-          AND (score NOT BETWEEN 0 AND 100 OR nullif(trim(slug),'') IS NULL
+          AND (score NOT BETWEEN 0 AND 100 OR nullif(trim(slug),'') IS NULL OR slug GLOB '*[^a-z0-9-]*'
                OR trim(configuration)='' OR as_of IS NULL OR date(as_of) IS NOT as_of)`,
     'Invalid Artificial Analysis score or source');
+  reject(`SELECT model_id FROM catalog_scores WHERE source_url NOT LIKE 'https://%' OR trim(source)=''`,
+    'Invalid catalog score attribution');
   reject(`SELECT slug FROM benchmark_scores WHERE benchmark='artificial_analysis'
           GROUP BY slug HAVING count(DISTINCT configuration)>1 OR count(DISTINCT score)>1`,
     'Conflicting Artificial Analysis results for the same base model');

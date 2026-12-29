@@ -28,6 +28,36 @@ test('native manifests preserve metadata and group split files', () => {
   assert.deepEqual(qwen.hardware_verifications, full.hardware_verifications);
 });
 
+test('both websites and native feeds follow the score published in SQLite, including removals', t => {
+  const id = 'qwen4-35b-a3b-ud-q4_k_xl';
+  const removed = 'qwen4-35b-a3b-iq3_xxs';
+  const path = testCatalog(t, db => {
+    // Simulate a new release without changing the clients or the underlying evidence.
+    db.exec(`UPDATE catalog SET catalog_version=catalog_version+1;
+      DROP VIEW IF EXISTS catalog_scores;
+      CREATE VIEW catalog_scores AS
+      SELECT '${id}' AS model_id, 0.0 AS points, 'Test index' AS source,
+             'Test model' AS configuration, '2026-12-29' AS as_of, 'https://example.org/result' AS source_url`);
+  });
+  const next = openNodeSite(path);
+  t.after(() => next.close());
+  const { fritz, hancho } = next.native();
+  for (const [local, group] of [[false, fritz.local_chat], [true, hancho]]) {
+    const cards = next.cards('local', local);
+    const pins = [...group.models, ...group.split_models];
+    const specs = name => pins.find(pin => pin.id === name).model_specs;
+    assert.equal(specs(removed).artificial_analysis.score, 24);
+    assert.equal(specs(removed).catalog_score, undefined);
+    assert.equal(cards.find(card => card.id === removed).score, null);
+    assert.deepEqual(specs(id).catalog_score, {
+      points: 0, source: 'Test index', configuration: 'Test model',
+      as_of: '2026-12-29', source_url: 'https://example.org/result',
+    });
+    assert.equal(cards.find(card => card.id === id).score, 0);
+    assert.match(next.page(local, {}), /href="https:\/\/example.org\/result">Test index for Test model/);
+  }
+});
+
 test('SQLite keeps future engines, unsupported formats and excluded pins out of both v1 feeds', t => {
   const [kept, excluded, architecture, quantization] = chat.map(pin => pin.id);
   const decision = source.local_decision.models[0].id;

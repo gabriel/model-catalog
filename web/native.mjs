@@ -2,8 +2,7 @@ import v1 from '../native-v1.json' with { type: 'json' };
 
 // This policy belongs to the first updating clients. It never limits the
 // records stored in the database, displayed on the sites or offered in v2.
-export function nativeFeeds(db, catalog, chat, formats = v1) {
-  const eligible = db.all(`
+export const eligibleSQL = `
     WITH compatible AS (
       SELECT model_id, quantization,
              CASE WHEN quantization GLOB 'UD-*' THEN substr(quantization,4) ELSE quantization END AS base
@@ -19,7 +18,10 @@ export function nativeFeeds(db, catalog, chat, formats = v1) {
       AND (m.engine IN ('ollaya','bosun','pplx')
         OR (d.file_count IN (1,2) AND c.base IN (SELECT value FROM json_each($policy,'$.quantizations')))
         OR (d.file_count=2 AND c.quantization IN (SELECT value FROM json_each($policy,'$.split_quantizations'))))
-    ORDER BY l.rowid`, { $policy: JSON.stringify(formats) });
+    ORDER BY l.rowid`;
+
+export function nativeFeeds(db, catalog, chat, formats = v1, sql = eligibleSQL) {
+  const eligible = db.all(sql, { $policy: JSON.stringify(formats) });
   const byId = models => new Map(models.map(pin => [pin.id, pin]));
   const pins = byId([...catalog.local_chat.models, ...catalog.local_decision.models]);
   const ggufs = byId(chat);

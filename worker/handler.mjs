@@ -1,6 +1,6 @@
 import { publish } from './publish.mjs';
 import { parameters, InvalidQuery } from '../web/query.mjs';
-import { currentKey, databaseFile, digest, generatedFiles, signedFiles, objectKey, publishURL, stylesAndScript } from './snapshot.mjs';
+import { currentKey, databaseFile, digest, generatedFiles, signedFiles, objectKey, planFile, publishURL, stylesAndScript } from './snapshot.mjs';
 
 const types = {
   html: 'text/html', json: 'application/json', mjs: 'text/javascript', css: 'text/css',
@@ -53,15 +53,17 @@ async function query(request, bucket, sqlite, site) {
   const snapshot = await current.json();
   const hash = snapshot.files[databaseFile];
   if (!hash) return unavailable();
-  if (input.snapshot !== hash) return fail(409, 'Catalog updated');
+  const key = snapshot.files[planFile] ?? hash;
+  if (input.snapshot !== key) return fail(409, 'Catalog updated');
   try {
     const result = await sqlite.read(bucket, snapshot, db => db.query(params));
     return Response.json(result, { headers: {
       'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',
       'X-Catalog-Version': String(snapshot.version), 'X-Catalog-Revision': snapshot.revision,
-      'X-Catalog-Database': hash,
+      'X-Catalog-Database': hash, 'X-Catalog-Snapshot': key,
     } });
-  } catch {
+  } catch (error) {
+    if (error instanceof InvalidQuery) return fail(400, 'Invalid filters');
     return unavailable();
   }
 }
@@ -129,12 +131,12 @@ export function createWorker(sqlite) {
     const object = head ? await env.CATALOG.head(key) : await env.CATALOG.get(key);
     if (object) return new Response(head ? null : object.body, { headers });
     // HTML and compatibility feeds are immutable render caches. Only serve a
-    // reconstruction from this exact database if it matches the tested hash.
+    // reconstruction from this exact release if it matches the tested hash.
     if (!snapshot.files[databaseFile] || !generatedFiles.includes(file)) {
       return new Response('Not found', { status: 404 });
     }
     try {
-      const body = await sqlite.read(env.CATALOG, snapshot, site => site.renderFile(file, snapshot.files));
+      const body = await sqlite.restore(env.CATALOG, snapshot, file);
       if (await digest(body) !== hash) return unavailable();
       return new Response(head ? null : body, { headers });
     } catch {

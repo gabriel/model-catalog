@@ -1,10 +1,29 @@
 import initSqlJs from 'sql.js/dist/sql-wasm-browser.js';
 import { openSite } from '../web/site.mjs';
-import { databaseFile, digest, objectKey } from './snapshot.mjs';
+import { checkPages, unpackPages } from './pages.mjs';
+import { databaseFile, digest, objectKey, pagesFile, planFile } from './snapshot.mjs';
 
-// Wrangler provides the precompiled module. Never compile downloaded code or
-// let a request name a file, change the database or submit a SQL statement.
-export function sqliteRuntime(wasm, sql) {
+async function readObject(bucket, snapshot, file) {
+  const hash = snapshot.files[file];
+  if (!/^[a-f0-9]{64}$/.test(hash)) throw new Error('Invalid object hash');
+  const object = await bucket.get(objectKey(hash, file));
+  if (!object || object.size > 8 * 1024 * 1024) throw new Error('Missing catalog object');
+  const bytes = new Uint8Array(await object.arrayBuffer());
+  if (await digest(bytes) !== hash) throw new Error('Invalid catalog object');
+  return bytes;
+}
+
+// Only authenticated releases can supply a plan. Query parameters from
+// visitors remain bound values and can never select an object or supply SQL.
+function readPlan(text, hash) {
+  const plan = JSON.parse(text);
+  if (plan.database !== hash || !Array.isArray(plan.labels) || !plan.labels.length ||
+      !Array.isArray(plan.fields) || !plan.formats || !plan.query.includes('/* order */') ||
+      !plan.headings?.local || !plan.headings.remote || !plan.index || !plan.projection || !plan.eligible) throw new Error('Invalid site plan');
+  return plan;
+}
+
+export function sqliteRuntime(wasm, legacySQL) {
   function engine() {
     return initSqlJs({
       useOldExtensionFunctions: false,
@@ -16,7 +35,7 @@ export function sqliteRuntime(wasm, sql) {
     });
   }
 
-  function open(SQL, bytes, hash, validate = false) {
+  function open(SQL, bytes, hashes, plan, validate = false) {
     const db = new SQL.Database(bytes);
     try {
       if (validate) {
@@ -24,6 +43,7 @@ export function sqliteRuntime(wasm, sql) {
         if (db.exec('PRAGMA integrity_check')[0]?.values[0][0] !== 'ok' ||
             db.exec('PRAGMA foreign_key_check').length) throw new Error('Invalid SQLite snapshot');
       }
+      const sql = hashes[planFile] ? readPlan(plan, hashes[databaseFile]) : legacySQL;
       return openSite({
         exec: statement => db.exec(statement),
         run: (statement, args) => db.run(statement, args),
@@ -32,7 +52,7 @@ export function sqliteRuntime(wasm, sql) {
           return result?.values.map(row => Object.fromEntries(result.columns.map((key, i) => [key, row[i]]))) ?? [];
         },
         close: () => db.close(),
-      }, sql, hash);
+      }, sql, hashes[planFile] ?? hashes[databaseFile]);
     } catch (error) {
       db.close();
       throw error;
@@ -43,31 +63,39 @@ export function sqliteRuntime(wasm, sql) {
   // or a request promise. No await between selecting an instance and using it.
   let current;
   return {
-    async render(bytes, hashes) {
-      const site = open(await engine(), bytes, hashes[databaseFile], true);
+    async render(bundle, hashes) {
+      const pages = bundle[pagesFile] && await unpackPages(bundle[pagesFile]);
+      const site = open(await engine(), bundle[databaseFile], hashes, bundle[planFile], true);
       try {
-        return site.render(hashes);
+        if (pages) checkPages(site, pages, hashes);
+        return site.render(hashes, undefined, pages);
       } finally {
         site.close();
       }
     },
     async read(bucket, snapshot, use) {
-      const hash = snapshot.files[databaseFile];
+      const hash = snapshot.files[planFile] ?? snapshot.files[databaseFile];
       if (!snapshot.signatures?.[databaseFile] || !/^[a-f0-9]{64}$/.test(hash)) throw new Error('No published database');
       if (current?.hash !== hash) {
-        const file = await bucket.get(objectKey(hash, databaseFile));
-        if (!file || file.size > 8 * 1024 * 1024) throw new Error('No SQLite snapshot');
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        if (await digest(bytes) !== hash) throw new Error('Invalid SQLite object');
-        const SQL = await engine();
+        const [bytes, plan, SQL] = await Promise.all([
+          readObject(bucket, snapshot, databaseFile),
+          snapshot.files[planFile] && readObject(bucket, snapshot, planFile),
+          engine(),
+        ]);
         if (current?.hash !== hash) {
-          const next = open(SQL, bytes, hash);
+          const next = open(SQL, bytes, snapshot.files, plan && new TextDecoder().decode(plan));
           current?.close();
           current = next;
         }
       }
       if (current.version !== snapshot.version) throw new Error('Wrong catalog version');
       return use(current);
+    },
+    async restore(bucket, snapshot, file) {
+      if (file.endsWith('.html') && snapshot.files[pagesFile]) {
+        return (await unpackPages(await readObject(bucket, snapshot, pagesFile)))[file];
+      }
+      return this.read(bucket, snapshot, site => site.renderFile(file, snapshot.files));
     },
     close() {
       current?.close();

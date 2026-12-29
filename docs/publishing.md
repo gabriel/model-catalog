@@ -4,23 +4,27 @@ The [catalog workflow](../.github/workflows/catalog.yml) tests both libraries, t
 
 The production job downloads the tested artifact. It requests a short-lived GitHub Actions identity with the SHA-256 of that artifact in its audience. The [Worker](../worker/publish.mjs) verifies GitHub's signature, issuer, audience, time limits, repository and owner IDs, workflow path, main branch, event and commit. It has access only to the private `fritz-hancho-model-catalog` R2 bucket. A repository rename, transfer or workflow rename requires updating the allowlist before the change goes live.
 
-Each v2 release has one shared SQLite database, two HTML pages, two public JSON feeds, two native JSON feeds and three browser assets. Each file is stored by content hash. After writing every object, the publisher switches one `current.json` pointer using a conditional write. Both domains read the same pointer. Stale runs and interrupted writes cannot supersede a successful release. Old pages can still fetch their original versioned CSS and JavaScript. Ordinary web responses may be cached for five minutes.
+## What a merge updates
 
-## SQLite rollout
+A successful main build updates both catalog pages, styles, browser scripts, search and sort queries, model scores, public JSON feeds and signed native catalogs together. The two apps ship a bundled baseline. Builds that read `catalog_scores` pick up subsequent score changes from the signed database at their next successful refresh. They check on startup and every six hours while open and support manual refresh. An already installed app with older scoring code needs an app update once. App binaries, runtime support, homepages and appcasts follow their own release processes.
 
-Deploy the reviewed Worker **before merging the first v2 producer**. The previous Worker accepts only the original nine files. The new Worker can serve the existing pointer and accept another nine-file release until the switch. Before the first database arrives, the SQLite download and valid query requests return 503 with `no-store`. After the switch, the Worker rejects any publication that would remove SQLite, even at a higher catalog version. The [existing routes](../wrangler.jsonc) cover both hosts.
+Every file is stored by content hash. After writing all objects, the publisher switches one `current.json` pointer using a conditional write. Both domains read the same pointer. Stale runs and interrupted writes cannot supersede a successful release. Old pages can still fetch their original versioned CSS and JavaScript. Ordinary web responses may be cached for five minutes.
 
-1. CI rebuilds [the bundled database](../Sources/ModelCatalog/catalog-v2.sqlite) from the reviewed rows and compares every byte. Node SQLite renders the two pages and four feeds, and Rust independently checks the Hancho selection. The tests also publish to an isolated R2 bucket with the compiled Worker.
-2. The production job checks the database against the bundle and reads its schema and version. The [v2 upload](../scripts/bundle.mjs) carries the SQLite file encoded as base64, three browser assets and the six tested output hashes. The GitHub identity binds that entire upload.
-3. The Worker checks the header, page count, SQLite integrity and foreign keys. It renders both pages and all four feeds from the database. Every output hash must match CI before the Worker signs the original SQLite bytes and native feeds and switches the release pointer.
+## Release checks
+
+1. CI rebuilds [the bundled database](../Sources/ModelCatalog/catalog-v2.sqlite) from reviewed rows and compares every byte. Node SQLite renders both pages and four feeds. Rust independently checks the Hancho selection. Swift reads the release candidates. Site tests compare every listed native chat score and its attribution with the corresponding model on the website.
+2. The [upload format](../scripts/bundle.mjs) is version 3. The database remains SQLite v2 and the compatibility feeds remain JSON v1. The upload includes the database, compressed HTML, three assets, a private site plan and six tested output hashes. The plan binds the database digest, presentation labels, SQL, allowed sort columns and native feed policy. It contains no executable JavaScript.
+3. PRs and main builds test the upload in an isolated R2 bucket against both the proposed Worker and the separately pinned production Worker. Headless Chrome uses the production Worker with the candidate website. The tests exercise a template, label and SQL change without redeploying the Worker or changing the database.
+4. Only the main job obtains an identity bound to the tested upload. The Worker checks the SQLite header, page count, integrity, foreign keys and version. It computes all four JSON files from the database, checks the HTML against the assets and default SQL results, and compares all six hashes with CI. It signs the original database and native feeds before switching the pointer. A repeat of the same run and digest is safe after a lost response. A change to the database or signed feeds requires a higher catalog version.
+5. The workflow checks both live hosts, the legacy Fritz JSON route, query orders, file hashes, cache behavior and signatures. A failure before the switch leaves the active snapshot untouched.
 
 ## Serving the sites
 
-Wrangler bundles [SQLite WebAssembly](../worker/index.mjs) and the reviewed SQL with the Worker. The existing private R2 bucket is the only storage binding. HTML and JSON are immutable cached results. On a cache miss the Worker can rebuild just the requested file from SQLite and serves it only if its hash matches the release.
+Wrangler bundles [SQLite WebAssembly](../worker/index.mjs). The existing private R2 bucket is the only storage binding. Source pages and the plan have no public route. On a missing page or JSON object, the Worker can recover the exact HTML from the compressed release or regenerate the feed from SQLite. Recovery checks the original hash before serving any bytes.
 
-The HTML includes the initial order from SQL. Changes to sorting, search, filters, families or Mac RAM use a same-origin `POST /catalog/query`. The Worker checks the page's database digest against the active release, loads the corresponding object from R2 on a cold start and verifies its hash. It reuses a read-only database and an in-memory [website index](../web/index.sql) per warm isolate. [Queries](../web/query.mjs) use fixed sort expressions and bound values. No visitor can submit SQL. Responses contain row positions, group sizes, fit estimates and counts. Hancho only accepts the local selection.
+The HTML includes the initial order from SQL. Sorting, search, filters, families and Mac RAM use a same-origin `POST /catalog/query`. The Worker checks the page's site-plan digest against the active release before applying row positions. On a cold start it checks both hashes and verifies that the plan names the same database. Each warm isolate reuses a read-only database with an in-memory [website index](../web/index.sql). [Queries](../web/query.mjs) use allowlisted sort expressions and bound values. Visitors cannot supply SQL. Hancho only accepts the local selection.
 
-Search text and selected RAM travel in the request body without cookies. The handler does not store them. Responses use `private, no-store`. A 409 prompts the visitor to reload before applying results from a different database. If a query fails, the last usable list remains visible.
+Search text and selected RAM travel in the request body without cookies. The handler does not store them. Responses use `private, no-store`. A 409 prompts the visitor to reload after a database or query-plan change. If a query fails, the last usable list remains visible.
 
 ## Native signing
 
@@ -40,7 +44,9 @@ All routes report `X-Catalog-Version` and `X-Catalog-Revision`. Check the Action
 
 ## Operate the Worker
 
-The workflow publishes catalog data, styles and browser scripts automatically. Changes to the HTML renderer, SQL, feed policy, routes, authentication or Worker code require a separate reviewed Worker deployment by a Cloudflare maintainer. Use `npm ci --ignore-scripts`, `npm test`, `npm run test:browser`, `npx wrangler deploy --dry-run` and `npm run deploy:worker`. Keep the existing dedicated bucket and signing secret. Deploy compatible changes before merging the producer that uses them. Verify both hosts after publication.
+Catalog changes, HTML templates, SQL and feed policy publish through the existing GitHub identity without a Cloudflare deployment token. The Worker accepts the previous producer until the first format 3 release. Subsequent releases must include a site plan.
+
+Changes to routes, request parameters, authentication, signing or the publisher itself need a separate reviewed Worker deployment. Keep the dedicated bucket and signing secret. Prepare a compatible Worker that still handles the active snapshot. From that clean commit run `npm ci --ignore-scripts`, `npm test`, `npm run test:browser`, `npx wrangler deploy --dry-run` and `npm run deploy:worker`. Verify the current release using its original checkout. Update the production Worker commit in the [workflow](../.github/workflows/catalog.yml) to match the deployed code. To test a candidate release locally, install dependencies in both checkouts and run `CATALOG_PUBLISHER_DIR=/path/to/deployed-checkout node --test worker/cloudflare.test.mjs` after building the candidate.
 
 ## Restore an earlier release
 

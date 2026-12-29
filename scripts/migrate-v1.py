@@ -88,6 +88,11 @@ def migrate(catalog, destination, generated_at):
             (data / f"{name}.jsonl").write_text("".join(map(source.encode, records)))
         candidate = source.load(data)
         catalog["verification_contract"] = candidate["verification_contract"]
+        # The SQLite view adds an optional derived field to original v1 pins.
+        for old, new in zip(catalog["local_chat"]["models"], candidate["local_chat"]["models"]):
+            score = new["model_specs"].get("catalog_score")
+            if score is not None:
+                old["model_specs"].setdefault("catalog_score", score)
         if candidate != catalog:
             missing = object()
             changed = sorted(k for k in candidate.keys() | catalog.keys()

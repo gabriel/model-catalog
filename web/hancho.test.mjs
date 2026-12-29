@@ -25,6 +25,31 @@ test("Hancho and Fritz compare each shared model using the same values", () => {
   }
 });
 
+test("every listed native chat pin has the same score and attribution on its website", () => {
+  const source = JSON.parse(read("supported-models.json")).local_chat.models;
+  const specs = new Map(source.map(pin => [pin.id, pin.model_specs?.catalog_score]));
+  for (const app of ["fritz", "hancho"]) {
+    const feed = JSON.parse(read(app + "-v1.json"));
+    const group = feed.local_chat ?? feed;
+    const page = app === "hancho" ? catalog : parseHTML(read("fritz.html")).document;
+    const rows = new Map([...page.querySelectorAll("#local tr[data-model-id]")].map(r => [r.dataset.modelId, r]));
+    for (const pin of [...group.models, ...group.split_models]) {
+      const score = pin.model_specs?.catalog_score;
+      assert.ok(specs.has(pin.id), pin.id);
+      assert.deepEqual(score, specs.get(pin.id), pin.id);
+      if (["deprecated", "discontinued", "retired", "unavailable"].includes(pin.status)) continue;
+      const row = rows.get(pin.id);
+      assert.ok(row, app + " " + pin.id);
+      assert.equal(row.querySelector(".score").textContent, String(score?.points ?? "—"), pin.id);
+      if (score) {
+        const attribution = [...row.querySelectorAll("a")].find(a => a.href === score.source_url);
+        assert.ok(attribution?.textContent.includes(score.source), pin.id);
+        assert.ok(attribution.textContent.includes(score.configuration), pin.id);
+      }
+    }
+  }
+});
+
 test("the website and JSON list the same in-process GGUF models", () => {
   assert.ok(models.length > 0);
   const rows = [...catalog.querySelectorAll("tbody tr")];
@@ -41,7 +66,7 @@ test("the website and JSON list the same in-process GGUF models", () => {
     const cells = row.querySelectorAll("td");
     assert.equal(cells.length, 13);
     assert.equal(cells[0].dataset.value, model.name);
-    const score = model.model_specs.artificial_analysis?.score;
+    const score = model.model_specs.catalog_score?.points;
     assert.equal(scores.get(model.id).score, score ?? null, model.id);
     assert.equal(cells[1].dataset.value, String(score ?? ""));
     assert.equal(cells[0].querySelector(".identity").firstChild.textContent, model.name);

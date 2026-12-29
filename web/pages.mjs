@@ -1,3 +1,4 @@
+import { planFile } from '../worker/snapshot.mjs';
 import { localSpecs } from './local-comparison.mjs';
 
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -139,7 +140,7 @@ function modelDetails({ id, name, creator, type, metadata, listing = metadata, h
     <span class="identity" title="${escape(name)}">${escape(name)}<span class="compact-metrics">${escape(compact.join(' · '))}</span></span>${type === 'LLM' ? '' : `<span class="model-type">${type}</span>`}${verification}${verified}${hardware.summary}
     </summary><div class="metadata">
     <div class="model-facts"><strong>${escape(name)}</strong><span>${metrics.join(' · ')}</span></div>
-    ${score ? `<p><a href="https://artificialanalysis.ai/models/${encodeURIComponent(score.slug)}">${escape(score.basis)}</a> · ${number(score.value)}</p>`
+    ${score ? `<p><a href="${escape(score.url)}">${escape(score.basis)}</a> · ${number(score.value)}</p>`
       : type === 'LLM' ? '<p>No Artificial Analysis score available.</p>' : ''}
     ${throughputDetails(metadata)}
     <div class="model-info"><div>${guidance}
@@ -246,9 +247,9 @@ function localModel(row, card, hancho) {
 
 function scoreLabel(metadata, card) {
   if (card.score == null) return null;
-  const { model, as_of, slug } = metadata.model_specs.artificial_analysis;
-  const basis = `Artificial Analysis Intelligence Index for ${model} before quantization (${as_of})`;
-  return { value: card.score, slug, basis };
+  const { source, configuration, as_of, source_url } = metadata.model_specs.catalog_score;
+  const basis = `${source} for ${configuration} before quantization (${as_of})`;
+  return { value: card.score, url: source_url, basis };
 }
 
 function libraryTags(listing) {
@@ -494,7 +495,7 @@ ${head}
     <button type="button" data-theme="dark" aria-label="Dark mode" title="Dark mode">${icon('moon')}</button>
   </div>
 </div></header>
-<main class="catalog" data-snapshot="${data.hash}">
+<main class="catalog" data-snapshot="${assets[planFile] ?? data.hash}">
   <div class="title"><h1>${hancho ? 'Local Models' : 'Model catalog'}</h1><span class="catalog-version">Version ${escape(data.version)}</span>
     ${hancho ? '' : `<nav class="catalog-nav" aria-label="Model locations">
       <a href="#local">${icon('laptop')} Local models <span>${local.length}</span></a>
