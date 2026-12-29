@@ -11,9 +11,11 @@ let package = Package(
     ],
     targets: [
         .target(name: "ModelCatalogTypes"),
-        .target(name: "ModelCatalogUpdates", resources: [.copy("catalog-key.bin")]),
-        .target(name: "ModelCatalog", dependencies: ["ModelCatalogTypes"],
-                resources: [.copy("catalog-v2.sqlite"), .copy("v1.sql")]),
+        .target(name: "ModelCatalogUpdates",
+                resources: [.copy("../ModelCatalog/v1.sql"), .copy("catalog-key.bin"),
+                            .copy("native.sql"), .copy("chat-fields.json")]),
+        .target(name: "ModelCatalog", dependencies: ["ModelCatalogTypes", "ModelCatalogUpdates"],
+                exclude: ["v1.sql"], resources: [.copy("catalog-v2.sqlite")]),
         .testTarget(name: "ModelCatalogTests", dependencies: ["ModelCatalog", "ModelCatalogTypes", "ModelCatalogUpdates"],
                     path: "tests/ModelCatalogTests")
     ]

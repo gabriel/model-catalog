@@ -120,7 +120,7 @@ test("SQLite scores distinguish base data, exact measurements, medians and estim
   assert.equal(measured.score, 93);
   assert.equal(measured.exact, 1);
   assert.equal(scores.get("inkling-2-mini-ud-iq3_xxs").measured, 98.9);
-  assert.equal(scores.get("inkling-2-mini-ud-iq3_xxs").score, 99.2);
+  assert.equal(scores.get("inkling-2-mini-ud-iq3_xxs").score, 19);
   const path = testCatalog(t, db => {
     // Simulate evidence accidentally carried over from a different file.
     db.exec("PRAGMA foreign_keys=OFF");

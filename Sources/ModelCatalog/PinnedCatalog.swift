@@ -1,5 +1,5 @@
 import Foundation
-import SQLite3
+import ModelCatalogUpdates
 
 /// The reviewed snapshot bundled at the Swift package revision selected by the host.
 public enum PinnedCatalog {
@@ -14,23 +14,7 @@ public enum PinnedCatalog {
     // Keep the v1 decoder available during the transition. Clients querying
     // the SQLite file directly never materialize the full JSON document.
     private static let snapshot = Result {
-        guard let queryURL = Bundle.module.url(forResource: "v1", withExtension: "sql") else {
-            throw URLError(.fileDoesNotExist)
-        }
-        let query = try String(contentsOf: queryURL, encoding: .utf8)
-        var db: OpaquePointer?
-        defer { sqlite3_close(db) }
-        guard sqlite3_open_v2(try databaseURL().path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
-            throw URLError(.cannotOpenFile)
-        }
-        var statement: OpaquePointer?
-        defer { sqlite3_finalize(statement) }
-        guard sqlite3_prepare_v2(db, query, -1, &statement, nil) == SQLITE_OK,
-              sqlite3_step(statement) == SQLITE_ROW,
-              let bytes = sqlite3_column_text(statement, 0) else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        return Data(bytes: bytes, count: Int(sqlite3_column_bytes(statement, 0)))
+        try CatalogDatabase.projection(at: databaseURL())
     }
 
     /// Compatibility projection for callers that still decode schema 1.

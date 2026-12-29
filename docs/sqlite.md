@@ -100,3 +100,11 @@ Boolean values are 0 or 1. Nullable flags preserve unknowns. Ordered choices, mo
 For updates, request `/catalog/v2.sqlite` on either catalog host. Both hosts serve the same bytes. Decode the base64 `X-Catalog-Signature` and verify it against the raw file **before opening SQLite**. Use Swift `CatalogDatabase.verifySignature(for:signature:)` from `ModelCatalogUpdates` or Rust `model_catalog::updates::verify_database_signature`. The helpers authenticate the file and check its format. The client must read and compare the signed `catalog.catalog_version` against both the bundled and last accepted versions. HTTP headers aid caching and diagnostics.
 
 Keep the detached signature with the immutable file, recheck on reopen and switch to a newer snapshot only after validation. Keep the last good snapshot on failure. Existing v1 clients can continue using their original signed JSON feeds during migration. [Publishing and recovery](publishing.md) describes the rollout.
+
+The current Swift updater requests the v2 route for both apps. Its cache and
+the Rust IPC envelope store the 64 signature bytes followed by the unchanged
+database. Both readers authenticate that envelope before deserializing the
+database in memory, read-only. They use the same [native query](../Sources/ModelCatalogUpdates/native.sql)
+to adapt the rows to each host's typed decoder. Hancho retains only its
+in-process chat fields. The release tests compare both decoded inventories
+with the signed-feed candidates, including every file of a split download.

@@ -35,8 +35,9 @@ fn main() {
         return;
     }
     let source: Value = serde_json::from_str(&legacy).unwrap();
-    println!("cargo:rerun-if-changed=src/chat-fields.json");
-    let fields: Vec<&str> = serde_json::from_str(include_str!("src/chat-fields.json")).unwrap();
+    println!("cargo:rerun-if-changed=Sources/ModelCatalogUpdates/chat-fields.json");
+    let fields: Vec<&str> =
+        serde_json::from_str(include_str!("Sources/ModelCatalogUpdates/chat-fields.json")).unwrap();
     let mut ids = HashSet::new();
     let mut pins = Vec::new();
     for model in source["local_chat"]["models"].as_array().unwrap() {

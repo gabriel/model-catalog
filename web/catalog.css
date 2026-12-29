@@ -423,6 +423,13 @@ tr:has(details[open]) td { vertical-align: top; }
   .model-facts { display: block; }
   .model-facts span { display: block; margin-top: 0.2rem; }
 }
+/* Keep long build names and verification badges legible on small phones. */
+@container (width < 22rem) {
+  #local .grouped [data-model-id] td:first-child { padding-left: 0.75rem; }
+  #local .grouped thead th:first-child { padding-left: 1.4rem; }
+  #local [data-model-id] .disclosure { gap: 0.25rem; }
+  #local .identity { line-height: 1.2; }
+}
 @media (width < 49rem) {
   .local-toolbar .results { flex-basis: 100%; }
   .local-toolbar .catalog-search { flex: 1 1 10rem; }

@@ -50,3 +50,42 @@ test('SQLite keeps future engines, unsupported formats and excluded pins out of 
   }
   assert.ok(!update.fritz.local_decision.models.some(pin => pin.id === decision));
 });
+
+test('both native catalogs offer the same alternative quantizations and base scores', () => {
+  const fritz = JSON.parse(bundle['fritz-v1.json']).local_chat.models;
+  const examples = [
+    ['unsloth/gemma-4-E2B-it-GGUF', 'UD-IQ3_XXS', 'Q6_K'],
+    ['unsloth/gemma-4-E4B-it-GGUF', 'IQ4_XS', 'Q8_0'],
+    ['bartowski/Mistral-Nemo-Instruct-2407-GGUF', 'Q3_K_M', 'Q5_K_M'],
+    ['bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF', 'Q2_K', 'Q8_0'],
+    ['bartowski/Hermes-3-Llama-3.1-8B-GGUF', 'IQ3_XS', 'Q6_K'],
+    ['bartowski/Dolphin3.0-Llama3.2-3B-GGUF', 'IQ4_XS', 'Q5_K_M'],
+    ['Jackrong/Qwopus3.8-27B-Flash-GGUF', 'Q6_K', 'Q8_0'],
+    ['LiquidAI/LFM3-VL-2B-GGUF', 'Q5_K_M', 'Q8_0'],
+    ['HuggingFaceSwarms/SmolSwarm-9B-GGUF', 'Q5_K_M', 'Q6_K'],
+    ['unsloth/Inkling-2-Mini-GGUF', 'UD-IQ2_XXS', 'UD-IQ4_XS', 'inkling-2-mini', 19],
+    ['unsloth/Muse-Glimmer-1.5-30B-GGUF', 'UD-IQ2_M', 'UD-Q5_K_M', 'muse-glimmer-1-5', 31],
+  ];
+  for (const [repo, lighter, heavier, slug, score] of examples) {
+    const builds = release.models.filter(m => m.repository === repo);
+    const [small, large] = [lighter, heavier].map(q => builds.find(m => m.quantization === q));
+    assert.ok(small && large && small.size < large.size, repo);
+    assert.notEqual(small.sha256, large.sha256);
+    for (const pin of [small, large]) {
+      const full = fritz.find(m => m.id === pin.id);
+      assert.equal(full.weights_url, 'https://huggingface.co/' + repo + '/blob/' + pin.revision + '/' + pin.file);
+      assert.equal(full.sha256, pin.sha256);
+      assert.equal(full.size, pin.size);
+      assert.deepEqual(full.model_specs, pin.model_specs);
+      assert.ok(pin.kv_cache_estimate.standard_bytes > 0);
+      assert.equal(pin.local_evaluation, undefined);
+      assert.equal(pin.hardware_verifications, undefined);
+    }
+    if (slug) {
+      for (const pin of builds) {
+        assert.equal(pin.model_specs.artificial_analysis.slug, slug);
+        assert.equal(pin.model_specs.artificial_analysis.score, score);
+      }
+    }
+  }
+});

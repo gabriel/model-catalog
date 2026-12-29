@@ -1,5 +1,5 @@
-//! V2 signs the exact SQLite file with a detached signature. V1 caches use
-//! a 64-byte Ed25519 signature followed by the exact JSON response body.
+//! The cache and IPC envelope hold a 64-byte Ed25519 signature followed by
+//! the unchanged SQLite file. Only the authenticated bytes reach SQLite.
 use ring::signature::{UnparsedPublicKey, ED25519};
 use serde_json::Value;
 use std::collections::HashSet;
@@ -52,11 +52,34 @@ fn verify_with(bytes: &[u8], feed: Feed, current: u64, key: &[u8]) -> Result<Upd
     if !(65..=MAX_BYTES).contains(&bytes.len()) {
         return Err("Invalid catalog size");
     }
-    let (signature, json) = bytes.split_at(64);
-    UnparsedPublicKey::new(&ED25519, key)
-        .verify(json, signature)
-        .map_err(|_| "Invalid catalog signature")?;
-    let mut data: Value = serde_json::from_slice(json).map_err(|_| "Invalid catalog JSON")?;
+    let (signature, database) = bytes.split_at(64);
+    verify_database_with(database, signature, key)?;
+    let data = project(database, feed).map_err(|_| "Invalid catalog database")?;
+    decode(data, feed, current)
+}
+
+fn project(database: &[u8], feed: Feed) -> rusqlite::Result<Value> {
+    let mut db = rusqlite::Connection::open_in_memory()?;
+    db.deserialize_read_exact("main", database, database.len(), true)?;
+    db.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA query_only=ON;")?;
+    let snapshot: String =
+        db.query_row(include_str!("../Sources/ModelCatalog/v1.sql"), [], |row| {
+            row.get(0)
+        })?;
+    let channel = match feed {
+        Feed::Fritz => "fritz",
+        Feed::Hancho => "hancho",
+    };
+    let fields = include_str!("../Sources/ModelCatalogUpdates/chat-fields.json");
+    let json: String = db.query_row(
+        include_str!("../Sources/ModelCatalogUpdates/native.sql"),
+        [snapshot.as_str(), channel, fields],
+        |row| row.get(0),
+    )?;
+    serde_json::from_str(&json).map_err(|_| rusqlite::Error::InvalidQuery)
+}
+
+fn decode(mut data: Value, feed: Feed, current: u64) -> Result<Update> {
     let version = data["catalog_version"]
         .as_u64()
         .ok_or("Missing catalog version")?;
@@ -292,7 +315,6 @@ mod tests {
 
     #[test]
     fn split_models_require_a_complete_safe_pair_and_are_visible_after_verification() {
-        let key = Ed25519KeyPair::from_seed_unchecked(&[3; 32]).unwrap();
         let mut model = pin();
         model["id"] = "split".into();
         model["quantization"] = "UD-Q4_K_XL".into();
@@ -304,9 +326,7 @@ mod tests {
         ]);
         let mut feed = json!({"native_schema":1, "native_feed":"hancho", "catalog_version":2,
             "models":[pin()], "split_models":[model]});
-        let bytes = serde_json::to_vec(&feed).unwrap();
-        let signed = [key.sign(&bytes).as_ref(), &bytes].concat();
-        let update = verify_with(&signed, Feed::Hancho, 1, key.public_key().as_ref()).unwrap();
+        let update = decode(feed.clone(), Feed::Hancho, 1).unwrap();
         assert_eq!(update.data["models"][1], model);
         for (key, bad) in [
             ("file", json!("other.gguf")),
@@ -325,25 +345,52 @@ mod tests {
         assert!(validate(&feed, Feed::Hancho).is_err());
     }
 
+    #[cfg(feature = "database")]
     #[test]
-    fn local_cache_authenticates_body_channel_version_and_path() {
+    fn signed_database_requires_a_new_version_and_intact_bytes() {
         let key = Ed25519KeyPair::from_seed_unchecked(&[2; 32]).unwrap();
-        let mut feed =
-            json!({"native_schema":1,"native_feed":"hancho","catalog_version":45,"models":[pin()]});
-        let signed = |feed: &Value| {
-            let json = serde_json::to_vec(feed).unwrap();
-            [key.sign(&json).as_ref(), &json].concat()
-        };
-        let mut bytes = signed(&feed);
+        let mut bytes = [key.sign(crate::DATABASE).as_ref(), crate::DATABASE].concat();
         let check = |bytes: &[u8], channel, version| {
             verify_with(bytes, channel, version, key.public_key().as_ref())
         };
-        assert_eq!(check(&bytes, Feed::Hancho, 44).unwrap().version, 45);
-        assert!(check(&bytes, Feed::Fritz, 44).is_err());
-        assert!(check(&bytes, Feed::Hancho, 45).is_err());
-        assert!(verify(&bytes, Feed::Hancho, 44).is_err());
+        for feed in [Feed::Fritz, Feed::Hancho] {
+            let update = check(&bytes, feed, crate::BUNDLED_VERSION - 1).unwrap();
+            assert_eq!(update.version, crate::BUNDLED_VERSION);
+            match feed {
+                #[cfg(feature = "full")]
+                Feed::Fritz => {
+                    let mut expected: Value = serde_json::from_str(crate::JSON).unwrap();
+                    expected["native_schema"] = 1.into();
+                    expected["native_feed"] = "fritz".into();
+                    assert!(
+                        update.data == expected,
+                        "Fritz catalog differs from the bundle"
+                    );
+                }
+                #[cfg(feature = "chat")]
+                Feed::Hancho => {
+                    let expected: Value =
+                        serde_json::from_slice(crate::CHAT_MODELS.to_bytes()).unwrap();
+                    assert!(
+                        update.data["models"] == expected,
+                        "Hancho catalog differs from the bundle"
+                    );
+                }
+                #[cfg(not(all(feature = "full", feature = "chat")))]
+                _ => {}
+            }
+            assert!(check(&bytes, feed, update.version).is_err());
+        }
+        assert!(verify(&bytes, Feed::Hancho, 0).is_err());
         bytes[66] ^= 1;
-        assert!(check(&bytes, Feed::Hancho, 44).is_err());
+        assert!(check(&bytes, Feed::Hancho, 0).is_err());
+    }
+
+    #[test]
+    fn validate_audience_and_paths() {
+        let mut feed =
+            json!({"native_schema":1,"native_feed":"hancho","catalog_version":45,"models":[pin()]});
+        assert!(validate(&feed, Feed::Fritz).is_err());
         for file in [
             "../demo.gguf",
             "/tmp/file.gguf",
@@ -352,9 +399,9 @@ mod tests {
             "other.txt",
         ] {
             feed["models"][0]["file"] = json!(file);
-            assert!(check(&signed(&feed), Feed::Hancho, 44).is_err());
+            assert!(validate(&feed, Feed::Hancho).is_err());
         }
         feed["models"] = json!([pin(), pin()]);
-        assert!(check(&signed(&feed), Feed::Hancho, 44).is_err());
+        assert!(validate(&feed, Feed::Hancho).is_err());
     }
 }

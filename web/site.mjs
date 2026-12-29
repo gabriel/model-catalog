@@ -1,4 +1,4 @@
-import fields from '../src/chat-fields.json' with { type: 'json' };
+import fields from '../Sources/ModelCatalogUpdates/chat-fields.json' with { type: 'json' };
 import { describe, labels, renderPage } from './pages.mjs';
 import { nativeFeeds } from './native.mjs';
 import { parameters, queryCards } from './query.mjs';
