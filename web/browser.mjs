@@ -114,7 +114,17 @@ for (const site of ['hancho', 'fritz']) {
     const count = await rows.count();
     const qwen = 'qwen4-35b-a3b-iq3_xxs';
     const model = local.locator(`[data-model-id="${qwen}"]`);
+    const scoreOrder = async direction => {
+      const values = await rows.locator('.score').allTextContents();
+      const known = values.filter(value => value !== '—');
+      assert.ok(known.length && known.length < values.length);
+      known.sort((a, b) => direction * (Number(a) - Number(b)));
+      assert.deepEqual(values, known.concat(Array(values.length - known.length).fill('—')));
+    };
     assert.equal(await local.locator('th[aria-sort=descending]').textContent(), 'Score');
+    assert.ok(await local.getByRole('link', { name: 'Artificial Analysis', exact: true }).isVisible());
+    assert.match(await local.locator('th[data-label=Score] button').getAttribute('title'), /Artificial Analysis/);
+    await scoreOrder(-1);
     await preview(page, site + '-list', 1440);
     await rows.nth(25).evaluate(row => row.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const toolbar = await local.locator('.local-controls').boundingBox();
@@ -124,6 +134,7 @@ for (const site of ['hancho', 'fritz']) {
     await local.locator('th[data-label=Score] button').click();
     await settled(page);
     assert.equal(await local.locator('th[aria-sort=ascending]').textContent(), 'Score');
+    await scoreOrder(1);
     assert.ok((await rows.first().boundingBox()).y >= toolbar.height);
     await local.locator('th[data-label=Score] button').click();
     await settled(page);

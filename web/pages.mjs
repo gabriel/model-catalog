@@ -91,16 +91,14 @@ function reasoningSummary(model) {
   return `Reasoning effort · ${levels}`;
 }
 
-function scoreDetails(score) {
-  if (!score) return '';
-  const result = score.benchmark;
-  const label = score.index
-    ? `<a href="https://artificialanalysis.ai/models/${encodeURIComponent(score.index.slug)}">${escape(score.basis)}</a> · ${number(score.value)}`
-    : `${score.estimate ? 'Estimated score' : 'Score'} ${number(score.value)}/100 · ${escape(score.basis)}`;
-  if (!result) return `<p>${label}</p>`;
-  return `<p>${label} · <a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI Scoreboard</a></p>
-    <ul class="benchmarks" aria-label="Benchmark results">${result.measurements.map(run =>
-      `<li><strong>${number(run.score)}/100</strong><span>${number(run.tokens_per_second)} tokens/s</span>
+function throughputDetails(model) {
+  const result = model.model_specs?.kingy;
+  if (!result?.edition.startsWith('v2-js0.3-') ||
+      (result.file_sha256 != null && result.file_sha256 !== model.sha256)) return '';
+  const scope = result.file_sha256 ? 'This file' : 'Other builds of this model';
+  return `<p><a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI throughput</a> · ${scope}</p>
+    <ul class="benchmarks" aria-label="Kingy AI throughput">${result.measurements.map(run =>
+      `<li><strong>${number(run.tokens_per_second)} tokens/s</strong>
       <span>${escape(run.hardware)}</span><span>${escape(run.file)}</span><time>${escape(run.tested)}</time></li>`).join('')}</ul>`;
 }
 
@@ -141,7 +139,9 @@ function modelDetails({ id, name, creator, type, metadata, listing = metadata, h
     <span class="identity" title="${escape(name)}">${escape(name)}<span class="compact-metrics">${escape(compact.join(' · '))}</span></span>${type === 'LLM' ? '' : `<span class="model-type">${type}</span>`}${verification}${verified}${hardware.summary}
     </summary><div class="metadata">
     <div class="model-facts"><strong>${escape(name)}</strong><span>${metrics.join(' · ')}</span></div>
-    ${scoreDetails(score)}
+    ${score ? `<p><a href="https://artificialanalysis.ai/models/${encodeURIComponent(score.slug)}">${escape(score.basis)}</a> · ${number(score.value)}</p>`
+      : type === 'LLM' ? '<p>No Artificial Analysis score available.</p>' : ''}
+    ${throughputDetails(metadata)}
     <div class="model-info"><div>${guidance}
       <p>${identity} · ${source}</p>
       ${metadata.memory_gb ? `<p>Recommended Mac memory · ${number(metadata.memory_gb)} GB</p>` : ''}
@@ -174,7 +174,7 @@ function releaseLink(model) {
 }
 
 const localColumns = [
-  ['Model', 'text'], ['Score', 'number', 'Scores use different benchmarks. Expand a model to see how its score was determined.'],
+  ['Model', 'text'], ['Score', 'number', 'Artificial Analysis Intelligence Index for the base model. A dash means no score is available.'],
   ['Popularity', 'number', 'All-time downloads across the Hugging Face repository'],
   ['Family', 'text'], ['Size', 'number', 'Total parameters in billions (B) or millions (M)'],
   ['Active', 'number', 'Parameters active per token'], ['Quant', 'text', 'Quantization format'],
@@ -186,7 +186,7 @@ const localColumns = [
 function comparisonCells({ specs, score }, model, family) {
   const downloads = model.model_specs?.hugging_face_downloads;
   const quality = cell(score?.value, value =>
-    `<span title="${score.index ? 'Base model' : score.estimate ? 'Estimated' : 'Measured'} · ${escape(score.basis)}">${number(value)}</span>`, 'score');
+    `<span title="${escape(score.basis)}">${number(value)}</span>`, 'score');
   const popularity = cell(downloads?.all_time, count =>
     `<span title="All-time Hugging Face downloads for ${escape(model.repository)} as of ${escape(downloads.as_of)}">${number(count)}</span>`, 'popularity');
   const quantLabel = value => `<span title="${escape(specs.full)}">${escape(value)}</span>`;
@@ -244,23 +244,11 @@ function localModel(row, card, hancho) {
   });
 }
 
-// The value, aggregation and test weighting come from the website SQL index.
 function scoreLabel(metadata, card) {
   if (card.score == null) return null;
-  const specs = metadata.model_specs;
-  const benchmark = card.measured == null ? undefined : specs.kingy;
-  const index = card.intelligence == null ? undefined : specs.artificial_analysis;
-  const exact = !index && card.exact;
-  let basis;
-  if (index) basis = `Artificial Analysis Intelligence Index for ${index.model} before quantization (${index.as_of})`;
-  else if (exact) basis = 'Kingy AI on this file';
-  else {
-    if (benchmark) basis = `Kingy AI median ${Math.round(card.measured * 10) / 10} for other builds of this model`;
-    else if (card.eci != null) basis = `Epoch AI ECI ${card.eci} for ${specs.base_eci.model} before quantization (${specs.base_eci.as_of})`;
-    else basis = card.size ? 'Parameter count' : 'Neutral starting value with unknown size';
-    if (card.checks != null) basis += ` · ${card.checks}/3 chat checks on this file`;
-  }
-  return { value: card.score, estimate: !exact, index, benchmark, basis };
+  const { model, as_of, slug } = metadata.model_specs.artificial_analysis;
+  const basis = `Artificial Analysis Intelligence Index for ${model} before quantization (${as_of})`;
+  return { value: card.score, slug, basis };
 }
 
 function libraryTags(listing) {
@@ -377,6 +365,7 @@ function localFilters({ families, capabilities }, hancho) {
     <div class="local-toolbar">
       <div class="results">
         <p class="catalog-status" role="status"></p>
+        <span>Scores by <a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis</a></span>
         <button type="reset" hidden>Clear filters</button>
         <button type="button" class="expand-all" hidden>Expand All Families</button>
       </div>
@@ -520,13 +509,12 @@ ${head}
     ${table('Local models', localColumns, local)}
     ${hancho ? '' : '<p class="catalog-note"><a href="/local-model-results/">Compare local model test results</a> across five everyday tasks.</p>'}
     <details class="capability-key"><summary>About scores, popularity and capabilities</summary>
-    <p>For Qwen4 35B A3B, Score shows the <a href="https://artificialanalysis.ai/models/qwen4-35b-a3b">Artificial Analysis Intelligence Index</a>
-    at Xhigh. All builds share this base score. Other scores use a different scale.</p>
-    <p>Direct scores use the median quality on the same file from
-    <a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI</a>. Estimates use results from other builds,
-    <a href="https://epoch.ai/eci">Epoch AI ECI</a> or parameter count. Unknown sizes start at 50.
-    Chat checks on the file contribute 30% when available. The Kingy AI and Epoch AI data is
-    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    <p>Score shows the <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">Artificial Analysis Intelligence Index</a>
+    for the base model before quantization. Higher is better. A dash means the catalog has no score for that model.
+    Expand a row to see the tested configuration and date.</p>
+    <p>Local chat checks and hardware measurements are separate from Score.
+    <a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI</a> and <a href="https://epoch.ai/eci">Epoch AI</a>
+    provide data under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
     <p>Popularity counts <a href="https://huggingface.co/docs/hub/models-download-stats">all-time Hugging Face downloads</a>
     across the source repository. Variants in one repository share its count. A dash means no count is available.</p>
     <p>${hancho

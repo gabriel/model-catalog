@@ -13,13 +13,13 @@ Set **Mac RAM**, turn on **Runnable**, and sort by **For This Mac** to find mode
   </a>
 </p>
 
-Benchmarks use different scales. Expand a row to see how a model was scored and tested.
+**Score** is the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/leaderboards/models) for the base model. A dash means no score is available. Expand a row to see the tested configuration and hardware results.
 
 <p>
   <a href="https://hancho.app/catalog">
     <picture>
       <source media="(max-width: 700px)" srcset="docs/images/catalog-details-mobile.png">
-      <img src="docs/images/catalog-details.png" alt="Qwen 4 35B details showing benchmark scores and memory measurements on an M2 Pro">
+      <img src="docs/images/catalog-details.png" alt="Qwen 4 35B details showing its Intelligence Index, throughput and memory measurements">
     </picture>
   </a>
 </p>

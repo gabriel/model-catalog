@@ -101,7 +101,9 @@ The browser reuses the model details already on the page. Search text and RAM
 choices go to the same site's Worker without cookies. The site does not save
 those requests. See [serving the sites](publishing.md#serving-the-sites).
 
-The local tables open with **Score** in descending order. **Popularity**
+The local tables open with **Score** in descending order. A dash means no
+[Artificial Analysis score](#scores-and-benchmarks) is available. When sorting
+by Score, unscored models come last in either direction. **Popularity**
 shows the raw all-time download count for the source repository. **Download**
 shows the total file size. The three values sort independently.
 
@@ -160,17 +162,28 @@ supported pairs in `split_models` so older readers keep working.
 
 ### Scores and benchmarks
 
-For all Qwen4 35B A3B builds, the `artificial_analysis` row in `benchmark_scores` supplies
-the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/models/qwen4-35b-a3b)
-at Xhigh. Show the published value unchanged. It measures the base model
-and uses a different scale from Kingy AI. Keep hardware and local checks
-on the exact downloads that were tested.
+Both websites use only the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/methodology/intelligence-benchmarking)
+for **Score**. Each scored download has an `artificial_analysis` row in
+`benchmark_scores` with the published value, configuration, model slug and
+snapshot date. The index describes the base model before quantization.
+The December 29, 2026 snapshot uses index v5.1.1 for
+[Muse Glimmer 1.5](https://artificialanalysis.ai/models/muse-glimmer-1-5),
+[Qwen4 35B A3B](https://artificialanalysis.ai/models/qwen4-35b-a3b)
+and [Inkling 2 Mini](https://artificialanalysis.ai/models/inkling-2-mini).
+
+When refreshing, use one index edition across all models. Verify each
+download against the base release and use the same configuration across
+its quantizations. Leave the row absent if the index is unavailable.
+Never infer a match from a family name, copy a result to a fine-tune or
+substitute a historical `intelligence_index` entry.
+**For This Mac** uses memory fit and local chat checks independently of Score.
 
 [Kingy AI’s Local AI Scoreboard](https://kingy.ai/local-ai-scoreboard/)
 supplies measured quality and throughput on consumer hardware. The
 [reviewed edition](https://github.com/kingy-ai/open-data/tree/e2f698a066aaf0e6fd474f3f0e900c5e04004c65/datasets/kingy-local-ai-scoreboard)
-runs nine equally weighted jobs three times each. Use the quality score
-for capability and keep tokens per second with the tested configuration.
+runs nine equally weighted jobs three times each. Expanded rows show
+throughput in tokens per second with the tested configuration. Kingy quality
+ratings remain available in the technical details and feeds.
 For each reviewed release use Mac results first, then other non-rented
 hardware where there are no Mac results. Keep the same job set, grading
 edition and engine. See [attribution and license](../Kingy-AI.txt).
@@ -201,12 +214,6 @@ The chat catalog includes lighter and higher precision builds of Gemma 4
 E2B and E4B, Mistral NeMo and Small 3.2, Dolphin 3.0, Hermes 3, Inkling 2
 Mini, Muse Glimmer 1.5, Qwopus Flash, LFM3 VL and SmolSwarm. Compare the
 quantization, download size and RAM recommendation in **List** or **Families**.
-
-The Unsloth builds of [Inkling 2 Mini](https://artificialanalysis.ai/models/inkling-2-mini)
-and [Muse Glimmer 1.5](https://artificialanalysis.ai/models/muse-glimmer-1-5)
-use the Artificial Analysis Intelligence Index for each base release.
-Keep the existing estimate when an index is unavailable. Scores for other
-releases or similarly named fine-tunes do not apply.
 
 Check each new GGUF against its publisher’s pinned tree and LFS metadata.
 Compare the header’s architecture, context, tensor count and chat template
