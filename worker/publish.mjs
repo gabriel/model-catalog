@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { bytes, currentKey, databaseFile, digest, files, hashes, nativeFiles, objectKey, publishURL, signedFiles } from './snapshot.mjs';
+import { bytes, currentKey, databaseFile, digest, generatedFiles, hashes, inputs, nativeFiles, objectKey, publishURL, signedFiles, stylesAndScript } from './snapshot.mjs';
 
 const issuer = 'https://token.actions.githubusercontent.com';
 const keys = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks`));
@@ -51,7 +51,7 @@ async function signNative(bundle, secret) {
   return signatures;
 }
 
-export async function publish(request, bucket, signingKey) {
+export async function publish(request, bucket, signingKey, sqlite) {
   if (request.method !== 'PUT') return error('Method not allowed', 405);
   const token = /^Bearer ([^\s]+)$/.exec(request.headers.get('Authorization'))?.[1];
   const hash = request.headers.get('X-Catalog-Digest');
@@ -63,18 +63,31 @@ export async function publish(request, bucket, signingKey) {
   const body = await request.text();
   if (await digest(body) !== hash) return error('Digest mismatch', 400);
 
-  let bundle, version, expected;
+  const current = await bucket.get(currentKey);
+  const active = current && await current.json();
+  if (active?.run === producer.run && active.digest === hash) return Response.json(active);
+  if (active && active.run >= producer.run) return error('Outdated catalog', 409);
+
+  let bundle, version, tested;
   try {
-    // The upload format is independent of the catalog release counter.
-    // V1 producers sent a flat map. V2 requires the entire ten-file bundle.
+    // An older main build may still publish its nine files before cutover.
     const upload = JSON.parse(body);
     const legacy = !Object.hasOwn(upload, 'format');
-    if (!legacy && (upload.format !== 2 || Object.keys(upload).length !== 2)) throw new Error();
+    if (!legacy && (upload.format !== 2 || Object.keys(upload).length !== 3)) throw new Error();
     bundle = legacy ? upload : upload.files;
-    expected = legacy ? files.filter(name => name !== databaseFile) : files;
-    if (Object.keys(bundle).length !== expected.length ||
-      expected.some(file => typeof bundle[file] !== 'string' || !bundle[file])) throw new Error();
-    if (!legacy) bundle[databaseFile] = decodeDatabase(bundle[databaseFile]);
+    const required = legacy ? [...stylesAndScript, ...generatedFiles] : inputs;
+    if (Object.keys(bundle).length !== required.length ||
+      required.some(file => typeof bundle[file] !== 'string' || !bundle[file])) throw new Error();
+    if (legacy && active?.files[databaseFile]) return error('Cannot remove the published SQLite catalog', 409);
+    if (!legacy) {
+      tested = upload.expected;
+      if (Object.keys(tested).length !== generatedFiles.length ||
+          generatedFiles.some(name => !/^[a-f0-9]{64}$/.test(tested[name]))) throw new Error();
+      bundle[databaseFile] = decodeDatabase(bundle[databaseFile]);
+      const sources = await hashes(bundle);
+      const rendered = await sqlite.render(bundle[databaseFile], sources);
+      Object.assign(bundle, rendered);
+    }
     version = JSON.parse(bundle['supported-models.json']).catalog_version;
     for (const file of nativeFiles) {
       const feed = JSON.parse(bundle[file]);
@@ -88,14 +101,8 @@ export async function publish(request, bucket, signingKey) {
     return error('Invalid catalog snapshot', 400);
   }
 
-  const current = await bucket.get(currentKey);
-  const active = current && await current.json();
-  if (active?.run === producer.run && active.digest === hash) return Response.json(active);
-  if (active && (active.run >= producer.run || active.version > version)) return error('Outdated catalog', 409);
+  if (active && active.version > version) return error('Outdated catalog', 409);
 
-  if (active?.files[databaseFile] && !bundle[databaseFile]) {
-    return error('Cannot remove the published SQLite catalog', 409);
-  }
   const snapshot = { ...producer, version, digest: hash, files: await hashes(bundle) };
   const full = 'supported-models.json';
   if (active?.version === version && active.files[full] !== snapshot.files[full]) {
@@ -105,13 +112,16 @@ export async function publish(request, bucket, signingKey) {
     active.files[name] && active.files[name] !== snapshot.files[name])) {
     return error('Increase the catalog version before changing a native feed', 409);
   }
+  if (tested && generatedFiles.some(name => snapshot.files[name] !== tested[name])) {
+    return error('SQLite rendering differs from the tested release', 400);
+  }
   try {
     snapshot.signatures = await signNative(bundle, signingKey);
   } catch {
     return error('Catalog signing unavailable', 503);
   }
   // Stage immutable objects first. A failed or superseded run cannot expose a partial pair.
-  await Promise.all(expected.map(name => bucket.put(objectKey(snapshot.files[name], name), bundle[name])));
+  await Promise.all(Object.entries(bundle).map(([name, data]) => bucket.put(objectKey(snapshot.files[name], name), data)));
   const metadata = JSON.stringify(snapshot);
   await bucket.put(`history/${snapshot.revision}.json`, metadata);
   const onlyIf = current ? { etagMatches: current.etag } : { etagDoesNotMatch: '*' };

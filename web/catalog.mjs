@@ -27,8 +27,7 @@ systemDark.addEventListener('change', applyTheme);
 applyTheme();
 theme.hidden = false;
 
-const collation = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
-const grades = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const snapshot = document.querySelector('main.catalog').dataset.snapshot;
 const forMac = 'For This Mac';
 for (const section of document.querySelectorAll('[data-catalog-location]')) enableCatalog(section);
 
@@ -56,38 +55,14 @@ if (navigation) {
   showLocation();
 }
 
+// The Worker returns only positions in this immutable page, plus fit and
+// group information. Keep DOM elements alive across searches and reorders.
 function readRow(element, headings) {
-  const values = { Version: element.dataset.version ?? null };
-  for (const [index, cell] of [...element.cells].entries()) {
-    const heading = headings[index];
-    const value = cell.dataset.value;
-    cell.dataset.label = heading.textContent;
-    values[heading.textContent] = !value ? null : heading.dataset.sortType === 'number' ? Number(value)
-      : heading.dataset.sortType === 'grade' ? grades.indexOf(value) : value;
-  }
-  const { modelId, creator, type, capabilities = '' } = element.dataset;
-  const library = element.hasAttribute('data-library');
-  const ollama = element.hasAttribute('data-ollama');
-  const searchable = [values.Model, modelId, creator, values.Provider, type, capabilities, values.Version,
-    [values.Quant, element.querySelector('[data-label="Variant"] span')?.textContent].filter(Boolean).join('_'),
-    ...Array.from(element.querySelectorAll('.guidance, .hardware-summary, .hardware-results, .model-info small'), node => node.textContent),
-    ollama ? 'Ollama' : element.querySelector('.model-info a')?.textContent,
-    element.hasAttribute('data-abliterated') ? 'abliterated' : ''].join(' ').toLowerCase();
-  return { element, values, creator, type, library, ollama, searchable,
-    family: creator.trim().toLowerCase(), capabilities: capabilities.split(', ') };
-}
-
-function compareRows(column, direction) {
-  return (a, b) => {
-    const left = a.values[column];
-    const right = b.values[column];
-    if (left === null || right === null) {
-      if (left !== right) return left === null ? 1 : -1;
-    } else {
-      const order = typeof left === 'number' ? left - right : collation.compare(left, right);
-      if (order) return direction * order;
-    }
-    return collation.compare(a.values.Model, b.values.Model);
+  for (const [index, cell] of [...element.cells].entries()) cell.dataset.label = headings[index].textContent;
+  const { row, creator, version } = element.dataset;
+  return {
+    n: Number(row), element, creator, version, family: creator.trim().toLowerCase(),
+    name: element.cells[0].dataset.value, fit: element.querySelector('.fit'),
   };
 }
 
@@ -131,6 +106,14 @@ function enableCatalog(section) {
   const headings = [...table.tHead.rows[0].cells];
   const body = table.tBodies[0];
   const rows = [...body.rows].map(element => readRow(element, headings));
+  const byNumber = new Map(rows.map(row => [row.n, row]));
+  const initial = section.dataset.initial.split(',').filter(Boolean).map(n => [Number(n), 0, null]);
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.hidden = true;
+  status.after(retry);
+  let pending, timer, last;
+  const defaults = local ? 'Score' : 'Released';
   const outline = local ? localOutline(section, rows, applyFilters) : null;
   const show = local ? outline.show : batchedRows(body);
   const sortMenu = form.querySelector('.sort-menu') ?? document.createElement('select');
@@ -159,7 +142,6 @@ function enableCatalog(section) {
       reverse.setAttribute('aria-label', `Sort ${name} ${order > 0 ? 'descending' : 'ascending'}`);
       outline.saveSort(name, order);
     }
-    if (name !== forMac) rows.sort(compareRows(name, order));
     applyFilters();
   }
   function choose(name) {
@@ -180,10 +162,12 @@ function enableCatalog(section) {
   });
   form.querySelector('.reverse')?.addEventListener('click', () => sort(column, -direction));
 
-  function applyFilters({ keepScroll = false } = {}) {
+  function applyFilters({ keepScroll = false, debounce = false, shuffle = null } = {}) {
+    clearTimeout(timer);
+    pending?.abort();
+    pending = undefined;
     const data = new FormData(form);
     const filters = Object.fromEntries(data);
-    const query = filters.query.toLowerCase().trim();
     if (local) {
       outline.updateFilters(filters, column);
       if (column === forMac && !filters.ram) return sort('Score', -1);
@@ -196,30 +180,92 @@ function enableCatalog(section) {
     // Both the local checkboxes and the remote single-choice menu use this name.
     required.push(...data.getAll('capability').filter(Boolean));
     clear.hidden = !required.length && !Object.values(filters).some(Boolean);
-    const results = rows.filter(row => row.searchable.includes(query)
-      && row.element.hasAttribute('data-archived') === Boolean(filters.archive)
-      && required.every(tag => row.capabilities.includes(tag))
-      && (!filters.creator || filters.creator === (local ? row.family : row.creator))
-      && (!filters.type || filters.type === row.type)
-      && (!filters.provider || filters.provider === row.values.Provider)
-      && (filters.source !== 'Local' || !row.library)
-      && (filters.source !== 'Ollama' || row.ollama)
-      && (!filters.memory || (row.values['Est. RAM'] !== null && row.values['Est. RAM'] <= Number(filters.memory)))
-      && (!filters.hardware || !row.element.hasAttribute('data-metal'))
-      && (!filters.runnable || row.fits)
-      && (!filters.abliterated || row.element.hasAttribute('data-abliterated')));
-    show(results, filters, column, keepScroll);
-    const matches = results.length;
-    status.classList.toggle('empty', !matches);
-    status.textContent = local || matches
-      ? `${matches} ${filters.archive ? 'archived ' : ''}${matches === 1 ? 'model' : 'models'}`
-      : 'No models match your filters.';
-    table.parentElement.hidden = matches === 0;
+    const request = {
+      snapshot, area: section.id, column, direction, required, query: filters.query.trim(),
+      type: filters.type, creator: filters.creator, provider: filters.provider, source: filters.source,
+      memory: filters.memory ? Number(filters.memory) : null, ram: Number(filters.ram || 0),
+      cpu: filters.hardware === 'cpu', abliterated: !!filters.abliterated, archive: filters.archive,
+      runnable: filters.runnable, grouped: outline?.grouped(), shuffle,
+      collapsed: shuffle === null ? undefined : outline?.collapsed(),
+    };
+    const key = JSON.stringify(request);
+    const ordinary = column === defaults && direction === -1 && !request.grouped && !request.query
+      && !request.type && !request.creator && !request.provider && request.memory === null && !request.ram
+      && !request.cpu && !request.abliterated && !request.archive && !required.length
+      && (form.elements.source ? request.source === 'Local' : true);
+    const busy = active => section.setAttribute('aria-busy', String(active));
+    retry.hidden = true;
+
+    function display(result) {
+      if (shuffle !== null) {
+        if (result.rows.length) outline.pick(byNumber.get(result.rows[0][0]));
+        return;
+      }
+      const results = result.rows.map(([n, state, familySize]) => {
+        const row = byNumber.get(n);
+        if (!row) throw new Error('Unknown catalog row');
+        if (request.grouped && !(Number.isInteger(familySize) && familySize > 0)) throw new Error('Invalid group');
+        row.familySize = familySize;
+        if (local) updateFit(row, request.ram, state, result);
+        return row;
+      });
+      show(results, filters, column, keepScroll, result);
+      const matches = result.total;
+      status.classList.toggle('empty', !matches);
+      status.textContent = local || matches
+        ? `${matches} ${filters.archive ? 'archived ' : ''}${matches === 1 ? 'model' : 'models'}`
+        : 'No models match your filters.';
+      table.parentElement.hidden = matches === 0;
+      last = { key, result };
+    }
+
+    // Default results are the Worker’s SQL projection embedded in the page.
+    // Expanding and collapsing a family reuses the last ordered result.
+    if (shuffle === null && (ordinary || last?.key === key)) {
+      display(ordinary ? { rows: initial, total: initial.length, picks: 0 } : last.result);
+      busy(false);
+      return;
+    }
+    // A returning visitor may have a saved sort or family layout. Keep the
+    // embedded default list navigable until that first request succeeds.
+    if (!last && form.hidden) {
+      show(initial.map(([n]) => byNumber.get(n)), {}, defaults, true, { initial: true });
+    }
+    busy(true);
+    const controller = pending = new AbortController();
+    async function run() {
+      let changed = false;
+      try {
+        const response = await fetch('/catalog/query', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key, credentials: 'omit',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+        });
+        changed = response.status === 409 || (response.ok && response.headers.get('X-Catalog-Database') !== snapshot);
+        if (!response.ok || changed) throw new Error('Catalog query failed');
+        const result = await response.json();
+        if (pending === controller) display(result);
+      } catch {
+        if (pending !== controller) return;
+        // Keep the last good rows and disclosure when offline. An open tab
+        // must never apply positions from a newer release to the old table.
+        status.textContent = changed ? 'A new catalog is available.' : 'Could not update the list.';
+        retry.textContent = changed ? 'Reload catalog' : 'Try again';
+        retry.onclick = () => changed ? location.reload() : applyFilters({ shuffle });
+        retry.hidden = false;
+      } finally {
+        if (pending === controller) {
+          pending = undefined;
+          busy(false);
+        }
+      }
+    }
+    if (debounce) timer = setTimeout(run, 100);
+    else run();
   }
 
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', event => {
-    if (event.target !== sortMenu) applyFilters();
+    if (event.target !== sortMenu) applyFilters({ debounce: ['query', 'memory'].includes(event.target.name) });
   });
   // The reset event fires before the browser restores the controls.
   form.addEventListener('reset', () => requestAnimationFrame(() => {
@@ -233,7 +279,7 @@ function enableCatalog(section) {
   if (saved && (saved.name === 'Version' || headings.some(heading => heading.textContent === saved.name))
       && [1, -1].includes(saved.order)) {
     sort(saved.name, saved.order);
-  } else sort(local ? 'Score' : 'Released', -1);
+  } else sort(defaults, -1);
   form.hidden = false;
 }
 
@@ -258,44 +304,18 @@ function batchedRows(body) {
   };
 }
 
-// Same reserves as LocalModelHardware with installed RAM as the only input.
-// Never infer available memory, installed weights or a tested chip in a browser.
-function modelBudget(ram, metal) {
-  return Math.min(ram * 0.75, ram - (metal ? 4 : 2));
-}
-
-function updateFit(row, ram) {
-  const { element, values } = row;
-  const recommended = values['Mac RAM'];
-  if (!recommended) return;
-  const budget = modelBudget(ram, element.hasAttribute('data-metal'));
+// Fit classifications and both budgets come from the same SQL query that
+// filters runnable models and ranks the recommendations.
+function updateFit(row, ram, state, result) {
+  const cell = row.fit;
+  if (!cell?.dataset.value) return;
+  const recommended = Number(cell.dataset.value);
   const label = `${recommended.toLocaleString('en-US')} GB rec.`;
-  const fit = !ram || ram < recommended ? label
-    : Number(element.dataset.resident) >= budget ? 'Low memory'
-    : values['Est. RAM'] >= budget ? 'Less context' : 'Likely fits';
-  row.fits = fit === 'Likely fits';
-  const cell = element.querySelector('.fit');
-  cell.textContent = fit;
+  const budget = row.element.hasAttribute('data-metal') ? result.metal : result.cpu;
+  const text = [label, 'Low memory', 'Less context', 'Likely fits'][state];
+  if (cell.textContent !== text) cell.textContent = text;
   cell.title = ram ? `${label} · Estimated budget of ${budget} GiB on a ${ram} GB Mac` : 'Recommended Mac memory';
-  cell.classList.toggle('caution', !!ram && !row.fits);
-}
-
-// Filter first, then promote up to three distinct families. Untested files
-// rank between two and one passed checks, just as in LocalModelDiscovery.
-function recommendations(rows) {
-  const evidence = row => row.element.dataset.checks == null ? 3 : Number(row.element.dataset.checks) * 2;
-  const newest = compareRows('Released', -1);
-  rows.sort((a, b) => Number(!!b.fits) - Number(!!a.fits) || evidence(b) - evidence(a) || newest(a, b));
-  const families = new Set();
-  const picks = [], rest = [];
-  for (const row of rows) {
-    if (picks.length < 3 && row.fits && evidence(row) === 6 && !families.has(row.family)
-        && !row.capabilities.includes('Unverified chat') && !row.element.hasAttribute('data-archived')) {
-      picks.push(row);
-      families.add(row.family);
-    } else rest.push(row);
-  }
-  return { picks, rest };
+  cell.classList.toggle('caution', !!ram && state !== 3);
 }
 
 // Reserve space for model names first. Keep the chosen sort visible before
@@ -390,7 +410,7 @@ function localOutline(section, rows, applyFilters) {
     button.type = 'button';
     button.setAttribute('aria-expanded', 'false');
     const badges = [...wrapper.querySelectorAll('.model-type, .verified, .verification')];
-    button.setAttribute('aria-label', [row.values.Model, ...badges.map(node => node.textContent)].join(', '));
+    button.setAttribute('aria-label', [row.name, ...badges.map(node => node.textContent)].join(', '));
     button.append(...wrapper.querySelector('summary').children);
     row.metrics = button.querySelector('.compact-metrics');
     row.defaultMetrics = row.metrics.textContent;
@@ -471,8 +491,7 @@ function localOutline(section, rows, applyFilters) {
     }
   });
   shuffle.addEventListener('click', () => {
-    const alternatives = visible.filter(row => row !== selected);
-    if (alternatives.length) select(alternatives[Math.floor(Math.random() * alternatives.length)], true);
+    if (section.getAttribute('aria-busy') !== 'true') applyFilters({ shuffle: selected?.n ?? -1 });
   });
 
   for (const button of layouts) {
@@ -503,26 +522,9 @@ function localOutline(section, rows, applyFilters) {
     });
   }
 
-  let lastRam, lastColumn;
   function updateFilters(filters, column) {
     const ram = Number(filters.ram);
-    if (ram !== lastRam || column !== lastColumn) {
-      // A phone keeps both rankings visible. Put the sorted value alongside the
-      // compact metrics when it would otherwise be hidden until expansion.
-      const label = column === forMac ? 'Mac RAM' : column;
-      const additional = ['Family', 'Size', 'Active', 'Context', 'Released', 'Mac RAM'].includes(label);
-      for (const row of rows) {
-        if (ram !== lastRam) updateFit(row, ram);
-        const value = label === 'Version' ? row.values.Version
-          : additional ? row.element.querySelector(`[data-label="${label}"]`).textContent : null;
-        row.metrics.textContent = [value && `${label} ${value}`, row.defaultMetrics].filter(Boolean).join(' · ');
-      }
-      lastRam = ram;
-      lastColumn = column;
-      budget.hidden = !ram;
-      budget.textContent = ram ? `Up to ${modelBudget(ram, true)} GiB for Metal models` : '';
-      form.querySelector('.sort-menu').options[0].disabled = !ram;
-    }
+    form.querySelector('.sort-menu').options[0].disabled = !ram;
     // The native Ollama view mixes managed files with reference listings.
     // Clear filters that only apply to managed downloads when entering it.
     const ollama = filters.source === 'Ollama';
@@ -563,7 +565,7 @@ function localOutline(section, rows, applyFilters) {
         else collapsed.add(family);
         persist();
         applyFilters({ keepScroll: true });
-        groupButtons.get(family).focus({ preventScroll: true });
+        groupButtons.get(family)?.focus({ preventScroll: true });
       });
       groupButtons.set(family, text);
       const only = document.createElement('button');
@@ -579,12 +581,21 @@ function localOutline(section, rows, applyFilters) {
   }
 
   const groupButtons = new Map();
-  function show(results, filters, column, keepScroll) {
+  function show(results, filters, column, keepScroll, result) {
+    budget.hidden = !filters.ram;
+    budget.textContent = filters.ram ? `Up to ${result.metal} GiB for Metal models` : '';
+    const label = column === forMac ? 'Mac RAM' : column;
+    const additional = ['Family', 'Size', 'Active', 'Context', 'Released', 'Mac RAM'].includes(label);
+    for (const row of results) {
+      const value = label === 'Version' ? row.version
+        : additional ? row.element.querySelector(`[data-label="${label}"]`).textContent : null;
+      row.metrics.textContent = [value && `${label} ${value}`, row.defaultMetrics].filter(Boolean).join(' · ');
+    }
     if (!keepScroll && !form.hidden && !section.hidden) {
       const top = section.getBoundingClientRect().top;
       if (top < 0) window.scrollBy({ top, behavior: 'instant' });
     }
-    const grouped = layout === 'families' && !filters.creator;
+    const grouped = !result.initial && layout === 'families' && !filters.creator;
     expandAll.hidden = !grouped || !collapsed.size;
     empty.hidden = results.length > 0;
     table.classList.toggle('grouped', grouped);
@@ -595,19 +606,18 @@ function localOutline(section, rows, applyFilters) {
       visible.push(...items);
       for (const row of items) fragment.append(row.element);
     }
-    if (column === forMac) {
-      const { picks, rest } = recommendations(results);
-      if (picks.length && layout === 'list' && !filters.query.trim() && !filters.creator && !filters.archive) {
-        fragment.append(heading(`Picks for ${filters.ram} GB`, 'Passed all 3 chat checks'));
-        append(picks);
-        if (rest.length) fragment.append(heading('More models', rest.length));
-        results = rest;
-      } else results = picks.concat(rest);
+    if (result.picks && layout === 'list' && !filters.query.trim() && !filters.creator && !filters.archive) {
+      fragment.append(heading(`Picks for ${filters.ram} GB`, 'Passed all 3 chat checks'));
+      append(results.slice(0, result.picks));
+      results = results.slice(result.picks);
+      if (results.length) fragment.append(heading('More models', results.length));
     }
     if (grouped) {
-      for (const [family, items] of Map.groupBy(results, row => row.family)) {
-        fragment.append(heading(items[0].creator, items.length, family));
-        if (!collapsed.has(family)) append(items);
+      for (let i = 0; i < results.length;) {
+        const { family, creator, familySize } = results[i];
+        fragment.append(heading(creator, familySize, family));
+        if (!collapsed.has(family)) append(results.slice(i, i + familySize));
+        i += familySize;
       }
     } else append(results);
     body.replaceChildren(fragment);
@@ -616,6 +626,9 @@ function localOutline(section, rows, applyFilters) {
 
   return {
     show, updateFilters, sort,
+    grouped: () => layout === 'families' && !families.value,
+    collapsed: () => [...collapsed],
+    pick: row => { if (visible.includes(row)) select(row, true); },
     saveSort(name, order) {
       sort = { name, order };
       resize();

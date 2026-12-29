@@ -3,7 +3,9 @@ export const stylesAndScript = ['catalog.css', 'catalog.mjs', 'hancho-catalog.cs
 export const nativeFiles = ['fritz-v1.json', 'hancho-v1.json'];
 export const databaseFile = 'catalog-v2.sqlite';
 export const signedFiles = [...nativeFiles, databaseFile];
-export const files = [...stylesAndScript, 'fritz.html', 'hancho.html', 'supported-models.json', 'models.json', ...signedFiles];
+export const generatedFiles = ['fritz.html', 'hancho.html', 'supported-models.json', 'models.json', ...nativeFiles];
+export const inputs = [...stylesAndScript, databaseFile];
+export const files = [...inputs, ...generatedFiles];
 export const currentKey = 'current.json';
 export const publishURL = 'https://getfritz.app/catalog/_publish';
 

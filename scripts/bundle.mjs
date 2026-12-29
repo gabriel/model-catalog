@@ -1,7 +1,8 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { database } from './database.mjs';
-import { databaseFile, files } from '../worker/snapshot.mjs';
+import { databaseFile, files, generatedFiles, stylesAndScript } from '../worker/snapshot.mjs';
 
 const path = name => new URL(`../dist/${name}`, import.meta.url);
 
@@ -24,11 +25,13 @@ export function readBundle() {
   return bundle;
 }
 
-// Only the authenticated upload uses base64. Storage, digests, signatures,
-// ETags and downloads use the original SQLite bytes.
+// The Worker renders the six release candidates from SQLite. Bind their
+// tested hashes to the upload without sending any HTML or JSON documents.
 export function encodeBundle(bundle) {
-  return JSON.stringify({
-    format: 2,
-    files: { ...bundle, [databaseFile]: bundle[databaseFile]?.toString('base64') },
-  });
+  const files = Object.fromEntries(stylesAndScript.map(name => [name, bundle[name]]));
+  files[databaseFile] = bundle[databaseFile]?.toString('base64');
+  const expected = Object.fromEntries(generatedFiles.map(name => [
+    name, typeof bundle[name] === 'string' ? createHash('sha256').update(bundle[name]).digest('hex') : null,
+  ]));
+  return JSON.stringify({ format: 2, files, expected });
 }

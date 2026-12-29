@@ -1,23 +1,38 @@
 import v1 from '../native-v1.json' with { type: 'json' };
 
-// Apply the first updating clients' constraints only to their v1 feeds.
-// Older clients only read the single-file list.
-export function nativeFeeds(catalog, chat, formats = v1) {
-  const included = pin => !formats.excluded_model_ids.includes(pin.id);
-  const eligible = catalog.local_chat.models.filter(pin => included(pin)
-    && formats.architectures.includes(pin.architecture));
-  const supported = pin => formats.quantizations.includes(pin.quantization?.replace(/^UD-/, ''));
-  const models = eligible.filter(pin => !pin.shards && supported(pin));
-  const split_models = eligible.filter(pin => pin.shards?.length === 2
-    && (supported(pin) || formats.split_quantizations.includes(pin.quantization)));
-  const ids = new Set(models.map(pin => pin.id));
-  const splitIDs = new Set(split_models.map(pin => pin.id));
-  const decisions = catalog.local_decision.models.filter(pin => included(pin)
-    && ['ollaya', 'bosun', 'pplx'].includes(pin.engine ?? 'ollaya'));
-  const fritz = { ...catalog, native_schema: 1, native_feed: 'fritz',
-    local_chat: { ...catalog.local_chat, models, split_models },
-    local_decision: { ...catalog.local_decision, models: decisions } };
+// This policy belongs to the first updating clients. It never limits the
+// records stored in the database, displayed on the sites or offered in v2.
+export function nativeFeeds(db, catalog, chat, formats = v1) {
+  const eligible = db.all(`
+    WITH compatible AS (
+      SELECT model_id, quantization,
+             CASE WHEN quantization GLOB 'UD-*' THEN substr(quantization,4) ELSE quantization END AS base
+      FROM chat_models
+      WHERE architecture IN (SELECT value FROM json_each($policy,'$.architectures'))
+    )
+    SELECT l.id, l.task, d.file_count, coalesce(card.hancho, 0) AS hancho
+    FROM local_models l JOIN downloads d ON d.id=l.id
+    LEFT JOIN compatible c ON c.model_id=l.id
+    LEFT JOIN decision_models m ON m.model_id=l.id
+    LEFT JOIN cards card ON card.kind='pin' AND card.id=l.id
+    WHERE l.id NOT IN (SELECT value FROM json_each($policy,'$.excluded_model_ids'))
+      AND (m.engine IN ('ollaya','bosun','pplx')
+        OR (d.file_count IN (1,2) AND c.base IN (SELECT value FROM json_each($policy,'$.quantizations')))
+        OR (d.file_count=2 AND c.quantization IN (SELECT value FROM json_each($policy,'$.split_quantizations'))))
+    ORDER BY l.rowid`, { $policy: JSON.stringify(formats) });
+  const byId = models => new Map(models.map(pin => [pin.id, pin]));
+  const pins = byId([...catalog.local_chat.models, ...catalog.local_decision.models]);
+  const ggufs = byId(chat);
+  const local = { ...catalog.local_chat, models: [], split_models: [] };
+  const decisions = { ...catalog.local_decision, models: [] };
   const hancho = { native_schema: 1, native_feed: 'hancho', catalog_version: catalog.catalog_version,
-    models: chat.filter(pin => ids.has(pin.id)), split_models: chat.filter(pin => splitIDs.has(pin.id)) };
+    models: [], split_models: [] };
+  for (const row of eligible) {
+    const group = row.task === 'decision' ? decisions : local;
+    const key = row.task === 'chat' && row.file_count === 2 ? 'split_models' : 'models';
+    group[key].push(pins.get(row.id));
+    if (row.hancho) hancho[key].push(ggufs.get(row.id));
+  }
+  const fritz = { ...catalog, native_schema: 1, native_feed: 'fritz', local_chat: local, local_decision: decisions };
   return { fritz, hancho };
 }

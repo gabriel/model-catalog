@@ -1,33 +1,35 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { exportJWK, generateKeyPair, SignJWT } from 'jose';
+import { signing, signingSecret, issuer, jwk, revision, release } from '../scripts/test-release.mjs';
 import { getPlatformProxy } from 'wrangler';
-import worker from './index.mjs';
-import { currentKey, databaseFile, digest, publishURL } from './snapshot.mjs';
+import worker from '../scripts/test-worker.mjs';
+import { currentKey, databaseFile, digest, hashes, publishURL } from './snapshot.mjs';
 import { encodeBundle, readBundle } from '../scripts/bundle.mjs';
+import { openNodeSite, site } from '../web/render.mjs';
+import { readFileSync } from 'node:fs';
+import { testCatalog } from '../scripts/test-catalog.mjs';
 
 const original = readBundle();
-const signing = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']);
-const signingSecret = Buffer.from(await crypto.subtle.exportKey('pkcs8', signing.privateKey)).toString('base64');
-const issuer = 'https://token.actions.githubusercontent.com';
-const { publicKey, privateKey } = await generateKeyPair('RS256');
-const jwk = { ...await exportJWK(publicKey), kid: 'ci', alg: 'RS256' };
-const revision = 'a'.repeat(40);
-const claims = {
-  repository: 'gabriel/model-catalog', repository_id: '1512028762', repository_owner_id: '2669',
-  ref: 'refs/heads/main', event_name: 'push', run_number: '4', sha: revision, workflow_sha: revision,
-  workflow_ref: 'gabriel/model-catalog/.github/workflows/catalog.yml@refs/heads/main',
-};
 
-async function release(bundle, overrides = {}, signedBody = bundle, encode = encodeBundle) {
-  const body = encode(bundle);
-  const hash = await digest(encode(signedBody));
-  const token = await new SignJWT({ ...claims, ...overrides }).setProtectedHeader({ alg: 'RS256', kid: 'ci' })
-    .setIssuer(issuer).setAudience(`${publishURL}#${hash}`).setIssuedAt().setExpirationTime('2m').sign(privateKey);
-  return new Request(publishURL, { method: 'PUT', body, headers: {
-    Authorization: `Bearer ${token}`, 'Content-Length': String(Buffer.byteLength(body)), 'X-Catalog-Digest': hash,
-  } });
+async function changedRelease(t, increment) {
+  const path = testCatalog(t, db => {
+    db.exec("UPDATE local_models SET name='Updated test model' WHERE id='qwen4-35b-a3b-iq3_xxs'");
+    if (increment) db.exec('UPDATE catalog SET catalog_version=catalog_version+1');
+  });
+  const bundle = { ...original, [databaseFile]: readFileSync(path) };
+  const updated = openNodeSite(path);
+  try {
+    return { ...bundle, ...updated.render(await hashes(bundle)) };
+  } finally { updated.close(); }
 }
+
+test('v2 only uploads SQLite, the browser assets and expected output hashes', () => {
+  const { files, expected } = JSON.parse(encodeBundle(original));
+  assert.deepEqual(Object.keys(files).sort(), ['catalog-v2.sqlite','catalog.css','catalog.mjs','hancho-catalog.css']);
+  assert.deepEqual(Buffer.from(files[databaseFile], 'base64'), original[databaseFile]);
+  assert.deepEqual(Object.keys(expected).sort(), ['fritz-v1.json','fritz.html','hancho-v1.json','hancho.html','models.json','supported-models.json']);
+  for (const hash of Object.values(expected)) assert.match(hash, /^[a-f0-9]{64}$/);
+});
 
 async function store(t) {
   const { env, dispose } = await getPlatformProxy({ persist: false, remoteBindings: false });
@@ -83,10 +85,12 @@ test('both sites switch together, retain old assets and survive interrupted or s
   const initial = await first.json();
   assert.equal((await publish(original)).status, 200);
   const next = { ...original, 'catalog.css': '/* next */' };
+  Object.assign(next, site.render(await hashes(next)));
   const newRevision = 'b'.repeat(40);
   const update = { run_number: '5', sha: newRevision, workflow_sha: newRevision };
   const stale = { ...original, 'supported-models.json': original['supported-models.json'].replace('Apple M2 Pro', 'Other Mac') };
-  assert.equal((await publish(stale, update)).status, 409);
+  assert.equal((await publish(stale, update)).status, 400);
+  assert.equal((await publish(await changedRelease(t, false), update)).status, 409);
   const put = env.CATALOG.put.bind(env.CATALOG);
   const failing = { ...env, CATALOG: {
     get: env.CATALOG.get.bind(env.CATALOG),
@@ -107,8 +111,8 @@ test('both sites switch together, retain old assets and survive interrupted or s
   ]) {
     const response = await get(path);
     assert.equal(response.headers.get('X-Catalog-Revision'), newRevision);
-    assert.equal(await response.text(), original[file]);
-    assert.equal(response.headers.get('etag'), `"${await digest(original[file])}"`);
+    assert.equal(await response.text(), next[file]);
+    assert.equal(response.headers.get('etag'), `"${await digest(next[file])}"`);
     assert.equal((await get(path, { method: 'POST' })).status, 405);
   }
   assert.equal(await (await get('hancho.app/catalog.css')).text(), next['catalog.css']);
@@ -180,7 +184,7 @@ test('both sites serve identical signed SQLite bytes and reject an incomplete da
   const changed = Buffer.from(bytes);
   changed[changed.length - 1] ^= 1;
   assert.ok(!await crypto.subtle.verify('Ed25519', signing.publicKey, signature, changed));
-  assert.equal((await publish({ ...original, [databaseFile]: changed }, { run_number: '5' })).status, 409);
+  assert.equal((await publish({ ...original, [databaseFile]: changed }, { run_number: '5' })).status, 400);
   delete snapshot.signatures[databaseFile];
   await env.CATALOG.put(currentKey, JSON.stringify(snapshot));
   const unsigned = await worker.fetch(new Request('https://hancho.app/catalog/v2.sqlite'), env);
@@ -217,4 +221,26 @@ test('the Worker can serve a v1-only release during the rollout', async t => {
   const retained = await get('v2.sqlite');
   assert.equal(retained.status, 200);
   assert.equal(retained.headers.get('X-Catalog-Version'), String(version));
+});
+
+test('a new release replaces the cached SQLite index and stale tabs cannot apply new positions', async t => {
+  const env = await store(t);
+  const first = await (await worker.fetch(await release(original), env)).json();
+  const query = async (host, snapshot) => worker.fetch(new Request(`https://${host}/catalog/query`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ snapshot: snapshot.files[databaseFile], area: 'local', column: 'Model',
+      direction: 1, query: 'Updated test model' }),
+  }), env);
+  assert.equal((await (await query('hancho.app', first)).json()).total, 0);
+  const updated = await changedRelease(t, true);
+  const next = await (await worker.fetch(await release(updated, { run_number: '5' }), env)).json();
+  assert.equal(next.version, first.version + 1);
+  for (const host of ['hancho.app', 'getfritz.app']) {
+    assert.equal((await query(host, first)).status, 409);
+    const response = await query(host, next);
+    assert.equal(response.headers.get('X-Catalog-Database'), next.files[databaseFile]);
+    assert.equal((await response.json()).total, 1);
+    const page = await worker.fetch(new Request(`https://${host}/catalog`), env);
+    assert.ok((await page.text()).includes('Updated test model'));
+  }
 });

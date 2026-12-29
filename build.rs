@@ -35,6 +35,8 @@ fn main() {
         return;
     }
     let source: Value = serde_json::from_str(&legacy).unwrap();
+    println!("cargo:rerun-if-changed=src/chat-fields.json");
+    let fields: Vec<&str> = serde_json::from_str(include_str!("src/chat-fields.json")).unwrap();
     let mut ids = HashSet::new();
     let mut pins = Vec::new();
     for model in source["local_chat"]["models"].as_array().unwrap() {
@@ -54,37 +56,7 @@ fn main() {
             assert!(value.len() == length && value.bytes().all(|c| c.is_ascii_hexdigit()));
         }
         let mut pin = json!({"context": model["limit"]["context"]});
-        for key in [
-            "id",
-            "name",
-            "display_name",
-            "family",
-            "model_specs",
-            "quantization",
-            "file",
-            "memory_gb",
-            "size",
-            "architecture",
-            "disable_thinking",
-            "sha256",
-            "repository",
-            "revision",
-            "source_file",
-            "shards",
-            "description",
-            "release_date",
-            "kv_cache_estimate",
-            "disk_backed_weight_bytes",
-            "abliterated",
-            "archived",
-            "capabilities",
-            "capability_tests",
-            "runtime_verified",
-            "hardware_verifications",
-            "local_evaluation",
-            "quantized_kv_cache_recommended_through_gb",
-            "reasoning_options",
-        ] {
+        for &key in &fields {
             if let Some(value) = model.get(key) {
                 pin[key] = value.clone();
             }

@@ -75,6 +75,12 @@ ORDER BY p.id, v.model_id;
 
 Provider tests have no global app requirement. Hancho can supply local runtime evidence when the specified checks run. Hardware measurements on their own establish neither a runtime pass nor remote tool support.
 
+## How the websites use the file
+
+Fritz and Hancho use this same SQLite file on Cloudflare. The [website index](../web/index.sql) joins provider routes and prices, resolves managed downloads against Ollama listings, and computes scores from benchmark runs and test evidence. It lives in temporary memory. Site-specific visibility, comparison rules and [v1 compatibility policy](../web/native.mjs) stay out of the distributed database.
+
+The [query code](../web/query.mjs) shows how the sites filter, sort, group families and rank recommendations. SQLite orders missing values last in both directions. A published zero price remains distinct from an unknown price. The Worker returns positions scoped to one snapshot. A client that needs stable identity should use a local model ID or the pair of provider ID and remote model ID. See [serving the sites](publishing.md#serving-the-sites) for request and caching details.
+
 ## Migrating a client
 
 The Swift resource `ModelCatalog.json` and the Node subpath `@gabriel/model-catalog/catalog.json` are removed in package 0.2. Before changing the pinned package revision, update any tests or scripts that open either path. Use the SQLite file directly, or use `import { catalog } from '@gabriel/model-catalog'` in Node while transitioning. The public JSON URLs and signed native v1 feeds remain available.

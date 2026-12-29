@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import worker from '../worker/index.mjs';
+import worker from '../scripts/test-worker.mjs';
 import { encodeBundle, readBundle } from '../scripts/bundle.mjs';
 import { hashes, currentKey, digest, objectKey } from '../worker/snapshot.mjs';
 

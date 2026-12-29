@@ -13,7 +13,31 @@ const routes = {
   'hancho.app': { catalog: 'hancho.html', 'models.json': 'models.json', 'hancho-catalog.css': 'hancho-catalog.css', 'catalog/native-v1.json': 'hancho-v1.json' },
   'fritz.rel.me': { 'supported-models.json': 'supported-models.json' },
 };
-async function check() {
+async function checkQueries(request, origin, file, revision) {
+  const snapshot = await digest(bundle[databaseFile]);
+  const sections = [...bundle[file].matchAll(/<section id="(local|remote)" data-catalog-location data-initial="([\d,]*)"/g)];
+  assert.equal(sections.length, file === 'hancho.html' ? 1 : 2);
+  for (const [, area, initial] of sections) {
+    const body = {
+      snapshot, area, column: area === 'local' ? 'Score' : 'Released', direction: -1,
+      source: area === 'local' && file === 'fritz.html' ? 'Local' : '',
+    };
+    const response = await request(origin + '/catalog/query', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin },
+      body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(15000),
+    });
+    assert.equal(response.status, 200, origin);
+    assert.equal(response.headers.get('X-Catalog-Version'), version, origin);
+    assert.equal(response.headers.get('X-Catalog-Revision'), revision, origin);
+    assert.equal(response.headers.get('X-Catalog-Database'), snapshot, origin);
+    assert.match(response.headers.get('Cache-Control'), /\bno-store\b/);
+    const { rows, total } = await response.json();
+    assert.equal(rows.length, total);
+    assert.equal(rows.map(([n]) => n).join(','), initial, origin + ' ' + area);
+  }
+}
+
+export async function check(request = fetch, key = publicKey, sha = process.env.GITHUB_SHA) {
   const revisions = new Set();
   for (const [domain, paths] of Object.entries(routes)) {
     const assets = paths.catalog ? {
@@ -26,7 +50,7 @@ async function check() {
       url.searchParams.set('check', process.env.GITHUB_SHA ?? String(Date.now()));
       const html = file.endsWith('.html');
       const headers = html ? { Accept: 'text/html,application/xhtml+xml', 'Accept-Encoding': 'gzip' } : {};
-      const response = await fetch(url, { headers, redirect: 'error', signal: AbortSignal.timeout(15000) });
+      const response = await request(url.href, { headers, redirect: 'error', signal: AbortSignal.timeout(15000) });
       assert.equal(response.status, 200, url.href);
       if (html) {
         assert.match(response.headers.get('Cache-Control') ?? '', /\bno-transform\b/, url.href);
@@ -35,17 +59,18 @@ async function check() {
       assert.equal(response.headers.get('X-Catalog-Version'), version, url.href);
       const revision = response.headers.get('X-Catalog-Revision');
       assert.match(revision, /^[0-9a-f]{40}$/, url.href);
-      if (process.env.GITHUB_SHA) assert.equal(revision, process.env.GITHUB_SHA, url.href);
+      if (sha) assert.equal(revision, sha, url.href);
       revisions.add(revision);
       const bytes = await response.arrayBuffer();
       assert.equal(await digest(bytes), hash, url.href);
+      if (html) await checkQueries(request, url.origin, file, revision);
       if (file === databaseFile) assert.equal(response.headers.get('Content-Type'), 'application/vnd.sqlite3');
       if (signedFiles.includes(file)) {
         const signature = Buffer.from(response.headers.get('X-Catalog-Signature') ?? '', 'base64');
-        assert.ok(await crypto.subtle.verify('Ed25519', publicKey, signature, bytes), url.href);
+        assert.ok(await crypto.subtle.verify('Ed25519', key, signature, bytes), url.href);
       }
       if (path.endsWith('.json') || file === databaseFile) {
-        const conditional = await fetch(url, {
+        const conditional = await request(url.href, {
           headers: { 'If-None-Match': response.headers.get('ETag') }, signal: AbortSignal.timeout(15000),
         });
         assert.equal(conditional.status, 304, url.href);
@@ -53,10 +78,10 @@ async function check() {
     }
   }
   assert.equal(revisions.size, 1, 'The two sites serve different revisions');
-  console.log(`Both catalogs, assets and feeds match version ${version} at ${[...revisions][0]}`);
+  console.log(`Both catalogs, SQLite queries, assets and feeds match version ${version} at ${[...revisions][0]}`);
 }
 
-for (let attempt = 0; ; attempt++) {
+if (import.meta.main) for (let attempt = 0; ; attempt++) {
   try {
     await check();
     break;

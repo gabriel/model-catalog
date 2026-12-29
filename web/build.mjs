@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { catalog, hanchoFeed, renderFritz, renderHancho } from './render.mjs';
+import assert from 'node:assert/strict';
+import { site } from './render.mjs';
 import { database } from '../scripts/database.mjs';
 import { hashes, databaseFile } from '../worker/snapshot.mjs';
-import { nativeFeeds } from './native.mjs';
 
 const chat = JSON.parse(execFileSync('cargo',
   ['run', '--quiet', '--locked', '--no-default-features', '--features', 'chat', '--bin', 'export-chat'],
@@ -15,14 +15,10 @@ const files = {
   'hancho-catalog.css': read('./hancho.css'),
 };
 const assets = await hashes(files);
-files['fritz.html'] = renderFritz(assets);
-files['hancho.html'] = renderHancho(chat, assets);
-files['supported-models.json'] = JSON.stringify(catalog, null, 2) + '\n';
-files['models.json'] = JSON.stringify(hanchoFeed(chat), null, 2) + '\n';
-for (const [app, feed] of Object.entries(nativeFeeds(catalog, chat))) {
-  files[`${app}-v1.json`] = JSON.stringify(feed) + '\n';
-}
+assert.deepEqual(site.chat(), chat, 'SQL results must match the Rust chat export');
+Object.assign(files, site.render(assets, chat));
+site.close();
 mkdirSync('dist', { recursive: true });
 copyFileSync(database, 'dist/' + databaseFile);
 for (const [name, value] of Object.entries(files)) writeFileSync(`dist/${name}`, value);
-console.log(`Catalog ${catalog.catalog_version} · ${chat.length} in-process models`);
+console.log(`Catalog ${site.version} · ${chat.length} in-process models`);

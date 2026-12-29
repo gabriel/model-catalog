@@ -8,9 +8,19 @@ Each v2 release has one shared SQLite database, two HTML pages, two public JSON 
 
 ## SQLite rollout
 
-Deploy the reviewed Worker **before merging the first v2 producer**. The previous Worker accepts only the original nine files. The new Worker can serve the existing pointer and accept another nine-file release until the switch. Until the first database is published, the new route returns 503 with `no-store`. The authenticated v2 upload wraps all ten files in a versioned envelope. After the database goes live, the Worker rejects any publication that would remove it, even at a higher catalog version. The [existing route patterns](../wrangler.jsonc) cover both downloads.
+Deploy the reviewed Worker **before merging the first v2 producer**. The previous Worker accepts only the original nine files. The new Worker can serve the existing pointer and accept another nine-file release until the switch. Before the first database arrives, the SQLite download and valid query requests return 503 with `no-store`. After the switch, the Worker rejects any publication that would remove SQLite, even at a higher catalog version. The [existing routes](../wrangler.jsonc) cover both hosts.
 
-The build compares [the bundled file](../Sources/ModelCatalog/catalog-v2.sqlite) byte for byte with a fresh database made from the reviewed rows. The production job checks the release artifact against the bundle and reads its schema and version before requesting an identity token. Base64 is used only inside the authenticated upload. The Worker checks the file header and page count, then hashes, signs and stores the original bytes.
+1. CI rebuilds [the bundled database](../Sources/ModelCatalog/catalog-v2.sqlite) from the reviewed rows and compares every byte. Node SQLite renders the two pages and four feeds, and Rust independently checks the Hancho selection. The tests also publish to an isolated R2 bucket with the compiled Worker.
+2. The production job checks the database against the bundle and reads its schema and version. The [v2 upload](../scripts/bundle.mjs) carries the SQLite file encoded as base64, three browser assets and the six tested output hashes. The GitHub identity binds that entire upload.
+3. The Worker checks the header, page count, SQLite integrity and foreign keys. It renders both pages and all four feeds from the database. Every output hash must match CI before the Worker signs the original SQLite bytes and native feeds and switches the release pointer.
+
+## Serving the sites
+
+Wrangler bundles [SQLite WebAssembly](../worker/index.mjs) and the reviewed SQL with the Worker. The existing private R2 bucket is the only storage binding. HTML and JSON are immutable cached results. On a cache miss the Worker can rebuild just the requested file from SQLite and serves it only if its hash matches the release.
+
+The HTML includes the initial order from SQL. Changes to sorting, search, filters, families or Mac RAM use a same-origin `POST /catalog/query`. The Worker checks the page's database digest against the active release, loads the corresponding object from R2 on a cold start and verifies its hash. It reuses a read-only database and an in-memory [website index](../web/index.sql) per warm isolate. [Queries](../web/query.mjs) use fixed sort expressions and bound values. No visitor can submit SQL. Responses contain row positions, group sizes, fit estimates and counts. Hancho only accepts the local selection.
+
+Search text and selected RAM travel in the request body without cookies. The handler does not store them. Responses use `private, no-store`. A 409 prompts the visitor to reload before applying results from a different database. If a query fails, the last usable list remains visible.
 
 ## Native signing
 
@@ -24,13 +34,13 @@ The [routes](../wrangler.jsonc) cover only catalog paths and their assets, inclu
 
 ## Verify
 
-Run `npm run build` on the deployed commit and `npm run verify:live` to compare all served files with the build and check conditional JSON and SQLite requests. The SQLite comparison uses the bytes on both domains and verifies the detached signature. The live check requests HTML as a browser would and verifies compression and the decoded bytes. HTML uses `no-transform` to keep the [Cloudflare analytics injector](https://developers.cloudflare.com/web-analytics/get-started/) from adding a script that the page's content security policy blocks.
+Run `npm run build` on the deployed commit and `npm run verify:live` to compare all served files with the build and check conditional JSON and SQLite requests. The verifier checks signed bytes on both domains, runs each site's default queries and compares their ordered results to the tested HTML. It checks browser compression and the decoded bytes. HTML uses `no-transform` to keep the [Cloudflare analytics injector](https://developers.cloudflare.com/web-analytics/get-started/) from adding a script that the page's content security policy blocks.
 
 All routes report `X-Catalog-Version` and `X-Catalog-Revision`. Check the Actions summary for the commit. A failure before the switch leaves the old release active. A failed live check after the switch requires inspecting those headers before deciding whether to roll back.
 
 ## Operate the Worker
 
-Catalog data, HTML, styles and browser scripts deploy automatically. Changes to route configuration, publisher authentication or serving code require a separate reviewed Worker deployment by a Cloudflare maintainer. Use `npm ci --ignore-scripts`, `npm test`, `npx wrangler deploy --dry-run` and `npm run deploy:worker`. Keep the existing dedicated bucket. Deploy backwards-compatible protocol changes before merging a producer that uses them. Verify both hosts after deployment.
+The workflow publishes catalog data, styles and browser scripts automatically. Changes to the HTML renderer, SQL, feed policy, routes, authentication or Worker code require a separate reviewed Worker deployment by a Cloudflare maintainer. Use `npm ci --ignore-scripts`, `npm test`, `npm run test:browser`, `npx wrangler deploy --dry-run` and `npm run deploy:worker`. Keep the existing dedicated bucket and signing secret. Deploy compatible changes before merging the producer that uses them. Verify both hosts after publication.
 
 ## Restore an earlier release
 

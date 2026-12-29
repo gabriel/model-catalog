@@ -5,7 +5,8 @@
 [Catalog v2](sqlite.md) is a shared [SQLite file](../Sources/ModelCatalog/catalog-v2.sqlite).
 It contains metadata, reviewed capabilities, download locations, checksums and test evidence.
 Model weights stay with their publishers. The [v1 query](../Sources/ModelCatalog/v1.sql)
-produces the older JSON shape for existing clients and the web renderer.
+provides compatibility metadata for existing clients and model details.
+Both websites run [catalog queries](../web/query.mjs) on the same database in a Cloudflare Worker.
 
 ## Swift and Rust
 
@@ -93,6 +94,12 @@ active counts take precedence over stored tensor counts. Examples include
 [Qwen3 Next](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct).
 
 ### Browsing and memory estimates
+
+The first page includes the default results from SQLite. The Worker handles
+search, sorting, filter combinations, grouping, shuffle and recommendations.
+The browser reuses the model details already on the page. Search text and RAM
+choices go to the same site's Worker without cookies. The site does not save
+those requests. See [serving the sites](publishing.md#serving-the-sites).
 
 The local tables open with **Score** in descending order. **Popularity**
 shows the raw all-time download count for the source repository. **Download**
@@ -200,13 +207,14 @@ cargo fmt --all --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 npm test
+npm run test:browser
 cargo run --locked --bin check-native
 CATALOG_FEED_DIR="$PWD/dist" swift test
 ```
 
 Before publishing, Rust checks the pins and Swift decodes both generated native files using the [v1 client formats](../tests/ModelCatalogTests/NativeV1CompatibilityTests.swift). Keep these checks compatible with installed apps. If a newer client needs a different enum value or field type, preserve the v1 representation and introduce a separately versioned feed.
 
-`npm test` generates `dist/` before checking both websites and the publishing Worker with local R2 storage. `npm run build` generates the files alone. CI then runs `npm run test:browser` with headless Chrome against those files, including the compact layout and keyboard navigation. The `catalog-previews` artifact contains screenshots of the catalog without the separate homepage assets. The renderer accepts the selected native pins for Hancho. Each site supplies its own branding, navigation, fonts and links. Runtime code, provider credentials, release feeds and app signing stay in the application repositories.
+`npm run build` generates `dist/` with Node SQLite and checks Hancho's selection against Rust. `npm test` builds, publishes into isolated R2 storage using Wrangler's compiled Worker, runs the release verifier and tests reconstruction with the page and feed caches removed. `npm run test:browser` uses headless Chrome against the same Worker code, covering both layouts, keyboard navigation, queries, failures and reloads. These tests do not contact the live sites. The `catalog-previews` artifact contains screenshots without the separate homepage assets. Application runtime code, provider credentials, application updates and app signing stay in the app repositories.
 
 ## Credits and license
 
