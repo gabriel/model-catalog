@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { getPlatformProxy } from 'wrangler';
 import worker from './index.mjs';
-import { currentKey, digest, publishURL } from './snapshot.mjs';
-import { readBundle } from '../scripts/bundle.mjs';
+import { currentKey, databaseFile, digest, publishURL } from './snapshot.mjs';
+import { encodeBundle, readBundle } from '../scripts/bundle.mjs';
 
 const original = readBundle();
 const signing = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']);
@@ -20,8 +20,8 @@ const claims = {
 };
 
 async function release(bundle, overrides = {}, signedBody = bundle) {
-  const body = JSON.stringify(bundle);
-  const hash = await digest(JSON.stringify(signedBody));
+  const body = encodeBundle(bundle);
+  const hash = await digest(encodeBundle(signedBody));
   const token = await new SignJWT({ ...claims, ...overrides }).setProtectedHeader({ alg: 'RS256', kid: 'ci' })
     .setIssuer(issuer).setAudience(`${publishURL}#${hash}`).setIssuedAt().setExpirationTime('2m').sign(privateKey);
   return new Request(publishURL, { method: 'PUT', body, headers: {
@@ -139,4 +139,72 @@ test('native snapshots verify independently, are app-specific and never switch w
     const cached = await worker.fetch(new Request(url, { headers: { 'If-None-Match': response.headers.get('etag') } }), env);
     assert.equal(cached.status, 304);
   }
+});
+
+test('both sites serve identical signed SQLite bytes and reject an incomplete database release', async t => {
+  const env = await store(t);
+  const publish = async (bundle, overrides) => worker.fetch(await release(bundle, overrides), env);
+  const bytes = original[databaseFile];
+  for (const invalid of [undefined, Buffer.from('not a database'), bytes.subarray(0, -1)]) {
+    assert.equal((await publish({ ...original, [databaseFile]: invalid })).status, 400);
+  }
+  for (const offset of [60, 68]) {
+    const changed = Buffer.from(bytes);
+    changed.writeUInt32BE(1, offset);
+    assert.equal((await publish({ ...original, [databaseFile]: changed })).status, 400);
+  }
+  assert.equal(await env.CATALOG.get(currentKey), null);
+  const snapshot = await (await publish(original)).json();
+  const hash = await digest(bytes);
+  assert.equal(snapshot.files[databaseFile], hash);
+  const signature = Buffer.from(snapshot.signatures[databaseFile], 'base64');
+  assert.ok(await crypto.subtle.verify('Ed25519', signing.publicKey, signature, bytes));
+  for (const host of ['getfritz.app', 'hancho.app']) {
+    const request = init => worker.fetch(new Request(`https://${host}/catalog/v2.sqlite`, init), env);
+    const response = await request();
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Content-Type'), 'application/vnd.sqlite3');
+    assert.match(response.headers.get('Content-Disposition'), /attachment; filename="catalog-v2.sqlite"/);
+    assert.equal(response.headers.get('X-Catalog-Version'), String(snapshot.version));
+    assert.equal(response.headers.get('X-Catalog-Signature'), signature.toString('base64'));
+    assert.equal(response.headers.get('ETag'), `"${hash}"`);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes);
+    const head = await request({ method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.equal(head.body, null);
+    const cached = await request({ headers: { 'If-None-Match': `"${hash}"` } });
+    assert.equal(cached.status, 304);
+    assert.equal(cached.headers.get('X-Catalog-Signature'), signature.toString('base64'));
+    assert.equal((await request({ method: 'POST' })).status, 405);
+  }
+  const changed = Buffer.from(bytes);
+  changed[changed.length - 1] ^= 1;
+  assert.ok(!await crypto.subtle.verify('Ed25519', signing.publicKey, signature, changed));
+  assert.equal((await publish({ ...original, [databaseFile]: changed }, { run_number: '5' })).status, 409);
+  delete snapshot.signatures[databaseFile];
+  await env.CATALOG.put(currentKey, JSON.stringify(snapshot));
+  const unsigned = await worker.fetch(new Request('https://hancho.app/catalog/v2.sqlite'), env);
+  assert.equal(unsigned.status, 503);
+  assert.equal(unsigned.headers.get('Cache-Control'), 'no-store');
+});
+
+test('the Worker can serve a v1-only release during the rollout', async t => {
+  const env = await store(t);
+  const legacy = { ...original };
+  delete legacy[databaseFile];
+  const version = JSON.parse(legacy['supported-models.json']).catalog_version;
+  for (const file of ['supported-models.json', 'fritz-v1.json', 'hancho-v1.json']) {
+    const feed = JSON.parse(legacy[file]);
+    feed.catalog_version = 52;
+    legacy[file] = JSON.stringify(feed);
+  }
+  for (const file of ['fritz.html', 'hancho.html']) {
+    legacy[file] = legacy[file].replace(`>Version ${version}</span>`, '>Version 52</span>');
+  }
+  assert.equal((await worker.fetch(await release(legacy), env)).status, 200);
+  const get = path => worker.fetch(new Request('https://getfritz.app/catalog/' + path), env);
+  assert.equal((await get('native-v1.json')).status, 200);
+  assert.equal((await get('v2.sqlite')).status, 503);
+  assert.equal((await worker.fetch(await release(original, { run_number: '5' }), env)).status, 200);
+  assert.equal((await get('v2.sqlite')).status, 200);
 });

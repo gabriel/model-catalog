@@ -179,34 +179,35 @@ class HubRefreshTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            path = root / "catalog.json"
-            path.write_text(json.dumps({"catalog_version": 1, "local_chat": {"models": []},
-                                        "model_info": {"providers": {}}}))
+            catalog = {"catalog_version": 1, "local_chat": {"models": []}, "model_info": {"providers": {}}}
+            source = runpy.run_path(str(SCRIPT))["catalog_source"]
             (root / "include").mkdir()
             (root / "src").mkdir()
             (root / "include/llama.h").write_text("LLAMA_FTYPE_MOSTLY_Q4_K_M = 15,")
             (root / "src/llama-arch.cpp").write_text('{ LLM_ARCH_LLAMA, "llama" }')
             main = runpy.run_path(str(SCRIPT))["main"]
-            with patch.dict(main.__globals__, CATALOG=path), patch.dict(os.environ, FRITZ_LLAMA_SOURCE=directory), \
+            with patch.object(source, "load", return_value=catalog), \
+                    patch.object(source, "refresh", side_effect=lambda updated, _: catalog.update(updated)) as save, \
+                    patch.dict(os.environ, LLAMA_CPP_SOURCE=directory), \
                     patch.object(sys, "argv", [str(SCRIPT)]), patch("urllib.request.urlopen", response):
                 main()
-                catalog = json.loads(path.read_text())
+                save.assert_called_once()
                 (model,) = catalog["local_chat"]["models"]
                 self.assertEqual(model["repository"], "publisher/large")
                 self.assertEqual(model["limit"]["context"], 16384)
                 self.assertNotIn("automatic_target", model["limit"])
                 self.assertFalse(model["runtime_verified"])
                 model["runtime_verified"] = True
-                path.write_text(json.dumps(catalog))
+                save.reset_mock()
                 main()
-                self.assertEqual(json.loads(path.read_text()), catalog)
+                save.assert_not_called()
                 with patch.object(sys, "argv", [str(SCRIPT), "--hugging-face", "publisher/large:large-Q4_K_M.gguf"]):
                     main()
-                    self.assertEqual(json.loads(path.read_text()), catalog)
+                    save.assert_not_called()
                 with patch.object(sys, "argv", [str(SCRIPT), "--hugging-face", "publisher/split"]):
                     with self.assertRaisesRegex(SystemExit, "split"):
                         main()
-                    self.assertEqual(json.loads(path.read_text()), catalog)
+                    save.assert_not_called()
 
 
 class InstalledFilesTests(unittest.TestCase):

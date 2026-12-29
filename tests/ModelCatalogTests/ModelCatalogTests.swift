@@ -1,9 +1,35 @@
 import Foundation
 import ModelCatalog
 import ModelCatalogTypes
+import SQLite3
 import XCTest
 
 final class ModelCatalogTests: XCTestCase {
+    func testSQLiteResourceIsTheReleaseCandidateAndSupportsDirectQueries() throws {
+        let url = try PinnedCatalog.databaseURL()
+        if let directory = ProcessInfo.processInfo.environment["CATALOG_FEED_DIR"] {
+            let candidate = URL(fileURLWithPath: directory).appendingPathComponent("catalog-v2.sqlite")
+            XCTAssertEqual(try Data(contentsOf: url), try Data(contentsOf: candidate))
+        }
+
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        XCTAssertEqual(sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY, nil), SQLITE_OK)
+        XCTAssertEqual(sqlite3_db_readonly(db, "main"), 1)
+        func query(_ sql: String) throws -> Int {
+            var statement: OpaquePointer?
+            defer { sqlite3_finalize(statement) }
+            XCTAssertEqual(sqlite3_prepare_v2(db, sql, -1, &statement, nil), SQLITE_OK)
+            XCTAssertEqual(sqlite3_step(statement), SQLITE_ROW)
+            return Int(sqlite3_column_int64(statement, 0))
+        }
+        struct Header: Decodable { let catalog_version: Int }
+        XCTAssertEqual(try query("PRAGMA user_version"), 2)
+        XCTAssertEqual(try query("SELECT catalog_version FROM catalog"), try PinnedCatalog.decode(Header.self).catalog_version)
+        XCTAssertEqual(try query("SELECT file_count FROM chat_downloads WHERE id='qwen4-35b-a3b-ud-q4_k_xl'"), 2)
+        XCTAssertGreaterThan(try query("SELECT count(*) FROM provider_verifications"), 0)
+    }
+
     func testChatEvidenceExcludesFileTasksAndDoesNotScoreAnUnknownSuite() throws {
         func result(_ json: String) throws -> Int? {
             try JSONDecoder().decode(LocalModelEvaluation.self, from: Data(json.utf8)).chatChecksPassed

@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { hashes, currentKey, digest, files, nativeFiles, objectKey, publishURL } from './snapshot.mjs';
+import { bytes, currentKey, databaseFile, digest, files, hashes, nativeFiles, objectKey, publishURL, signedFiles } from './snapshot.mjs';
 
 const issuer = 'https://token.actions.githubusercontent.com';
 const keys = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks`));
@@ -24,14 +24,28 @@ async function identity(token, hash) {
   return { revision: payload.sha, run };
 }
 
-// Only sign authenticated, complete main-branch releases. Bind the audience,
-// schema, and version inside the signed bytes so a cached file stands alone.
+// The tested producer checks integrity, foreign keys and the catalog row.
+// Reject malformed/truncated uploads before signing or storing any bytes.
+function decodeDatabase(encoded) {
+  const binary = atob(encoded);
+  const data = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) data[i] = binary.charCodeAt(i);
+  const header = new DataView(data.buffer);
+  if (data.length < 4096 || data.length > 8 * 1024 * 1024
+    || new TextDecoder().decode(data.subarray(0, 16)) !== 'SQLite format 3\0'
+    || header.getUint16(16) !== 4096 || header.getUint32(28) * 4096 !== data.length
+    || header.getUint32(60) !== 2 || header.getUint32(68) !== 0x4d434154) throw new Error();
+  return data;
+}
+
+// The shared database is signed once. V1 JSON retains its app-specific audience.
 async function signNative(bundle, secret) {
   const pkcs8 = Uint8Array.from(atob(secret), byte => byte.charCodeAt(0));
   const key = await crypto.subtle.importKey('pkcs8', pkcs8, 'Ed25519', false, ['sign']);
   const signatures = {};
-  for (const file of nativeFiles) {
-    const signature = await crypto.subtle.sign('Ed25519', key, new TextEncoder().encode(bundle[file]));
+  for (const file of signedFiles) {
+    if (!Object.hasOwn(bundle, file)) continue;
+    const signature = await crypto.subtle.sign('Ed25519', key, bytes(bundle[file]));
     signatures[file] = btoa(String.fromCharCode(...new Uint8Array(signature)));
   }
   return signatures;
@@ -49,12 +63,16 @@ export async function publish(request, bucket, signingKey) {
   const body = await request.text();
   if (await digest(body) !== hash) return error('Digest mismatch', 400);
 
-  let bundle, version;
+  let bundle, version, expected;
   try {
     bundle = JSON.parse(body);
-    if (Object.keys(bundle).length !== files.length ||
-      files.some(file => typeof bundle[file] !== 'string' || !bundle[file])) throw new Error();
     version = JSON.parse(bundle['supported-models.json']).catalog_version;
+    // Deploy this Worker before the producer. Older main builds can still
+    // publish during rollout, but v2 releases always require the database.
+    expected = version < 53 ? files.filter(name => name !== databaseFile) : files;
+    if (Object.keys(bundle).length !== expected.length ||
+      expected.some(file => typeof bundle[file] !== 'string' || !bundle[file])) throw new Error();
+    if (expected.includes(databaseFile)) bundle[databaseFile] = decodeDatabase(bundle[databaseFile]);
     for (const file of nativeFiles) {
       const feed = JSON.parse(bundle[file]);
       if (feed.native_schema !== 1 || feed.catalog_version !== version ||
@@ -77,7 +95,7 @@ export async function publish(request, bucket, signingKey) {
   if (active?.version === version && active.files[full] !== snapshot.files[full]) {
     return error('Increase the catalog version before changing model data', 409);
   }
-  if (active?.version === version && nativeFiles.some(name =>
+  if (active?.version === version && signedFiles.some(name =>
     active.files[name] && active.files[name] !== snapshot.files[name])) {
     return error('Increase the catalog version before changing a native feed', 409);
   }
@@ -87,7 +105,7 @@ export async function publish(request, bucket, signingKey) {
     return error('Catalog signing unavailable', 503);
   }
   // Stage immutable objects first. A failed or superseded run cannot expose a partial pair.
-  await Promise.all(files.map(name => bucket.put(objectKey(snapshot.files[name], name), bundle[name])));
+  await Promise.all(expected.map(name => bucket.put(objectKey(snapshot.files[name], name), bundle[name])));
   const metadata = JSON.stringify(snapshot);
   await bucket.put(`history/${snapshot.revision}.json`, metadata);
   const onlyIf = current ? { etagMatches: current.etag } : { etagDoesNotMatch: '*' };

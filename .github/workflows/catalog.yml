@@ -21,18 +21,19 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.22.2'
+      - name: Rebuild and compare the bundled SQLite database
+        run: npm run check:catalog
       - name: Require a new catalog version for data changes
         if: github.event_name != 'workflow_dispatch'
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           git rev-parse --verify "$BASE^{commit}"
-          if git cat-file -e "$BASE:Sources/ModelCatalog/ModelCatalog.json" 2>/dev/null; then
-            python3 scripts/update-model-catalog.py --check-version "$BASE"
-          fi
+          python3 scripts/update-model-catalog.py --check-version "$BASE"
       - run: python3 -m unittest discover -s tests
       - run: cargo fmt --all --check && cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked && cargo check --locked --no-default-features --features full
+      - run: cargo check --locked --no-default-features --features database
       - run: npm ci --ignore-scripts --no-fund --no-audit
       - run: npm test
       - name: Exercise both generated catalogs in headless Chrome

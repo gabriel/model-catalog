@@ -26,4 +26,4 @@ Benchmarks use different scales. Expand a row to see how a model was scored and 
 
 Try the same catalog in [Hancho for macOS](https://hancho.app/) to download a model and chat offline on Apple silicon.
 
-[GGUF list (JSON)](https://hancho.app/models.json) · [Full catalog](Sources/ModelCatalog/ModelCatalog.json) · [Swift & Rust](docs/catalog.md) · [Contributing](docs/catalog.md#change-the-catalog) · [Publishing](docs/publishing.md) · [License](LICENSE)
+[GGUF list (JSON)](https://hancho.app/models.json) · [Full catalog (SQLite)](Sources/ModelCatalog/catalog-v2.sqlite) · [Schema and queries](docs/sqlite.md) · [Swift & Rust](docs/catalog.md) · [Contributing](docs/catalog.md#change-the-catalog) · [Publishing](docs/publishing.md) · [License](LICENSE)

@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { catalog, hanchoFeed, renderFritz, renderHancho } from './render.mjs';
-import { hashes } from '../worker/snapshot.mjs';
+import { database } from '../scripts/database.mjs';
+import { hashes, databaseFile } from '../worker/snapshot.mjs';
 import { nativeFeeds } from './native.mjs';
 
 const chat = JSON.parse(execFileSync('cargo',
@@ -22,5 +23,6 @@ for (const [app, feed] of Object.entries(nativeFeeds(catalog, chat))) {
   files[`${app}-v1.json`] = JSON.stringify(feed) + '\n';
 }
 mkdirSync('dist', { recursive: true });
+copyFileSync(database, 'dist/' + databaseFile);
 for (const [name, value] of Object.entries(files)) writeFileSync(`dist/${name}`, value);
 console.log(`Catalog ${catalog.catalog_version} · ${chat.length} in-process models`);

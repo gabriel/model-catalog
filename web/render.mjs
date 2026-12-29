@@ -1,7 +1,7 @@
-import catalog from '../Sources/ModelCatalog/ModelCatalog.json' with { type: 'json' };
+import { readV1 } from '../scripts/database.mjs';
 import { chatChecks, localScore, localSpecs } from './local-comparison.mjs';
 
-export { catalog };
+export const catalog = readV1();
 
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const price = (value) => typeof value === 'number' ? `$${value.toLocaleString('en-US', { maximumFractionDigits: 6 })}` : 'Unavailable';
@@ -548,5 +548,6 @@ ${head}
     ${remoteFilters(remote)}
     ${table('Remote models', remoteColumns, remote)}
   </section>`}
+  <p class="catalog-note"><a href="/catalog/v2.sqlite" download="catalog-v2.sqlite">Download the full catalog (SQLite)</a></p>
 </main></body></html>`;
 }

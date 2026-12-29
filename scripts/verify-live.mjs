@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as pause } from 'node:timers/promises';
 import { readFileSync } from 'node:fs';
 import { readBundle } from './bundle.mjs';
-import { digest } from '../worker/snapshot.mjs';
+import { databaseFile, digest, signedFiles } from '../worker/snapshot.mjs';
 
 const bundle = readBundle();
 const publicKey = await crypto.subtle.importKey('raw',
@@ -16,7 +16,9 @@ const routes = {
 async function check() {
   const revisions = new Set();
   for (const [domain, paths] of Object.entries(routes)) {
-    const assets = paths.catalog ? { 'catalog.css': 'catalog.css', 'catalog.mjs': 'catalog.mjs' } : {};
+    const assets = paths.catalog ? {
+      'catalog.css': 'catalog.css', 'catalog.mjs': 'catalog.mjs', 'catalog/v2.sqlite': databaseFile,
+    } : {};
     for (const [path, file] of Object.entries({ ...paths, ...assets })) {
       const hash = await digest(bundle[file]);
       const url = new URL(`https://${domain}/${path}`);
@@ -36,12 +38,13 @@ async function check() {
       if (process.env.GITHUB_SHA) assert.equal(revision, process.env.GITHUB_SHA, url.href);
       revisions.add(revision);
       const bytes = await response.arrayBuffer();
-      assert.equal(await digest(new TextDecoder().decode(bytes)), hash, url.href);
-      if (path === 'catalog/native-v1.json') {
+      assert.equal(await digest(bytes), hash, url.href);
+      if (file === databaseFile) assert.equal(response.headers.get('Content-Type'), 'application/vnd.sqlite3');
+      if (signedFiles.includes(file)) {
         const signature = Buffer.from(response.headers.get('X-Catalog-Signature') ?? '', 'base64');
         assert.ok(await crypto.subtle.verify('Ed25519', publicKey, signature, bytes), url.href);
       }
-      if (path.endsWith('.json')) {
+      if (path.endsWith('.json') || file === databaseFile) {
         const conditional = await fetch(url, {
           headers: { 'If-None-Match': response.headers.get('ETag') }, signal: AbortSignal.timeout(15000),
         });

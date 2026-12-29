@@ -1,18 +1,18 @@
-import formats from '../native-v1.json' with { type: 'json' };
+import v1 from '../native-v1.json' with { type: 'json' };
 
-// Keep the v1 projection compatible with the engine shipped in the first
-// updating clients. A future feed can target a different runtime independently.
-export function nativeFeeds(catalog, chat) {
-  const supported = pin => (pin.minimum_native_runtime ?? 1) <= 1;
-  const models = catalog.local_chat.models.filter(pin => supported(pin) && !pin.shards
-    && formats.architectures.includes(pin.architecture)
-    && formats.quantizations.includes(pin.quantization?.replace(/^UD-/, '')));
-  const ids = new Set(models.map(pin => pin.id));
-  // Older v1 clients only read models. Never offer them a partial GGUF.
-  const split_models = catalog.local_chat.models.filter(pin => pin.shards && pin.minimum_native_runtime === 2
+// Apply the first updating clients' constraints only to their v1 feeds.
+// Older clients only read the single-file list.
+export function nativeFeeds(catalog, chat, formats = v1) {
+  const included = pin => !formats.excluded_model_ids.includes(pin.id);
+  const eligible = catalog.local_chat.models.filter(pin => included(pin)
     && formats.architectures.includes(pin.architecture));
+  const supported = pin => formats.quantizations.includes(pin.quantization?.replace(/^UD-/, ''));
+  const models = eligible.filter(pin => !pin.shards && supported(pin));
+  const split_models = eligible.filter(pin => pin.shards?.length === 2
+    && (supported(pin) || formats.split_quantizations.includes(pin.quantization)));
+  const ids = new Set(models.map(pin => pin.id));
   const splitIDs = new Set(split_models.map(pin => pin.id));
-  const decisions = catalog.local_decision.models.filter(pin => supported(pin)
+  const decisions = catalog.local_decision.models.filter(pin => included(pin)
     && ['ollaya', 'bosun', 'pplx'].includes(pin.engine ?? 'ollaya'));
   const fritz = { ...catalog, native_schema: 1, native_feed: 'fritz',
     local_chat: { ...catalog.local_chat, models, split_models },

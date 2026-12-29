@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { test } from 'node:test';
+import { compile, database } from '../scripts/database.mjs';
+import { readBundle } from '../scripts/bundle.mjs';
+import { databaseFile } from '../worker/snapshot.mjs';
+
+const bundle = readBundle();
+const legacy = JSON.parse(bundle['supported-models.json']);
+
+test('the bundled, downloadable and backwards-compatible snapshots represent one release', t => {
+  const db = new DatabaseSync(database, { readOnly: true });
+  t.after(() => db.close());
+  const get = (sql, ...args) => db.prepare(sql).get(...args);
+  assert.deepEqual(bundle[databaseFile], readFileSync(database));
+  for (const site of ['fritz', 'hancho']) {
+    assert.match(bundle[site + '.html'], /href="\/catalog\/v2.sqlite" download="catalog-v2.sqlite"/);
+  }
+  assert.equal(get('PRAGMA application_id').application_id, 0x4d434154);
+  assert.equal(get('PRAGMA user_version').user_version, 2);
+  assert.equal(get('PRAGMA integrity_check').integrity_check, 'ok');
+  assert.equal(get('PRAGMA foreign_key_check'), undefined);
+  assert.equal(get('SELECT catalog_version FROM catalog WHERE schema_version=2').catalog_version, legacy.catalog_version);
+  assert.throws(() => db.exec('DELETE FROM catalog'), /readonly/);
+  assert.equal(legacy.schema_version, 1);
+  assert.doesNotMatch(JSON.stringify(legacy), /"minimum_\w+_(?:version|runtime)"/);
+  assert.doesNotMatch(legacy.verification_contract, /REL|Fritz|Hancho/i);
+  assert.match(legacy.verification_contract, /generation.*tool-call.*adapter/);
+  assert.equal(get('SELECT count(*) AS n FROM provider_verifications').n,
+    legacy.providers.reduce((n, p) => n + p.models.length, 0));
+  assert.equal(get('SELECT count(*) AS n FROM remote_models').n, Object.keys(legacy.remote_decision).length
+    + Object.values(legacy.model_info.providers).reduce((n, p) => n + Object.keys(p.models).length, 0));
+  assert.equal(get('SELECT count(*) AS n FROM request_profiles').n, Object.keys(legacy.reviewed_openai.models).length);
+  assert.equal(get('SELECT count(*) AS n FROM ollama_listings').n, legacy.ollama_local.models.length);
+  assert.equal(get("SELECT input FROM prices WHERE provider_id='openai' AND model_id='gpt-6-luna' AND kind='base'").input, 0.1);
+  assert.equal(get("SELECT threshold_tokens FROM prices WHERE provider_id='openai' AND model_id='gpt-5.4' AND kind='context'").threshold_tokens, 272000);
+  assert.equal(get("SELECT output FROM prices WHERE provider_id='jev' AND model_id='jev-latest'").output, 0);
+  assert.equal(get("SELECT default_reasoning FROM request_profiles WHERE provider_id='openai' AND model_id='gpt-4.1'").default_reasoning, null);
+  assert.equal(get(`SELECT count(*) AS n FROM hardware_measurements WHERE harness='Hancho'
+                   AND model_id='qwen4-35b-a3b-iq3_xxs'`).n, 2);
+});
+
+test('all manifest identities, file order, sizes and model selection survive the migration', t => {
+  const db = new DatabaseSync(database, { readOnly: true });
+  t.after(() => db.close());
+  const entries = [...legacy.local_chat.models, ...legacy.local_decision.models];
+  const byId = new Map(entries.map(model => [model.id, model]));
+  const downloads = db.prepare('SELECT * FROM downloads').all();
+  assert.equal(downloads.length, entries.length);
+  const files = db.prepare('SELECT * FROM download_files WHERE model_id=? ORDER BY ordinal');
+  for (const model of downloads) {
+    const pin = byId.get(model.id);
+    assert.ok(pin && byId.delete(model.id));
+    const parts = pin.shards ?? pin.files ?? [pin];
+    assert.equal(model.entry_file, parts[0].file);
+    assert.equal(model.entry_sha256, parts[0].sha256);
+    assert.equal(model.size_bytes, pin.size);
+    assert.equal(model.file_count, parts.length);
+    const rows = files.all(model.id);
+    assert.equal(rows.length, parts.length);
+    for (const [i, row] of rows.entries()) {
+      const part = parts[i];
+      const url = pin.ollama_tag ? `https://registry.ollama.ai/v2/${pin.repository}/blobs/sha256:${part.sha256}`
+        : part.url ?? `https://huggingface.co/${pin.repository}/resolve/${pin.revision}/${part.source_file ?? part.file}`;
+      assert.deepEqual({ ...row }, { model_id: pin.id, ordinal: i + 1, filename: part.file, size_bytes: part.size,
+        sha256: part.sha256, url });
+    }
+  }
+  assert.equal(byId.size, 0);
+  const chat = db.prepare(`SELECT id FROM chat_downloads WHERE source='hugging_face'
+    AND status IS NOT 'unavailable' AND runtime_verified IS NOT 0 ORDER BY id`).all().map(m => m.id);
+  assert.deepEqual(chat.sort(), JSON.parse(bundle['models.json']).map(m => m.id).sort());
+});
+
+test('a bad input cannot replace a working SQLite file', t => {
+  const temp = mkdtempSync(join(tmpdir(), 'catalog-test-'));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const data = join(temp, 'data');
+  cpSync(new URL('../catalog/data', import.meta.url), data, { recursive: true });
+  const output = join(temp, 'snapshot.sqlite');
+  compile(data, output);
+  const working = readFileSync(output);
+  assert.deepEqual(working, bundle[databaseFile]);
+  function reject(table, change, reason) {
+    const path = join(data, table + '.jsonl');
+    const source = readFileSync(path, 'utf8');
+    const rows = source.trim().split('\n').map(line => JSON.parse(line));
+    change(rows);
+    writeFileSync(path, rows.map(row => JSON.stringify(row)).join('\n') + '\n');
+    assert.throws(() => compile(data, output), reason);
+    assert.deepEqual(readFileSync(output), working);
+    writeFileSync(path, source);
+  }
+  reject('catalog', rows => rows[0].minimum_example_version = '1', /Unknown field/);
+  reject('remote_models', rows => rows.push(rows[0]), /UNIQUE constraint/);
+  reject('request_profiles', rows => rows[0].default_speed = 'other', /Unknown request default/);
+  reject('artifacts', rows => rows[0].filename = '../unsafe.gguf', /CHECK constraint/);
+  reject('artifacts', rows => rows.splice(rows.findIndex(row => row.ordinal === 2 && row.model_id === 'qwen4-35b-a3b-ud-q4_k_xl'), 1),
+    /Incomplete split GGUF/);
+  reject('hardware_measurements', rows => rows[0].weights_sha256 = 'a'.repeat(64), /FOREIGN KEY constraint/);
+});

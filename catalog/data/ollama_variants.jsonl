@@ -1,0 +1,283 @@
+{"model_id":"muse-glimmer-1.5","tag":"latest","download_sizes":["19 GB"],"context_window":"1M","inputs":["Text","Image"]}
+{"model_id":"mistral-5-nano","tag":"latest","download_sizes":["53 GB","54 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-nano","tag":"95b-a7b","download_sizes":["53 GB","54 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-nano","tag":"95b-a7b-nvfp4","download_sizes":["54 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-nano","tag":"95b-a7b-q4_K_M","download_sizes":["53 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-nano","tag":"95b-a7b-bf16","download_sizes":["59 GB","60 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-nano","tag":"95b-a7b-gguf-bf16","download_sizes":["60 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-nano","tag":"95b-a7b-mlx-bf16","download_sizes":["59 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-flash","tag":"latest","download_sizes":["232 GB","234 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-flash","tag":"422b-a24b","download_sizes":["232 GB","234 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-flash","tag":"422b-a24b-bf16","download_sizes":["255 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-flash","tag":"422b-a24b-gguf-bf16","download_sizes":["255 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-flash","tag":"422b-a24b-mlx-bf16","download_sizes":["255 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-flash","tag":"422b-a24b-nvfp4","download_sizes":["234 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"mistral-5-flash","tag":"422b-a24b-q4_K_M","download_sizes":["232 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"embeddinggemma-biomed","tag":"latest","download_sizes":["1.3 GB","1.4 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"molmoweb2","tag":"latest","download_sizes":["3.4 GB","4.4 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"d3.1-nano","tag":"latest","download_sizes":["2.6 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"qwen4","tag":"latest","download_sizes":["36 GB","37 GB"],"context_window":"1M","inputs":["Text","Image"]}
+{"model_id":"qwen4","tag":"35b-a3b","download_sizes":["36 GB","37 GB"],"context_window":"1M","inputs":["Text","Image"]}
+{"model_id":"qwen4","tag":"35b-a3b-dflash2-nvfp4","download_sizes":["37 GB"],"context_window":"1M","inputs":["Text","Image"],"format":"MLX"}
+{"model_id":"qwen4","tag":"35b-a3b-q4_K_M","download_sizes":["37 GB"],"context_window":"1M","inputs":["Text","Image"]}
+{"model_id":"qwen4","tag":"35b-a3b-bf16","download_sizes":["114 GB"],"context_window":"1M","inputs":["Text","Image"]}
+{"model_id":"qwen4","tag":"35b-a3b-gguf-bf16","download_sizes":["114 GB"],"context_window":"1M","inputs":["Text","Image"]}
+{"model_id":"qwen4","tag":"35b-a3b-mlx-bf16","download_sizes":["114 GB"],"context_window":"1M","inputs":["Text","Image"],"format":"MLX"}
+{"model_id":"qwen4","tag":"35b-a3b-nvfp4","download_sizes":["36 GB"],"context_window":"1M","inputs":["Text","Image"],"format":"MLX"}
+{"model_id":"nemotron-3.5-decision","tag":"latest","download_sizes":["7.2 GB","8.9 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"medgemma2","tag":"latest","download_sizes":["6.6 GB","7.5 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"flint-1.1","tag":"latest","download_sizes":["24 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"molmo3","tag":"latest","download_sizes":["4.5 GB"],"context_window":"16K","inputs":["Text","Image"]}
+{"model_id":"inkling-2-mini","tag":"latest","download_sizes":["19 GB","20 GB"],"context_window":"1M","inputs":["Text","Image"]}
+{"model_id":"ripple-preview","tag":"latest","download_sizes":["39 GB","46 GB"],"context_window":"2M","inputs":["Text"]}
+{"model_id":"qwen3.8","tag":"latest","download_sizes":["18 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"mimo-v2.6","tag":"latest","download_sizes":["6.6 GB","8.7 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"nemotron-3.5-lightning","tag":"latest","download_sizes":["19 GB","25 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"bonsai-2","tag":"latest","download_sizes":["3.2 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"ornith-1.5","tag":"9b","download_sizes":["6.6 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"phonon","tag":"latest","download_sizes":["113 MB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"lfm3","tag":"latest","download_sizes":["1.1 GB","1.7 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"d3","tag":"latest","download_sizes":["5.6 GB","5.8 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"ornith","tag":"latest","download_sizes":["5.6 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"embeddinggemma-2","tag":"latest","download_sizes":["1.3 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"autotrust-jev","tag":"latest","download_sizes":["11 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"muse-glimmer","tag":"latest","download_sizes":["18 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"tev1","tag":"latest","download_sizes":["4.4 GB","4.6 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"flint","tag":"latest","download_sizes":["23 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"granite4.2","tag":"latest","download_sizes":["5.3 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"lfm3-omni","tag":"latest","download_sizes":["2.0 GB","2.4 GB"],"context_window":"125K","inputs":["Text","Image"]}
+{"model_id":"qwen3.8-flash-next","tag":"125b-mlx","download_sizes":["105 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"pplx-decider-flash","tag":"latest","download_sizes":["5.6 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"clef","tag":"latest","download_sizes":["18 GB","20 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"lfm3-vl","tag":"latest","download_sizes":["1.5 GB","1.7 GB"],"context_window":"125K","inputs":["Text","Image"]}
+{"model_id":"strands-decider","tag":"latest","download_sizes":["2.0 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"d1","tag":"latest","download_sizes":["3.7 GB"],"context_window":"32K","inputs":["Text","Image"]}
+{"model_id":"d1-omni","tag":"latest","download_sizes":["850 MB"],"context_window":"125K","inputs":["Text","Image"]}
+{"model_id":"lfm3-audio","tag":"latest","download_sizes":["1.7 GB","2.1 GB"],"context_window":"125K","inputs":["Text"]}
+{"model_id":"nemotron-3.5-bolt","tag":"latest","download_sizes":["25 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"nimble","tag":"latest","download_sizes":["9.3 GB","9.5 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"clef-flash","tag":"latest","download_sizes":["11 GB","12 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"pplx-decider","tag":"latest","download_sizes":["17 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"laguna-s-2.1","tag":"latest","download_sizes":["96 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"kev","tag":"latest","download_sizes":["5.6 GB","6.7 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"laguna-xs-2.1","tag":"latest","download_sizes":["20 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"nimble-v3","tag":"latest","download_sizes":["9.3 GB","9.5 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"nemotron-3.5-super","tag":"latest","download_sizes":["80 GB","90 GB"],"context_window":"1M","inputs":["Text","Image"]}
+{"model_id":"laya","tag":"latest","download_sizes":["844 MB","846 MB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"north-mini-code-1.0","tag":"latest","download_sizes":["19 GB"],"context_window":"488K","inputs":["Text"]}
+{"model_id":"gemma4","tag":"latest","download_sizes":["6.6 GB","9.5 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"qwen3.5","tag":"latest","download_sizes":["6.6 GB","7.6 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"qwen3.6","tag":"latest","download_sizes":["23 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"glm-ocr","tag":"latest","download_sizes":["2.7 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"nemotron-3-super","tag":"latest","download_sizes":["87 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"translategemma","tag":"latest","download_sizes":["3.3 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"devstral-small-2","tag":"latest","download_sizes":["15 GB"],"context_window":"384K","inputs":["Text","Image"]}
+{"model_id":"glm-4.7-flash","tag":"latest","download_sizes":["19 GB"],"context_window":"198K","inputs":["Text"]}
+{"model_id":"lfm2","tag":"latest","download_sizes":["14 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"lfm2.5-thinking","tag":"latest","download_sizes":["731 MB"],"context_window":"125K","inputs":["Text"]}
+{"model_id":"nemotron3","tag":"latest","download_sizes":["21 GB","28 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"nomic-embed-text-v2-moe","tag":"latest","download_sizes":["958 MB"],"context_window":"512","inputs":["Text"]}
+{"model_id":"granite4.1","tag":"3b","download_sizes":["2.1 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"nemotron-3-nano","tag":"latest","download_sizes":["18 GB","24 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"lfm2.5","tag":"latest","download_sizes":["5.2 GB"],"context_window":"125K","inputs":["Text"]}
+{"model_id":"medgemma","tag":"latest","download_sizes":["3.3 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"mistral-medium-3.5","tag":"latest","download_sizes":["80 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"rnj-1","tag":"latest","download_sizes":["5.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"olmo-3","tag":"latest","download_sizes":["4.5 GB"],"context_window":"64K","inputs":["Text"]}
+{"model_id":"medgemma1.5","tag":"latest","download_sizes":["3.3 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"devstral-2","tag":"latest","download_sizes":["75 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"olmo-3.1","tag":"latest","download_sizes":["19 GB"],"context_window":"64K","inputs":["Text"]}
+{"model_id":"nemotron-cascade-2","tag":"latest","download_sizes":["18 GB","24 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"minicpm-v4.6","tag":"latest","download_sizes":["1.6 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"functiongemma","tag":"latest","download_sizes":["301 MB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"minicpm-v4.5","tag":"latest","download_sizes":["6.1 GB"],"context_window":"40K","inputs":["Text","Image"]}
+{"model_id":"granite4.1-guardian","tag":"8b","download_sizes":["6.9 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"laguna-xs.2","tag":"latest","download_sizes":["23 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"deepseek-r1","tag":"latest","download_sizes":["5.2 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"llama3.1","tag":"latest","download_sizes":["4.9 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"llama3.2","tag":"latest","download_sizes":["2.0 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"qwen3","tag":"latest","download_sizes":["5.2 GB"],"context_window":"40K","inputs":["Text"]}
+{"model_id":"nomic-embed-text","tag":"latest","download_sizes":["274 MB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"gemma3","tag":"latest","download_sizes":["3.4 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"qwen2.5","tag":"latest","download_sizes":["4.7 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"gpt-oss","tag":"latest","download_sizes":["14 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"gemma2","tag":"latest","download_sizes":["5.4 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"qwen3-coder","tag":"latest","download_sizes":["19 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"qwen2.5-coder","tag":"latest","download_sizes":["4.7 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"qwen3-vl","tag":"latest","download_sizes":["6.2 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"llama3","tag":"latest","download_sizes":["4.7 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"mistral","tag":"latest","download_sizes":["4.4 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"phi3","tag":"latest","download_sizes":["2.2 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"qwen3-embedding","tag":"latest","download_sizes":["4.7 GB"],"context_window":"40K","inputs":["Text"]}
+{"model_id":"mxbai-embed-large","tag":"latest","download_sizes":["670 MB"],"context_window":"512","inputs":["Text"]}
+{"model_id":"qwen2.5vl","tag":"latest","download_sizes":["6.0 GB"],"context_window":"125K","inputs":["Text","Image"]}
+{"model_id":"phi4","tag":"latest","download_sizes":["9.1 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"llava","tag":"latest","download_sizes":["4.7 GB"],"context_window":"32K","inputs":["Text","Image"]}
+{"model_id":"bge-m3","tag":"latest","download_sizes":["1.2 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"embeddinggemma","tag":"latest","download_sizes":["622 MB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"llama3.2-vision","tag":"latest","download_sizes":["7.8 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"gemma","tag":"latest","download_sizes":["5.0 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"minicpm-v","tag":"latest","download_sizes":["5.5 GB"],"context_window":"32K","inputs":["Text","Image"]}
+{"model_id":"qwen","tag":"latest","download_sizes":["2.3 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"ministral-3","tag":"latest","download_sizes":["6.0 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"dolphin3","tag":"latest","download_sizes":["4.9 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"qwen2","tag":"latest","download_sizes":["4.4 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"llama3.3","tag":"latest","download_sizes":["43 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"mistral-nemo","tag":"latest","download_sizes":["7.1 GB"],"context_window":"1000K","inputs":["Text"]}
+{"model_id":"deepseek-v3","tag":"latest","download_sizes":["404 GB"],"context_window":"160K","inputs":["Text"]}
+{"model_id":"olmo2","tag":"latest","download_sizes":["4.5 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"mistral-small3.2","tag":"latest","download_sizes":["15 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"gemma3n","tag":"latest","download_sizes":["9.8 GB"],"context_window":"32K","inputs":["Text","Image"]}
+{"model_id":"codellama","tag":"latest","download_sizes":["3.8 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"smollm2","tag":"latest","download_sizes":["1.8 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"tinyllama","tag":"latest","download_sizes":["638 MB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"granite4","tag":"latest","download_sizes":["2.1 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"llama2","tag":"latest","download_sizes":["3.8 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"granite3.1-moe","tag":"latest","download_sizes":["2.0 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"cogito","tag":"latest","download_sizes":["4.9 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"falcon3","tag":"latest","download_sizes":["4.6 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"mistral-small","tag":"latest","download_sizes":["14 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"deepseek-coder","tag":"latest","download_sizes":["776 MB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"qwen3-coder-next","tag":"latest","download_sizes":["52 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"llama4","tag":"latest","download_sizes":["67 GB"],"context_window":"10M","inputs":["Text","Image"]}
+{"model_id":"deepseek-coder-v2","tag":"latest","download_sizes":["8.9 GB"],"context_window":"160K","inputs":["Text"]}
+{"model_id":"all-minilm","tag":"latest","download_sizes":["46 MB"],"context_window":"512","inputs":["Text"]}
+{"model_id":"phi4-reasoning","tag":"latest","download_sizes":["11 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"phi4-mini","tag":"latest","download_sizes":["2.5 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"magistral","tag":"latest","download_sizes":["14 GB"],"context_window":"39K","inputs":["Text"]}
+{"model_id":"qwq","tag":"latest","download_sizes":["20 GB"],"context_window":"40K","inputs":["Text"]}
+{"model_id":"codegemma","tag":"latest","download_sizes":["5.0 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"snowflake-arctic-embed","tag":"latest","download_sizes":["669 MB"],"context_window":"512","inputs":["Text"]}
+{"model_id":"smollm","tag":"latest","download_sizes":["991 MB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"starcoder2","tag":"latest","download_sizes":["1.7 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"deepseek-ocr","tag":"latest","download_sizes":["6.7 GB"],"context_window":"8K","inputs":["Text","Image"]}
+{"model_id":"devstral","tag":"latest","download_sizes":["14 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"mixtral","tag":"latest","download_sizes":["26 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"llava-llama3","tag":"latest","download_sizes":["5.5 GB"],"context_window":"8K","inputs":["Text","Image"]}
+{"model_id":"moondream","tag":"latest","download_sizes":["1.7 GB"],"context_window":"2K","inputs":["Text","Image"]}
+{"model_id":"granite3.3","tag":"latest","download_sizes":["4.9 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"orca-mini","tag":"latest","download_sizes":["2.0 GB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"hermes3","tag":"latest","download_sizes":["4.7 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"dolphin-llama3","tag":"latest","download_sizes":["4.7 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"deepscaler","tag":"latest","download_sizes":["3.6 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"deepseek-v3.1","tag":"latest","download_sizes":["404 GB"],"context_window":"160K","inputs":["Text"]}
+{"model_id":"mistral-small3.1","tag":"latest","download_sizes":["15 GB"],"context_window":"128K","inputs":["Text","Image"]}
+{"model_id":"llama2-uncensored","tag":"latest","download_sizes":["3.8 GB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"openthinker","tag":"latest","download_sizes":["4.7 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"deepcoder","tag":"latest","download_sizes":["9.0 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"granite3.2-vision","tag":"latest","download_sizes":["2.4 GB"],"context_window":"16K","inputs":["Text","Image"]}
+{"model_id":"sqlcoder","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"granite-code","tag":"latest","download_sizes":["2.0 GB"],"context_window":"125K","inputs":["Text"]}
+{"model_id":"qwen3-next","tag":"latest","download_sizes":["50 GB"],"context_window":"256K","inputs":["Text"]}
+{"model_id":"openhermes","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"dolphin-mixtral","tag":"latest","download_sizes":["26 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"starcoder","tag":"latest","download_sizes":["1.8 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"granite3.1-dense","tag":"latest","download_sizes":["5.0 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"dolphin-mistral","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"mistral-large","tag":"latest","download_sizes":["73 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"wizardcoder","tag":"latest","download_sizes":["3.8 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"command-r","tag":"latest","download_sizes":["19 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"aya-expanse","tag":"latest","download_sizes":["5.1 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"qwen2-math","tag":"latest","download_sizes":["4.4 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"llama-guard3","tag":"latest","download_sizes":["4.9 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"granite3-dense","tag":"latest","download_sizes":["1.6 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"glm4","tag":"latest","download_sizes":["5.5 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"codestral","tag":"latest","download_sizes":["13 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"yi-coder","tag":"latest","download_sizes":["5.0 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"exaone-deep","tag":"latest","download_sizes":["4.8 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"dolphin-phi","tag":"latest","download_sizes":["1.6 GB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"granite3-moe","tag":"latest","download_sizes":["822 MB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"deepseek-v2","tag":"latest","download_sizes":["8.9 GB"],"context_window":"160K","inputs":["Text"]}
+{"model_id":"shieldgemma","tag":"latest","download_sizes":["5.8 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"yi","tag":"latest","download_sizes":["3.5 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"phi3.5","tag":"latest","download_sizes":["2.2 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"phi","tag":"latest","download_sizes":["1.6 GB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"llava-phi3","tag":"latest","download_sizes":["2.9 GB"],"context_window":"4K","inputs":["Text","Image"]}
+{"model_id":"internlm2","tag":"latest","download_sizes":["4.5 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"wizardlm2","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"reader-lm","tag":"latest","download_sizes":["935 MB"],"context_window":"250K","inputs":["Text"]}
+{"model_id":"aya","tag":"latest","download_sizes":["4.8 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"llama3-groq-tool-use","tag":"latest","download_sizes":["4.7 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"mistral-openorca","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"codeqwen","tag":"latest","download_sizes":["4.2 GB"],"context_window":"64K","inputs":["Text"]}
+{"model_id":"paraphrase-multilingual","tag":"latest","download_sizes":["563 MB"],"context_window":"512","inputs":["Text"]}
+{"model_id":"openchat","tag":"latest","download_sizes":["4.1 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"llama3-chatqa","tag":"latest","download_sizes":["4.7 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"deepseek-llm","tag":"latest","download_sizes":["4.0 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"llama3-gradient","tag":"latest","download_sizes":["4.7 GB"],"context_window":"1M","inputs":["Text"]}
+{"model_id":"stablelm2","tag":"latest","download_sizes":["983 MB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"neural-chat","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"dolphincoder","tag":"latest","download_sizes":["4.2 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"zephyr","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"falcon","tag":"latest","download_sizes":["4.2 GB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"vicuna","tag":"latest","download_sizes":["3.8 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"wizard-vicuna-uncensored","tag":"latest","download_sizes":["3.8 GB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"stable-code","tag":"latest","download_sizes":["1.6 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"opencoder","tag":"latest","download_sizes":["4.7 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"nous-hermes2","tag":"latest","download_sizes":["6.1 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"nous-hermes","tag":"latest","download_sizes":["3.8 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"nemotron-mini","tag":"latest","download_sizes":["2.7 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"exaone3.5","tag":"latest","download_sizes":["4.8 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"llama2-chinese","tag":"latest","download_sizes":["3.8 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"xwinlm","tag":"latest","download_sizes":["3.8 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"nemotron","tag":"latest","download_sizes":["43 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"athene-v2","tag":"latest","download_sizes":["47 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"yarn-llama2","tag":"latest","download_sizes":["3.8 GB"],"context_window":"64K","inputs":["Text"]}
+{"model_id":"solar","tag":"latest","download_sizes":["6.1 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"starling-lm","tag":"latest","download_sizes":["4.1 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"command-r-plus","tag":"latest","download_sizes":["59 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"llama-pro","tag":"latest","download_sizes":["4.7 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"cogito-2.1","tag":"latest","download_sizes":["1.3 TB"],"context_window":"160K","inputs":["Text"]}
+{"model_id":"wizard-math","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"samantha-mistral","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"granite3.2","tag":"latest","download_sizes":["4.9 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"orca2","tag":"latest","download_sizes":["3.8 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"codegeex4","tag":"latest","download_sizes":["5.5 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"reflection","tag":"latest","download_sizes":["40 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"bakllava","tag":"latest","download_sizes":["4.7 GB"],"context_window":"32K","inputs":["Text","Image"]}
+{"model_id":"meditron","tag":"latest","download_sizes":["3.8 GB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"phind-codellama","tag":"latest","download_sizes":["19 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"yarn-mistral","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"stable-beluga","tag":"latest","download_sizes":["3.8 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"snowflake-arctic-embed2","tag":"latest","download_sizes":["1.2 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"solar-pro","tag":"latest","download_sizes":["13 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"wizardlm","tag":"7b-q2_K","download_sizes":["2.8 GB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"r1-1776","tag":"latest","download_sizes":["43 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"nexusraven","tag":"latest","download_sizes":["7.4 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"bespoke-minicheck","tag":"latest","download_sizes":["4.7 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"nuextract","tag":"latest","download_sizes":["2.2 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"tinydolphin","tag":"latest","download_sizes":["637 MB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"mathstral","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"granite-embedding","tag":"latest","download_sizes":["63 MB"],"context_window":"512","inputs":["Text"]}
+{"model_id":"phi4-mini-reasoning","tag":"latest","download_sizes":["3.2 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"sailor2","tag":"latest","download_sizes":["5.2 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"firefunction-v2","tag":"latest","download_sizes":["40 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"tulu3","tag":"latest","download_sizes":["4.9 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"falcon2","tag":"latest","download_sizes":["6.4 GB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"gpt-oss-safeguard","tag":"latest","download_sizes":["14 GB"],"context_window":"128K","inputs":["Text"]}
+{"model_id":"medllama2","tag":"latest","download_sizes":["3.8 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"command-r7b","tag":"latest","download_sizes":["5.1 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"nous-hermes2-mixtral","tag":"latest","download_sizes":["26 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"megadolphin","tag":"latest","download_sizes":["68 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"wizardlm-uncensored","tag":"latest","download_sizes":["7.4 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"duckdb-nsql","tag":"latest","download_sizes":["3.8 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"notus","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"magicoder","tag":"latest","download_sizes":["3.8 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"notux","tag":"latest","download_sizes":["26 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"granite3-guardian","tag":"latest","download_sizes":["2.7 GB"],"context_window":"8K","inputs":["Text"]}
+{"model_id":"stablelm-zephyr","tag":"latest","download_sizes":["1.6 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"codeup","tag":"latest","download_sizes":["7.4 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"everythinglm","tag":"latest","download_sizes":["7.4 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"mistrallite","tag":"latest","download_sizes":["4.1 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"command-a","tag":"latest","download_sizes":["67 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"goliath","tag":"latest","download_sizes":["66 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"codebooga","tag":"latest","download_sizes":["19 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"smallthinker","tag":"latest","download_sizes":["3.6 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"wizard-vicuna","tag":"latest","download_sizes":["7.4 GB"],"context_window":"2K","inputs":["Text"]}
+{"model_id":"open-orca-platypus2","tag":"latest","download_sizes":["7.4 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"deepseek-v2.5","tag":"latest","download_sizes":["133 GB"],"context_window":"4K","inputs":["Text"]}
+{"model_id":"dbrx","tag":"latest","download_sizes":["74 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"bge-large","tag":"latest","download_sizes":["671 MB"],"context_window":"512","inputs":["Text"]}
+{"model_id":"command-r7b-arabic","tag":"latest","download_sizes":["5.1 GB"],"context_window":"16K","inputs":["Text"]}
+{"model_id":"marco-o1","tag":"latest","download_sizes":["4.7 GB"],"context_window":"32K","inputs":["Text"]}
+{"model_id":"alfred","tag":"latest","download_sizes":["24 GB"],"context_window":"2K","inputs":["Text"]}

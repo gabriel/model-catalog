@@ -4,11 +4,19 @@ The [catalog workflow](../.github/workflows/catalog.yml) tests both libraries, t
 
 The production job downloads the tested artifact. It requests a short-lived GitHub Actions identity with the SHA-256 of that artifact in its audience. The [Worker](../worker/publish.mjs) verifies GitHub's signature, issuer, audience, time limits, repository and owner IDs, workflow path, main branch, event and commit. It has access only to the private `fritz-hancho-model-catalog` R2 bucket. A repository rename, transfer or workflow rename requires updating the allowlist before the change goes live.
 
-Every release has two HTML pages, two public JSON feeds, two native JSON feeds and three browser assets. Each file is stored by content hash. After writing every object, the publisher switches one `current.json` pointer using a conditional write. Both domains read the same pointer. Stale runs and interrupted writes cannot supersede a successful release. Old pages can still fetch their original versioned CSS and JavaScript. Ordinary web responses may be cached for five minutes.
+Each release from version 53 has one shared SQLite database, two HTML pages, two public JSON feeds, two native JSON feeds and three browser assets. Each file is stored by content hash. After writing every object, the publisher switches one `current.json` pointer using a conditional write. Both domains read the same pointer. Stale runs and interrupted writes cannot supersede a successful release. Old pages can still fetch their original versioned CSS and JavaScript. Ordinary web responses may be cached for five minutes.
+
+## SQLite rollout
+
+Deploy the reviewed Worker **before merging the first v2 producer**. The previous Worker accepts only the original nine files. The new Worker can serve an existing pointer and accept a version 52 release during the transition. Until the first database is published, the new route returns 503 with `no-store`. Version 53 and later require all ten files. The [existing route patterns](../wrangler.jsonc) cover both downloads.
+
+The build compares [the bundled file](../Sources/ModelCatalog/catalog-v2.sqlite) byte for byte with a fresh database made from the reviewed rows. The production job checks the release artifact against the bundle and reads its schema and version before requesting an identity token. Base64 is used only inside the authenticated upload. The Worker checks the file header and page count, then hashes, signs and stores the original bytes.
 
 ## Native signing
 
-After authenticating a release, the Worker signs the exact UTF-8 bytes of `fritz-v1.json` and `hancho-v1.json` with Ed25519. It stores the signatures in the same release pointer as the file hashes. `/catalog/native-v1.json` sends the host-specific bytes and base64 `X-Catalog-Signature`, including the signed audience and version inside the body. Clients persist a single file with a raw 64-byte signature followed by the original JSON. The post-publish job checks the signatures using the public key shipped to both apps.
+Both hosts serve the same file at `/catalog/v2.sqlite` with media type `application/vnd.sqlite3`, a content-derived ETag and a base64 Ed25519 signature in `X-Catalog-Signature`. Verify this signature on the raw bytes before opening the file. The signed database carries its own format and release counter. [Client migration](sqlite.md#migrating-a-client) covers version checks and offline storage.
+
+After authenticating a release, the Worker signs the exact UTF-8 bytes of `fritz-v1.json` and `hancho-v1.json` with Ed25519. It stores the signatures in the same release pointer as the file hashes. `/catalog/native-v1.json` sends the host-specific bytes and base64 `X-Catalog-Signature`, including the signed audience and version inside the body. V1 clients persist a single file with a raw 64-byte signature followed by the original JSON. The post-publish job checks the signatures using the public key shipped to both apps.
 
 The private PKCS#8 key lives only in the catalog Worker's `CATALOG_SIGNING_KEY` secret. Preserve it during Worker deployments. CI, the two website Workers and app repositories only need the [public key](../Sources/ModelCatalogUpdates/catalog-key.bin). For planned rotation ship support for the next public key before switching the signing key. If the signing key is lost or compromised, stop publication, replace the trust anchor in a new app release and issue a new signed snapshot with a higher catalog version. Existing clients keep their last verified snapshot when a signature fails.
 
@@ -16,7 +24,7 @@ The [routes](../wrangler.jsonc) cover only catalog paths and their assets, inclu
 
 ## Verify
 
-Run `npm run build` on the deployed commit and `npm run verify:live` to compare all served files with the build and check conditional JSON requests. The live check requests HTML as a browser would and verifies compression and the decoded bytes. HTML uses `no-transform` to keep the [Cloudflare analytics injector](https://developers.cloudflare.com/web-analytics/get-started/) from adding a script that the page's content security policy blocks.
+Run `npm run build` on the deployed commit and `npm run verify:live` to compare all served files with the build and check conditional JSON and SQLite requests. The SQLite comparison uses the bytes on both domains and verifies the detached signature. The live check requests HTML as a browser would and verifies compression and the decoded bytes. HTML uses `no-transform` to keep the [Cloudflare analytics injector](https://developers.cloudflare.com/web-analytics/get-started/) from adding a script that the page's content security policy blocks.
 
 All routes report `X-Catalog-Version` and `X-Catalog-Revision`. Check the Actions summary for the commit. A failure before the switch leaves the old release active. A failed live check after the switch requires inspecting those headers before deciding whether to roll back.
 
@@ -36,4 +44,4 @@ npx wrangler r2 object get "$bucket/history/$revision.json" --remote --file "$di
 cat "$directory/restore.json"
 ```
 
-Confirm the revision, version, file hashes and both native signatures. Activate that pointer with `npx wrangler r2 object put "$bucket/current.json" --remote --file "$directory/restore.json"`. Run the live verification from the restored commit. Native clients reject rollbacks. To correct a version already accepted by apps, publish a higher version with the restored content.
+Confirm the revision, version, file hashes and signatures for every signed file in that release. Activate that pointer with `npx wrangler r2 object put "$bucket/current.json" --remote --file "$directory/restore.json"`. Run the live verification from the restored commit. Native clients reject rollbacks. To correct a version already accepted by apps, publish a higher version with the restored content.

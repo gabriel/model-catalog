@@ -1,5 +1,6 @@
 {
   "llama_cpp": "6a72ead8115d17ffe8d37bd32d49cd1135548f96",
+  "excluded_model_ids": [],
   "architectures": [
     "afmoe",
     "aion",

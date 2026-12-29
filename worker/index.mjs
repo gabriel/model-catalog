@@ -1,5 +1,5 @@
 import { publish } from './publish.mjs';
-import { currentKey, nativeFiles, objectKey, publishURL, stylesAndScript } from './snapshot.mjs';
+import { currentKey, databaseFile, signedFiles, objectKey, publishURL, stylesAndScript } from './snapshot.mjs';
 
 const types = {
   html: 'text/html', json: 'application/json', mjs: 'text/javascript', css: 'text/css',
@@ -9,6 +9,7 @@ function fileFor(host, path) {
   const fritz = host === 'getfritz.app';
   if (host === 'fritz.rel.me' && path === '/supported-models.json') return 'supported-models.json';
   if (!fritz && host !== 'hancho.app') return null;
+  if (path === '/catalog/v2.sqlite') return databaseFile;
   if (path === '/catalog/native-v1.json') return fritz ? 'fritz-v1.json' : 'hancho-v1.json';
   if (['/catalog', '/catalog/', '/catalog.html'].includes(path)) return fritz ? 'fritz.html' : 'hancho.html';
   if (path === '/catalog.css' || path === '/catalog.mjs') return path.slice(1);
@@ -32,13 +33,13 @@ export default {
     const version = url.searchParams.get('v');
     const immutable = stylesAndScript.includes(file) && /^[a-f0-9]{64}$/.test(version);
     const hash = immutable ? version : snapshot.files[file];
-    if (!hash || (nativeFiles.includes(file) && !snapshot.signatures?.[file])) {
+    if (!hash || (signedFiles.includes(file) && !snapshot.signatures?.[file])) {
       return new Response('Catalog unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
     }
     const key = objectKey(hash, file);
     const etag = `"${hash}"`;
     const headers = {
-      'Content-Type': types[file.split('.').pop()] + '; charset=utf-8',
+      'Content-Type': file === databaseFile ? 'application/vnd.sqlite3' : types[file.split('.').pop()] + '; charset=utf-8',
       'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'public, max-age=300, must-revalidate',
       'X-Catalog-Version': String(snapshot.version), 'X-Catalog-Revision': snapshot.revision,
       'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'ETag, X-Catalog-Version, X-Catalog-Revision',
@@ -46,10 +47,14 @@ export default {
       'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
       ETag: etag,
     };
-    if (nativeFiles.includes(file)) {
+    if (signedFiles.includes(file)) {
       headers['X-Catalog-Signature'] = snapshot.signatures[file];
       headers['Access-Control-Expose-Headers'] += ', X-Catalog-Signature';
       headers['Cache-Control'] = 'private, no-cache, must-revalidate';
+    }
+    if (file === databaseFile) {
+      headers['Content-Disposition'] = `attachment; filename="${databaseFile}"`;
+      headers['Cache-Control'] += ', no-transform';
     }
     if (file.endsWith('.html')) {
       // Browser navigations can otherwise receive an injected script blocked by

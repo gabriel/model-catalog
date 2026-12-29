@@ -1,0 +1,2 @@
+{"model_id":"qwen3-0.6b-q4_k_m","weights_sha256":"ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a","contract_id":"local_tools","reasoning_control":false,"structured_output":true,"tool_selection":true,"tool_arguments":true,"tool_result":true}
+{"model_id":"dolphin3.0-llama3.2-3b-q4_k_m","weights_sha256":"5d6d02eeefa1ab5dbf23f97afdf5c2c95ad3d946dc3b6e9ab72e6c1637d54177","contract_id":"local_tools","reasoning_control":false,"structured_output":true,"tool_selection":true,"tool_arguments":true,"tool_result":true}
