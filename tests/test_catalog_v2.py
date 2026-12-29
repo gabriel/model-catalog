@@ -45,6 +45,7 @@ class CatalogSourceTests(unittest.TestCase):
         legacy["verification_contract"] = "Original provider verification description"
         legacy["local_chat"]["verified_on"] = "2026-09-21"
         for pin in legacy["local_chat"]["models"]:
+            pin["model_specs"].pop("catalog_score", None)
             if pin.get("shards"):
                 pin["minimum_native_runtime"] = 2
         destination = self.data.parent / "migration"

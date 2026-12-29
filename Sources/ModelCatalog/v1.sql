@@ -141,12 +141,16 @@ chat AS (
             'active_parameters_b', c.active_parameters_b,
             'hugging_face_downloads', json(CASE WHEN c.repository_downloads IS NOT NULL
                 THEN json_object('all_time',c.repository_downloads,'as_of',c.downloads_as_of) END),
+            'catalog_score', json(CASE WHEN ranking.model_id IS NOT NULL THEN json_object(
+                'points', ranking.points, 'source', ranking.source, 'configuration', ranking.configuration,
+                'as_of', ranking.as_of, 'source_url', ranking.source_url) END),
             'base_eci', json((SELECT body FROM scores WHERE model_id=c.id AND benchmark='base_eci')),
             'artificial_analysis', json((SELECT body FROM scores WHERE model_id=c.id AND benchmark='artificial_analysis')),
             'kingy', json(k.body)
         )
     )) AS body
     FROM local l JOIN chat_downloads c ON c.id=l.id
+    LEFT JOIN catalog_scores ranking ON ranking.model_id=l.id
     LEFT JOIN capability_tests t ON t.model_id=l.id
     LEFT JOIN hardware h ON h.model_id=l.id
     LEFT JOIN kingy k ON k.model_id=l.id

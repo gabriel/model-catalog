@@ -162,8 +162,10 @@ supported pairs in `split_models` so older readers keep working.
 
 ### Scores and benchmarks
 
-Both websites use only the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/methodology/intelligence-benchmarking)
-for **Score**. Each scored download has an `artificial_analysis` row in
+Both websites and the current native readers use the signed SQLite
+[`catalog_scores` view](../catalog/schema.sql) for **Score**. The view
+selects the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/methodology/intelligence-benchmarking).
+Each scored download has an `artificial_analysis` row in
 `benchmark_scores` with the published value, configuration, model slug and
 snapshot date. The index describes the base model before quantization.
 The December 29, 2026 snapshot uses index v5.1.1 for
@@ -176,6 +178,10 @@ download against the base release and use the same configuration across
 its quantizations. Leave the row absent if the index is unavailable.
 Never infer a match from a family name, copy a result to a fine-tune or
 substitute a historical `intelligence_index` entry.
+Clients display a dash and sort missing values last in either direction.
+The native projection carries the points, source, configuration, date and
+link together as `model_specs.catalog_score`. Edit the underlying evidence
+or the view. Clients never compute a fallback from the raw benchmark fields.
 **For This Mac** uses memory fit and local chat checks independently of Score.
 
 [Kingy AI’s Local AI Scoreboard](https://kingy.ai/local-ai-scoreboard/)

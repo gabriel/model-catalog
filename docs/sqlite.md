@@ -56,6 +56,16 @@ Use `request_profiles` for manually reviewed controls and defaults. Provider dis
 
 ## Interpret evidence
 
+Use `catalog_scores` for the same ranking shown by both websites and apps.
+The snapshot selects the score and attribution. Missing scores have no row.
+A zero is a published result. The view was added in catalog release 56.
+
+```sql
+SELECT d.id, s.points, s.source, s.configuration, s.as_of, s.source_url
+FROM chat_downloads d LEFT JOIN catalog_scores s ON s.model_id=d.id
+ORDER BY s.points DESC NULLS LAST, d.name;
+```
+
 | Evidence | Interpretation |
 | --- | --- |
 | `provider_verifications` | A dated result for a specific provider adapter. The `provider_chat` contract requires bounded text generation and a synthetic tool round trip. |
@@ -77,7 +87,7 @@ Provider tests have no global app requirement. Hancho can supply local runtime e
 
 ## How the websites use the file
 
-Fritz and Hancho use this same SQLite file on Cloudflare. The [website index](../web/index.sql) joins provider routes and prices, resolves managed downloads against Ollama listings, and reads [Score](catalog.md#scores-and-benchmarks) from the `artificial_analysis` benchmark alone. It lives in temporary memory. Site-specific visibility, comparison rules and [v1 compatibility policy](../web/native.mjs) stay out of the distributed database.
+Fritz and Hancho use this same SQLite file on Cloudflare. The [website index](../web/index.sql) joins provider routes and prices, resolves managed downloads against Ollama listings, and reads [Score](catalog.md#scores-and-benchmarks) from `catalog_scores`. Site-specific visibility and [v1 compatibility policy](../web/native.mjs) stay out of the distributed database.
 
 The [query code](../web/query.mjs) shows how the sites filter, sort, group families and rank recommendations. SQLite orders missing values last in both directions. A published zero price remains distinct from an unknown price. The Worker returns positions scoped to one snapshot. A client that needs stable identity should use a local model ID or the pair of provider ID and remote model ID. See [serving the sites](publishing.md#serving-the-sites) for request and caching details.
 

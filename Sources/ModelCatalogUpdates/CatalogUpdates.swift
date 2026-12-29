@@ -47,11 +47,11 @@ public struct CatalogRelease: Sendable {
         return try Data(contentsOf: url)
     }
 
-    init(_ signed: Data, app: CatalogApp, publicKey: Data) throws {
+    init(_ signed: Data, app: CatalogApp, publicKey: Data, after baseline: Int = 0) throws {
         guard signed.count <= Self.maxBody + 64 else { throw CatalogUpdateError.tooLarge }
         let body = signed.dropFirst(64)
         try CatalogDatabase.verifySignature(for: body, signature: signed.prefix(64), publicKey: publicKey)
-        data = try CatalogDatabase.projection(of: body, for: app)
+        data = try CatalogDatabase.projection(of: body, for: app, after: baseline)
         let header = try JSONDecoder().decode(Header.self, from: data)
         guard header.native_schema == 1, header.native_feed == app.rawValue, header.catalog_version > 0 else {
             throw CatalogUpdateError.incompatible
@@ -89,8 +89,8 @@ public actor CatalogUpdates {
         self.fetch = fetch
     }
 
-    private nonisolated func verify(_ signed: Data) throws -> CatalogRelease {
-        try CatalogRelease(signed, app: app, publicKey: testKey ?? CatalogRelease.publicKey())
+    private nonisolated func verify(_ signed: Data, after baseline: Int = 0) throws -> CatalogRelease {
+        try CatalogRelease(signed, app: app, publicKey: testKey ?? CatalogRelease.publicKey(), after: baseline)
     }
 
     /// A bundled revision always wins a tie, including after an app upgrade.
@@ -98,8 +98,11 @@ public actor CatalogUpdates {
         guard FileManager.default.fileExists(atPath: cacheURL.path) else { return nil }
         let file = try FileHandle(forReadingFrom: cacheURL)
         defer { try? file.close() }
-        let release = try verify(file.read(upToCount: CatalogRelease.maxBody + 65) ?? Data())
-        return release.version > baseline ? release : nil
+        do {
+            return try verify(file.read(upToCount: CatalogRelease.maxBody + 65) ?? Data(), after: baseline)
+        } catch CatalogUpdateError.stale {
+            return nil
+        }
     }
 
     /// An explicit refresh skips the automatic retry interval, but still joins an

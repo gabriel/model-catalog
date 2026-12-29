@@ -61,7 +61,7 @@ extension CatalogDatabase {
 
     // Keep the verified bytes alive through sqlite3_close. No mutable path or
     // sidecar files can change the snapshot between verification and use.
-    static func projection(of bytes: Data, for app: CatalogApp) throws -> Data {
+    static func projection(of bytes: Data, for app: CatalogApp, after baseline: Int = 0) throws -> Data {
         var buffer = bytes
         return try buffer.withUnsafeMutableBytes { raw in
             var handle: OpaquePointer?
@@ -72,6 +72,11 @@ extension CatalogDatabase {
                                       count, count, UInt32(SQLITE_DESERIALIZE_READONLY)) == SQLITE_OK,
                   sqlite3_exec(db, "PRAGMA trusted_schema=OFF; PRAGMA query_only=ON", nil, nil, nil) == SQLITE_OK
             else { throw CatalogUpdateError.incompatible }
+            // A signed cache from before an app upgrade can predate the views
+            // the new reader uses. Check the stable version row first.
+            let sql = "SELECT catalog_version FROM catalog WHERE schema_version=2 AND catalog_version>0"
+            guard let version = Int(try query(db, sql)) else { throw CatalogUpdateError.incompatible }
+            guard version > baseline else { throw CatalogUpdateError.stale }
             let snapshot = try query(db, resource("v1"))
             let native = try query(db, resource("native"), [snapshot, app.rawValue, resource("chat-fields", "json")])
             return Data(native.utf8)

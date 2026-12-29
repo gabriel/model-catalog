@@ -1,6 +1,22 @@
 /// Optional comparison data for a published model. Parameter counts are in
 /// billions, independent of the size of the downloaded file.
 public struct LocalModelSpecs: Decodable, Equatable, Sendable {
+    /// The catalog selects the score and its attribution together. Raw
+    /// benchmark evidence below never supplies a missing catalog score.
+    public struct CatalogScore: Decodable, Equatable, Sendable {
+        public let points: Double
+        public let source: String
+        public let configuration: String
+        public let asOf: String
+        public let sourceURL: String
+
+        private enum CodingKeys: String, CodingKey {
+            case points, source, configuration
+            case asOf = "as_of"
+            case sourceURL = "source_url"
+        }
+    }
+
     /// The Hub reports one all-time total for all GGUF variants in a repository.
     public struct HuggingFaceDownloads: Decodable, Equatable, Sendable {
         public let allTime: UInt64
@@ -66,6 +82,7 @@ public struct LocalModelSpecs: Decodable, Equatable, Sendable {
     public let version: String?
     public let parametersB: Double?
     public let activeParametersB: Double?
+    public let catalogScore: CatalogScore?
     public let artificialAnalysis: IntelligenceIndex?
     public let baseECI: BaseECI?
     public let kingy: KingyBenchmark?
@@ -75,6 +92,7 @@ public struct LocalModelSpecs: Decodable, Equatable, Sendable {
         case version, kingy
         case parametersB = "parameters_b"
         case activeParametersB = "active_parameters_b"
+        case catalogScore = "catalog_score"
         case artificialAnalysis = "artificial_analysis"
         case baseECI = "base_eci"
         case huggingFaceDownloads = "hugging_face_downloads"

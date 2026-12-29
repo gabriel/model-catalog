@@ -286,6 +286,14 @@ CREATE TABLE benchmark_scores (
     PRIMARY KEY (model_id, benchmark)
 ) STRICT;
 
+-- The signed snapshot owns the ranking policy. Clients read these columns
+-- and leave missing entries unscored, even when other evidence exists.
+CREATE VIEW catalog_scores AS
+SELECT s.model_id, s.score AS points, b.name AS source, s.configuration, s.as_of,
+       b.source_url || s.slug AS source_url
+FROM benchmark_scores s JOIN benchmarks b ON b.id=s.benchmark
+WHERE s.benchmark='artificial_analysis' AND s.score BETWEEN 0 AND 100;
+
 CREATE TABLE benchmark_runs (
     model_id TEXT NOT NULL REFERENCES chat_models,
     edition TEXT NOT NULL,
