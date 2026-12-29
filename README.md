@@ -176,3 +176,23 @@ the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/model
 at Xhigh. Show the published value unchanged. It measures the base model
 and uses a different scale from Kingy AI. Keep hardware and local checks
 on the exact downloads that were tested.
+
+### Comparing builds of the same release
+
+The chat catalog includes lighter and higher precision builds of Gemma 4
+E2B and E4B, Mistral NeMo and Small 3.2, Dolphin 3.0, Hermes 3, Inkling 2
+Mini, Muse Glimmer 1.5, Qwopus Flash, LFM3 VL and SmolSwarm. Compare the
+quantization, download size and RAM recommendation in **List** or **Families**.
+
+The Unsloth builds of [Inkling 2 Mini](https://artificialanalysis.ai/models/inkling-2-mini)
+and [Muse Glimmer 1.5](https://artificialanalysis.ai/models/muse-glimmer-1-5)
+use the Artificial Analysis Intelligence Index for each base release.
+Keep the existing estimate when an index is unavailable. Scores for other
+releases or similarly named fine-tunes do not apply.
+
+Check each new GGUF against its publisher’s pinned tree and LFS metadata.
+Compare the header’s architecture, context, tensor count and chat template
+with a reviewed build at that revision. Cache estimates for the same
+architecture and reference window can be shared across weight precisions.
+The RAM recommendation is an estimate for chat. A long context can need
+more memory. Only attach runtime and chat test results to the file tested.
