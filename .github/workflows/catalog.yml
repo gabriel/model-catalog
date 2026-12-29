@@ -36,7 +36,21 @@ jobs:
       - run: cargo check --locked --no-default-features --features database
       - run: npm ci --ignore-scripts --no-fund --no-audit
       - run: npm test
+      - name: Check out the deployed catalog Worker
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: dd1b029ab4f02445a61bbb20e5b8b40b4c9b1efd
+          path: .build/publisher
+          persist-credentials: false
+      - name: Publish this release to an isolated copy of the production Worker
+        env:
+          CATALOG_PUBLISHER_DIR: .build/publisher
+        run: |
+          npm ci --prefix "$CATALOG_PUBLISHER_DIR" --ignore-scripts --no-fund --no-audit
+          node --test worker/cloudflare.test.mjs
       - name: Exercise both generated catalogs in headless Chrome
+        env:
+          CATALOG_PUBLISHER_DIR: .build/publisher
         run: npm run test:browser
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
