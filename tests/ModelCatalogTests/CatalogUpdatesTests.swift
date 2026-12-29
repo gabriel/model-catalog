@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import ModelCatalog
 @testable import ModelCatalogUpdates
 import XCTest
 
@@ -24,6 +25,22 @@ final class CatalogUpdatesTests: XCTestCase {
             "native_feed": app, "native_schema": schema, "catalog_version": version, "models": [["id": "example"]]
         ])
         return try key.signature(for: body) + body
+    }
+
+    func testDatabaseSignaturesCoverTheExactSQLiteBytes() throws {
+        var bytes = try Data(contentsOf: PinnedCatalog.databaseURL())
+        let signature = try key.signature(for: bytes)
+        func check(_ data: Data, _ signature: Data) throws {
+            try CatalogDatabase.verifySignature(for: data, signature: signature, publicKey: key.publicKey.rawRepresentation)
+        }
+        XCTAssertNoThrow(try check(bytes, signature))
+        XCTAssertThrowsError(try CatalogDatabase.verifySignature(for: bytes, signature: signature))
+        bytes[bytes.count - 1] ^= 1
+        XCTAssertThrowsError(try check(bytes, signature))
+        bytes[63] = 3
+        XCTAssertThrowsError(try check(bytes, key.signature(for: bytes)))
+        let json = try signed(54)
+        XCTAssertThrowsError(try check(json.dropFirst(64), json.prefix(64)))
     }
 
     func testConcurrentChecksCommitOnceAndReopenOffline() async throws {

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import worker from '../worker/index.mjs';
-import { readBundle } from '../scripts/bundle.mjs';
+import worker from '../scripts/test-worker.mjs';
+import { encodeBundle, readBundle } from '../scripts/bundle.mjs';
 import { hashes, currentKey, digest, objectKey } from '../worker/snapshot.mjs';
 
 const bundle = readBundle();
 const snapshot = {
   revision: 'test', version: JSON.parse(bundle['supported-models.json']).catalog_version,
-  digest: await digest(JSON.stringify(bundle)), files: await hashes(bundle),
+  digest: await digest(encodeBundle(bundle)), files: await hashes(bundle),
 };
 const data = new Map(Object.entries(bundle).map(([name, body]) => [objectKey(snapshot.files[name], name), { body }]));
 data.set(currentKey, { json: async () => ({ ...snapshot }) });

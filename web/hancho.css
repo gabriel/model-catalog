@@ -29,5 +29,5 @@ body { font-family: "DM Sans", system-ui, sans-serif; }
   .bar { gap: .6rem; }
   .wordmark { font-size: 1.2rem; gap: .2rem; }
   .wordmark img { width: 30px; height: 30px; }
-  .json .icon { display: none; }
+  .catalog-download .icon { display: none; }
 }

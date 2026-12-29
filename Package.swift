@@ -13,7 +13,7 @@ let package = Package(
         .target(name: "ModelCatalogTypes"),
         .target(name: "ModelCatalogUpdates", resources: [.copy("catalog-key.bin")]),
         .target(name: "ModelCatalog", dependencies: ["ModelCatalogTypes"],
-                resources: [.copy("ModelCatalog.json")]),
+                resources: [.copy("catalog-v2.sqlite"), .copy("v1.sql")]),
         .testTarget(name: "ModelCatalogTests", dependencies: ["ModelCatalog", "ModelCatalogTypes", "ModelCatalogUpdates"],
                     path: "tests/ModelCatalogTests")
     ]

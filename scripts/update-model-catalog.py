@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Import public model metadata into the shared catalog without changing verified models."""
 import argparse
+import copy
 from concurrent.futures import ThreadPoolExecutor
 import datetime
 import hashlib
@@ -10,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -18,8 +20,13 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 import urllib.request
 
+if __name__ == "__main__":
+    import catalog_source
+else:
+    from scripts import catalog_source
+
 ROOT = Path(__file__).resolve().parent.parent
-CATALOG = Path("Sources/ModelCatalog/ModelCatalog.json")
+V1_CATALOG = Path("Sources/ModelCatalog/ModelCatalog.json")
 RELEASE_FIELDS = ("release_date", "release_date_source_url", "release_date_basis")
 WEIGHT_FIELDS = ("weights_url", "weight_variants")
 OLLAMA_REVIEWED_FIELDS = (*RELEASE_FIELDS, *WEIGHT_FIELDS, "variants", "variants_source_url",
@@ -284,7 +291,7 @@ def apply_probe_results(catalog, path):
     changed = False
     reports = 0
     for line in path.read_text().splitlines():
-        if not line.startswith("FRITZ_CAPABILITIES "):
+        if not line.startswith(("MODEL_CAPABILITIES ", "FRITZ_CAPABILITIES ")):
             continue
         report = json.loads(line.split(" ", 1)[1])
         model = models[report.pop("id")]
@@ -301,7 +308,7 @@ def apply_probe_results(catalog, path):
             model["capability_tests"] = report
             changed = True
     if not reports:
-        raise ValueError("No Fritz capability reports found")
+        raise ValueError("No capability reports found")
     return changed
 
 
@@ -445,9 +452,9 @@ def hub_pin(repository, requested, architectures, quantizations):
 
 
 def add_hub_pins(catalog, selections):
-    source = os.environ.get("FRITZ_LLAMA_SOURCE")
+    source = os.environ.get("LLAMA_CPP_SOURCE") or os.environ.get("FRITZ_LLAMA_SOURCE")
     if not source:
-        raise SystemExit("Set FRITZ_LLAMA_SOURCE to the app’s pinned llama.cpp checkout before refreshing Hugging Face models.")
+        raise SystemExit("Set LLAMA_CPP_SOURCE to a pinned llama.cpp checkout before refreshing Hugging Face models.")
     formats = native_engine_formats(Path(source))
     pins = catalog["local_chat"]["models"]
     known = {pin["repository"] for pin in pins}
@@ -665,7 +672,7 @@ def check_installed_files(before, after):
             if new is None:
                 raise SystemExit(f"Keep {model} for saved chats. Mark it archived or unavailable.")
             def artifacts(entry):
-                return sorted((f["file"], f["size"], f["sha256"]) for f in entry.get("shards", entry.get("files", [entry])))
+                return [(f["file"], f["size"], f["sha256"]) for f in entry.get("shards", entry.get("files", [entry]))]
             if artifacts(old) != artifacts(new) or any(
                 old.get(k) != new.get(k) for k in ("architecture", "engine", "entry_file")
             ):
@@ -673,18 +680,40 @@ def check_installed_files(before, after):
 
 
 def check_version(base):
-    before = json.loads(subprocess.check_output(["git", "show", f"{base}:{CATALOG}"], cwd=ROOT))
-    after = json.loads((ROOT / CATALOG).read_text())
-    previous = before.pop("catalog_version")
-    current = after.pop("catalog_version")
+    """Compare both the database and the generated v1 API against the base revision."""
+    def at_base(path):
+        return subprocess.check_output(["git", "show", f"{base}:{path}"], cwd=ROOT)
+
+    database = catalog_source.DATABASE
+    old_format = subprocess.run(["git", "cat-file", "-e", f"{base}:{V1_CATALOG}"],
+                                cwd=ROOT, stderr=subprocess.DEVNULL).returncode == 0
+    if old_format:
+        before = json.loads(at_base(V1_CATALOG))
+        database_changed = True
+    else:
+        old = at_base(database)
+        database_changed = old != (ROOT / database).read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            snapshot = Path(tmp) / database.name
+            snapshot.write_bytes(old)
+            db = sqlite3.connect(snapshot.as_uri() + "?mode=ro&immutable=1", uri=True)
+            try:
+                before = json.loads(db.execute(at_base(database.with_name("v1.sql")).decode()).fetchone()[0])
+            finally:
+                db.close()
+    after = catalog_source.load()
+    previous = before["catalog_version"]
+    current = after["catalog_version"]
     if type(current) is not int or current < 1:
         raise SystemExit("catalog_version must be a positive integer")
-    if previous == "2026-08-25":
-        # The pre-unification snapshot used a date string.
-        previous = 0
-    if current < previous or (before != after and current <= previous):
+    if (database_changed or before != after) and current <= previous:
         raise SystemExit(f"Increase catalog_version above {previous} when changing the model catalog")
     check_installed_files(before, after)
+    for provider, models in before["model_info"]["providers"].items():
+        kept = after["model_info"]["providers"].get(provider, {}).get("models", {})
+        missing = models["models"].keys() - kept.keys()
+        if missing:
+            raise SystemExit(f"Keep saved {provider} model IDs as unlisted: {sorted(missing)}")
 
 
 def main():
@@ -693,7 +722,7 @@ def main():
     mode.add_argument("--check-version", metavar="BASE", help="Check that changes since a Git revision increase catalog_version")
     mode.add_argument("--normalize-names", action="store_true", help="Rebuild local chat names from reviewed model specifications")
     mode.add_argument("--input", type=Path, help="Import an already downloaded models.dev API response")
-    mode.add_argument("--capability-results", type=Path, metavar="LOG", help="Import checksum-matched Fritz probe results")
+    mode.add_argument("--capability-results", type=Path, metavar="LOG", help="Import checksum-matched probe results")
     mode.add_argument("--hugging-face", nargs="*", metavar="OWNER/REPO[:FILE]",
                       help="Refresh trending public GGUFs or pin selected Hugging Face files")
     mode.add_argument("--hugging-face-downloads", action="store_true",
@@ -707,8 +736,8 @@ def main():
     if args.check_version:
         check_version(args.check_version)
         return
-    catalog_path = ROOT / CATALOG
-    catalog = json.loads(catalog_path.read_text())
+    original = catalog_source.load()
+    catalog = copy.deepcopy(original)
     if args.normalize_names:
         if not normalize_names(catalog):
             return
@@ -757,12 +786,7 @@ def main():
                 "unit": "per_million_tokens",
                 "providers": providers,
             }
-    catalog["catalog_version"] += 1
-    catalog["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
-    encoded = json.dumps(catalog, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
-    temporary = catalog_path.with_suffix(".json.tmp")
-    temporary.write_text(encoded)
-    temporary.replace(catalog_path)
+    catalog_source.refresh(catalog, original)
 
 
 if __name__ == "__main__":

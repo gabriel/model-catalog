@@ -1,8 +1,8 @@
 import { digest, publishURL } from '../worker/snapshot.mjs';
-import { readBundle } from './bundle.mjs';
+import { encodeBundle, readBundle } from './bundle.mjs';
 
 // This job needs only GitHub's short-lived identity for the tested artifact.
-const body = JSON.stringify(readBundle());
+const body = encodeBundle(readBundle());
 const hash = await digest(body);
 const identity = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
 identity.searchParams.set('audience', `${publishURL}#${hash}`);

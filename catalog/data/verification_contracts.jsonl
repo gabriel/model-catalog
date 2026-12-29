@@ -1,0 +1,3 @@
+{"id":"provider_chat","description":"A verified model completed bounded text generation and a synthetic tool-call round trip through the named provider adapter."}
+{"id":"local_chat","description":"A pass requires streaming text generation, cancellation and clean shutdown with the pinned weights."}
+{"id":"local_tools","description":"Each result records a separate probe on the pinned weights. Verified tool use requires tool selection, arguments and result handling."}

@@ -1,0 +1,7 @@
+{"id":"amazon-bedrock-runtime","kind":"inference","source_url":"https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html"}
+{"id":"openai","kind":"inference","adapter":"responses"}
+{"id":"anthropic","kind":"inference","adapter":"messages"}
+{"id":"gemini","kind":"inference","adapter":"generate-content"}
+{"id":"openrouter","kind":"inference","adapter":"chat-completions"}
+{"id":"openai-decisions","kind":"decision","name":"OpenAI Decisions"}
+{"id":"jev","kind":"decision","name":"TypeSafe"}

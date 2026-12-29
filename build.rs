@@ -1,18 +1,42 @@
 //! Build-time allowlist for hosts which ship only in-process text chat.
 //! Never pass the complete provider catalog (or arbitrary new fields) to a host.
+use rusqlite::{Connection, OpenFlags};
 use serde_json::{json, Value};
 use std::{collections::HashSet, env, fs, path::PathBuf};
 
 fn main() {
-    let catalog = "Sources/ModelCatalog/ModelCatalog.json";
+    let catalog = "Sources/ModelCatalog/catalog-v2.sqlite";
     println!("cargo:rerun-if-changed={catalog}");
-    let source: Value = serde_json::from_slice(&fs::read(catalog).unwrap()).unwrap();
-    let version = source["catalog_version"].as_u64().unwrap();
+    println!("cargo:rerun-if-changed=Sources/ModelCatalog/v1.sql");
+    let db = Connection::open_with_flags(catalog, OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+    let version: i64 = db
+        .query_row(
+            "SELECT catalog_version FROM catalog WHERE schema_version=2",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     fs::write(out.join("catalog-version.rs"), version.to_string()).unwrap();
-    if env::var_os("CARGO_FEATURE_CHAT").is_none() {
+    let full = env::var_os("CARGO_FEATURE_FULL").is_some();
+    let chat = env::var_os("CARGO_FEATURE_CHAT").is_some();
+    if !full && !chat {
         return;
     }
+    let legacy: String = db
+        .query_row(include_str!("Sources/ModelCatalog/v1.sql"), [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    if full {
+        fs::write(out.join("catalog-v1.json"), &legacy).unwrap();
+    }
+    if !chat {
+        return;
+    }
+    let source: Value = serde_json::from_str(&legacy).unwrap();
+    println!("cargo:rerun-if-changed=src/chat-fields.json");
+    let fields: Vec<&str> = serde_json::from_str(include_str!("src/chat-fields.json")).unwrap();
     let mut ids = HashSet::new();
     let mut pins = Vec::new();
     for model in source["local_chat"]["models"].as_array().unwrap() {
@@ -32,37 +56,7 @@ fn main() {
             assert!(value.len() == length && value.bytes().all(|c| c.is_ascii_hexdigit()));
         }
         let mut pin = json!({"context": model["limit"]["context"]});
-        for key in [
-            "id",
-            "name",
-            "display_name",
-            "family",
-            "model_specs",
-            "quantization",
-            "file",
-            "memory_gb",
-            "size",
-            "architecture",
-            "disable_thinking",
-            "sha256",
-            "repository",
-            "revision",
-            "source_file",
-            "shards",
-            "description",
-            "release_date",
-            "kv_cache_estimate",
-            "disk_backed_weight_bytes",
-            "abliterated",
-            "archived",
-            "capabilities",
-            "capability_tests",
-            "runtime_verified",
-            "hardware_verifications",
-            "local_evaluation",
-            "quantized_kv_cache_recommended_through_gb",
-            "reasoning_options",
-        ] {
+        for &key in &fields {
             if let Some(value) = model.get(key) {
                 pin[key] = value.clone();
             }

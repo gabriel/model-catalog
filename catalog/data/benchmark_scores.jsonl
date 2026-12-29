@@ -1,0 +1,38 @@
+{"model_id":"inkling-2-mini-iq4_nl","benchmark":"intelligence_index","score":20,"configuration":"Inkling 2 Mini","source_url":"https://artificialanalysis.ai/models/inkling-2-mini"}
+{"model_id":"inkling-2-mini-ud-iq3_xxs","benchmark":"base_eci","configuration":"Inkling 2 Mini","score":150.96,"as_of":"2026-12-27"}
+{"model_id":"qwen4-35b-a3b-iq3_xxs","benchmark":"base_eci","configuration":"Qwen4-35B-A3B","score":150.88,"as_of":"2026-12-27"}
+{"model_id":"qwen4-35b-a3b-iq3_xxs","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen3.8-27b-ud-q4_k_m","benchmark":"intelligence_index","score":10,"configuration":"Qwen3.8 27B (non-reasoning)","source_url":"https://artificialanalysis.ai/models/qwen3-8-27b"}
+{"model_id":"qwen3.8-27b-ud-q4_k_m","benchmark":"base_eci","configuration":"Qwen 3.8 27B","score":150.7,"as_of":"2026-12-27"}
+{"model_id":"qwen3.6-27b-q4_k_m","benchmark":"base_eci","configuration":"Qwen3.6 27B","score":146.67,"as_of":"2026-12-27"}
+{"model_id":"qwen3.5-9b-q4_k_m","benchmark":"base_eci","configuration":"Qwen3.5-9B","score":139.42,"as_of":"2026-12-27"}
+{"model_id":"qwen3-8b-q4_k_m","benchmark":"base_eci","configuration":"Qwen3-8B","score":132.0,"as_of":"2026-12-27"}
+{"model_id":"qwen3-14b-q4_k_m","benchmark":"base_eci","configuration":"Qwen3-14B","score":135.9,"as_of":"2026-12-27"}
+{"model_id":"qwen3-30b-a3b-q4_k_m","benchmark":"base_eci","configuration":"Qwen3-30B-A3B","score":134.06,"as_of":"2026-12-27"}
+{"model_id":"mistral-nemo-12b-instruct-q4_k_m","benchmark":"base_eci","configuration":"Mistral NeMo","score":114.31,"as_of":"2026-12-27"}
+{"model_id":"qwen4-35b-a3b-ollama-q4_k_m","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-iq1_m","benchmark":"base_eci","configuration":"Qwen4-35B-A3B","score":150.88,"as_of":"2026-12-27"}
+{"model_id":"qwen4-35b-a3b-iq1_m","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"gguf-918bf98a2073289d","benchmark":"base_eci","configuration":"Muse Glimmer 1.5","score":156.81,"as_of":"2026-12-27"}
+{"model_id":"qwen4-35b-a3b-ud-iq1_s","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-iq1_m","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-iq2_xxs","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-iq2_xs","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-iq2_s","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-iq2_m","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-q2_k_xl","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-iq3_xxs","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-iq3_s","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-q3_k_xl","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-iq4_xs","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-iq4_nl","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-q4_k_s","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-q4_k_m","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-q4_k_xl","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-q5_k_s","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-q5_k_m","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-q5_k_xl","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-q6_k","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-q6_k_xl","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-q8_0","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}
+{"model_id":"qwen4-35b-a3b-ud-q8_k_xl","benchmark":"artificial_analysis","configuration":"Qwen4 35B A3B (Xhigh)","slug":"qwen4-35b-a3b","score":24,"as_of":"2026-12-29"}

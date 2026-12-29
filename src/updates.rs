@@ -1,5 +1,5 @@
-//! The apps store a 64-byte Ed25519 signature followed by the exact UTF-8
-//! response body. Never deserialize a cached file as a trusted local manifest.
+//! V2 signs the exact SQLite file with a detached signature. V1 caches use
+//! a 64-byte Ed25519 signature followed by the exact JSON response body.
 use ring::signature::{UnparsedPublicKey, ED25519};
 use serde_json::Value;
 use std::collections::HashSet;
@@ -20,6 +20,28 @@ pub struct Update {
 }
 
 type Result<T> = std::result::Result<T, &'static str>;
+
+/// Authenticate downloaded or cached v2 bytes before opening them. Then read
+/// catalog.catalog_version and enforce the caller's version floor.
+pub fn verify_database_signature(database: &[u8], signature: &[u8]) -> Result<()> {
+    verify_database_with(database, signature, KEY)
+}
+
+fn verify_database_with(database: &[u8], signature: &[u8], key: &[u8]) -> Result<()> {
+    if database.len() > MAX_BYTES - 64 {
+        return Err("Invalid catalog size");
+    }
+    UnparsedPublicKey::new(&ED25519, key)
+        .verify(database, signature)
+        .map_err(|_| "Invalid catalog signature")?;
+    if !database.starts_with(b"SQLite format 3\0")
+        || database.get(60..64) != Some(&2u32.to_be_bytes())
+        || database.get(68..72) != Some(b"MCAT")
+    {
+        return Err("Unsupported database format");
+    }
+    Ok(())
+}
 
 /// Require an authenticated release strictly newer than the supplied baseline.
 pub fn verify(bytes: &[u8], feed: Feed, current: u64) -> Result<Update> {
@@ -249,6 +271,23 @@ mod tests {
         json!({"id":"demo","name":"Demo","file":"demo.gguf","repository":"publisher/test",
             "revision":"a".repeat(40),"sha256":"b".repeat(64),"size":8,"context":4096,
             "architecture":"llama","disable_thinking":false})
+    }
+
+    #[cfg(feature = "database")]
+    #[test]
+    fn database_signature_is_detached_and_bound_to_format() {
+        let key = Ed25519KeyPair::from_seed_unchecked(&[5; 32]).unwrap();
+        let mut db = crate::DATABASE.to_vec();
+        let signature = key.sign(&db);
+        let check =
+            |body: &[u8], sig: &[u8]| verify_database_with(body, sig, key.public_key().as_ref());
+        assert!(check(&db, signature.as_ref()).is_ok());
+        assert!(verify_database_signature(&db, signature.as_ref()).is_err());
+        db[100] ^= 1;
+        assert!(check(&db, signature.as_ref()).is_err());
+        db[63] = 3;
+        assert!(check(&db, key.sign(&db).as_ref()).is_err());
+        assert!(check(b"{}", key.sign(b"{}").as_ref()).is_err());
     }
 
     #[test]
