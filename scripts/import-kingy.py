@@ -1,12 +1,10 @@
 """Replay the reviewed subset of Kingy AI's CC BY 4.0 scores.csv. See Kingy-AI.txt."""
 import csv
-import datetime
+import copy
 import hashlib
-import json
 from pathlib import Path
 import sys
 
-CATALOG = Path(__file__).resolve().parents[1] / "Sources" / "ModelCatalog" / "ModelCatalog.json"
 EDITION = "v2-js0.3-2026-12-27-r2"
 CSV_SHA256 = "4127e2a6e8638e0e851d89fd846a3bbda489025c9fd4f64f674849c94d2f9203"
 
@@ -75,11 +73,9 @@ if __name__ == "__main__":
     source = Path(sys.argv[1])
     if hashlib.sha256(source.read_bytes()).hexdigest() != CSV_SHA256:
         raise SystemExit("Review the edition, files and matching rules before changing the source.")
-    original = CATALOG.read_text()
-    catalog = json.loads(original)
+    import catalog_source
+    original = catalog_source.load()
+    catalog = copy.deepcopy(original)
     with source.open(newline="") as stream:
         apply_scores(catalog["local_chat"]["models"], list(csv.DictReader(stream)))
-    if catalog != json.loads(original):
-        catalog["catalog_version"] += 1
-        catalog["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
-        CATALOG.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
+    catalog_source.refresh(catalog, original)

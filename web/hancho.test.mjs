@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parseHTML } from "linkedom";
-import { localScore, localSpecs } from "./local-comparison.mjs";
+import { localSpecs } from "./local-comparison.mjs";
+import { openNodeSite, site } from "./render.mjs";
+import { testCatalog } from "../scripts/test-catalog.mjs";
+
+const scores = new Map(site.cards("local", true).map(card => [card.id, card]));
 
 const root = new URL("../dist/", import.meta.url);
 const read = file => readFileSync(new URL(file, root), "utf8");
@@ -37,10 +41,11 @@ test("the website and JSON list the same in-process GGUF models", () => {
     const cells = row.querySelectorAll("td");
     assert.equal(cells.length, 13);
     assert.equal(cells[0].dataset.value, model.name);
-    const score = localScore(model);
-    assert.equal(cells[1].dataset.value, String(score.value));
+    const { score } = scores.get(model.id);
+    assert.ok(Number.isFinite(score) && score >= 0 && score <= 100);
+    assert.equal(cells[1].dataset.value, String(score));
     assert.equal(cells[0].querySelector(".identity").firstChild.textContent, model.name);
-    assert.equal(cells[1].textContent, String(score.value));
+    assert.equal(cells[1].textContent, String(score));
     const downloads = model.model_specs?.hugging_face_downloads;
     assert.equal(cells[2].dataset.value, String(downloads.all_time));
     assert.equal(cells[2].textContent, downloads.all_time.toLocaleString("en-US"));
@@ -106,20 +111,36 @@ test("native labels distinguish parameters, active parameters, version and quant
   assert.equal(localSpecs({ name: "Other", quantization: "UD-Q4_K_M" }).quant, "UD-Q4_K");
 });
 
-test("popularity is independent of estimated and measured capability", () => {
-  const pin = id => models.find(model => model.id === id);
-  const iq3 = pin("qwen4-35b-a3b-iq3_xxs");
-  assert.equal(localScore(iq3).value, 24);
-  assert.equal(localScore(iq3).estimate, true);
-  assert.equal(localScore(pin("qwen4-35b-a3b-iq1_m")).value, 24);
-  const measured = pin("qwen3.8-27b-ud-q4_k_m");
-  assert.equal(localScore(measured).value, 93);
-  assert.equal(localScore(measured).estimate, false);
-  assert.equal(localScore({ ...measured, sha256: "0".repeat(64) }).estimate, true);
-  assert.equal(localScore({ ...measured, sha256: "0".repeat(64) }).benchmark, undefined);
-  const other = structuredClone(iq3);
-  other.model_specs.hugging_face_downloads.all_time = 0;
-  assert.deepEqual(localScore(other), localScore(iq3));
+test("SQLite scores distinguish base data, exact measurements, medians and estimates", t => {
+  const iq3 = scores.get("qwen4-35b-a3b-iq3_xxs");
+  assert.equal(iq3.score, 24);
+  assert.equal(iq3.intelligence, 24);
+  assert.equal(scores.get("qwen4-35b-a3b-iq1_m").score, 24);
+  const measured = scores.get("qwen3.8-27b-ud-q4_k_m");
+  assert.equal(measured.score, 93);
+  assert.equal(measured.exact, 1);
+  assert.equal(scores.get("inkling-2-mini-ud-iq3_xxs").measured, 98.9);
+  assert.equal(scores.get("inkling-2-mini-ud-iq3_xxs").score, 19);
+  const path = testCatalog(t, db => {
+    // Simulate evidence accidentally carried over from a different file.
+    db.exec("PRAGMA foreign_keys=OFF");
+    db.prepare("UPDATE benchmark_runs SET file_sha256=? WHERE model_id=?").run("0".repeat(64), measured.id);
+    db.prepare("UPDATE benchmark_scores SET score=100 WHERE model_id=? AND benchmark='base_eci'").run(measured.id);
+    db.exec("UPDATE repository_downloads SET all_time=0");
+  });
+  const changed = openNodeSite(path);
+  t.after(() => changed.close());
+  for (const card of changed.cards("local", true)) {
+    assert.equal(card.popularity, 0);
+    if (card.id === measured.id) {
+      assert.equal(card.measured, null);
+      assert.equal(card.exact, null);
+      assert.equal(card.score, 58); // ECI 100 gives a baseline of 40, plus three chat checks.
+    } else assert.equal(card.score, scores.get(card.id).score, card.id);
+  }
+});
+
+test("downloads belong to the exact source repository", () => {
   const bySource = new Map();
   for (const model of models) {
     const total = model.model_specs.hugging_face_downloads.all_time;
@@ -151,7 +172,8 @@ test("Qwen4 split downloads include the lookup table and share only base model e
     assert.equal(model.disk_backed_weight_bytes, table.size - 192);
     assert.equal(model.local_evaluation, undefined);
     assert.equal(model.hardware_verifications, undefined);
-    assert.equal(localScore(model).value, 24);
-    assert.match(localScore(model).basis, /Artificial Analysis.*Xhigh/);
+    assert.equal(scores.get(model.id).score, 24);
+    const row = catalog.querySelector(`tr[data-model-id="${model.id}"]`);
+    assert.match(row.querySelector(".score span").title, /Artificial Analysis.*Xhigh/);
   }
 });

@@ -1,0 +1,4 @@
+{"id":"base_eci","name":"Epoch AI Capabilities Index","source_url":"https://epoch.ai/eci","license_url":"https://creativecommons.org/licenses/by/4.0/","scope":"base_model"}
+{"id":"artificial_analysis","name":"Artificial Analysis Intelligence Index","source_url":"https://artificialanalysis.ai/models/","scope":"base_model"}
+{"id":"intelligence_index","name":"Artificial Analysis (historical scores)","source_url":"https://artificialanalysis.ai/models/","scope":"base_model"}
+{"id":"kingy","name":"Kingy AI Local AI Scoreboard","source_url":"https://kingy.ai/local-ai-scoreboard/","license_url":"https://creativecommons.org/licenses/by/4.0/","scope":"build"}

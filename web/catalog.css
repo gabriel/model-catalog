@@ -36,15 +36,15 @@ a { color: inherit; text-underline-offset: 3px; }
 }
 header { background: var(--surface); border-bottom: 1px solid var(--rule); }
 .bar, .catalog { max-width: var(--max); margin: auto; padding-inline: var(--gutter); }
-.bar, .title, .json, .theme, .theme button, .catalog-nav, .catalog-nav a, .more, .results, summary {
+.bar, .title, .catalog-download, .theme, .theme button, .catalog-nav, .catalog-nav a, .more, .results, summary {
   display: flex;
   align-items: center;
 }
 .bar { min-height: 4.25rem; gap: 1.5rem; }
 .wordmark { margin-right: auto; }
 .github svg { width: 1.2rem; height: 1.2rem; }
-.json, .catalog-nav a { gap: 0.55rem; text-decoration: none; font-weight: 550; }
-.json { font-size: 0.85rem; color: var(--secondary); }
+.catalog-download, .catalog-nav a { gap: 0.55rem; text-decoration: none; font-weight: 550; }
+.catalog-download { font-size: 0.85rem; color: var(--secondary); }
 .theme { background: var(--soft); padding: 3px; border-radius: 10px; }
 .theme button { width: 2.25rem; height: 1.9rem; justify-content: center; border-radius: 7px; color: var(--muted); }
 .theme button[aria-pressed=true] {
@@ -65,7 +65,7 @@ h1 { font: 680 clamp(1.55rem, 3vw, 2rem)/1.2 system-ui, sans-serif; letter-spaci
 .catalog-version { border: 1px solid var(--rule); white-space: nowrap; }
 .catalog-nav { gap: 1.75rem; margin-left: auto; border-bottom: 1px solid var(--rule); }
 .catalog-nav a { color: var(--muted); padding: 0.85rem 0; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.catalog-nav a[aria-current], .json:hover, .catalog-nav a:hover, .theme button:hover { color: var(--accent); }
+.catalog-nav a[aria-current], .catalog-download:hover, .catalog-nav a:hover, .theme button:hover { color: var(--accent); }
 .catalog-nav a[aria-current] { border-color: currentColor; }
 .catalog-nav a[aria-current] span, .more span { color: var(--accent); background: var(--selected); }
 section { scroll-margin-top: 12rem; }
@@ -227,7 +227,7 @@ tr:has(details[open]) td { vertical-align: top; }
   }
 }
 @media (max-width: 23rem) {
-  .json .icon, .catalog-nav span { display: none; }
+  .catalog-download .icon, .catalog-nav span { display: none; }
   .catalog-table { --columns: 2; }
 }
 [hidden] { display: none !important; }

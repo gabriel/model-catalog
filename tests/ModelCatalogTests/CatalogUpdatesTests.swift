@@ -1,5 +1,7 @@
 import CryptoKit
 import Foundation
+import SQLite3
+import ModelCatalog
 @testable import ModelCatalogUpdates
 import XCTest
 
@@ -19,18 +21,56 @@ final class CatalogUpdatesTests: XCTestCase {
         }
     }
 
-    private func signed(_ version: Int, app: String = "hancho", schema: Int = 1) throws -> Data {
-        let body = try JSONSerialization.data(withJSONObject: [
-            "native_feed": app, "native_schema": schema, "catalog_version": version, "models": [["id": "example"]]
-        ])
+    private func signed(_ version: Int, schema: Int = 2) throws -> Data {
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let path = root.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.copyItem(at: PinnedCatalog.databaseURL(), to: path)
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        guard sqlite3_open(path.path, &db) == SQLITE_OK,
+              sqlite3_exec(db, "PRAGMA user_version=\(schema); UPDATE catalog SET catalog_version=\(version)",
+                           nil, nil, nil) == SQLITE_OK else { throw CatalogUpdateError.incompatible }
+        let body = try Data(contentsOf: path)
         return try key.signature(for: body) + body
+    }
+
+    func testBothAppProjectionsMatchPublishedV1Inventories() throws {
+        guard let directory = ProcessInfo.processInfo.environment["CATALOG_FEED_DIR"] else {
+            throw XCTSkip("Set CATALOG_FEED_DIR to compare release artifacts")
+        }
+        let root = URL(fileURLWithPath: directory)
+        let body = try Data(contentsOf: root.appendingPathComponent("catalog-v2.sqlite"))
+        let bytes = try key.signature(for: body) + body
+        for app in [CatalogApp.fritz, .hancho] {
+            let release = try CatalogRelease(bytes, app: app, publicKey: key.publicKey.rawRepresentation)
+            let feed = try Data(contentsOf: root.appendingPathComponent("\(app.rawValue)-v1.json"))
+            let expected = try XCTUnwrap(JSONSerialization.jsonObject(with: feed) as? NSDictionary)
+            let actual = try XCTUnwrap(JSONSerialization.jsonObject(with: release.data) as? NSDictionary)
+            XCTAssertTrue(actual.isEqual(expected), app.rawValue)
+        }
+    }
+
+    func testDatabaseSignaturesCoverTheExactSQLiteBytes() throws {
+        var bytes = try Data(contentsOf: PinnedCatalog.databaseURL())
+        let signature = try key.signature(for: bytes)
+        func check(_ data: Data, _ signature: Data) throws {
+            try CatalogDatabase.verifySignature(for: data, signature: signature, publicKey: key.publicKey.rawRepresentation)
+        }
+        XCTAssertNoThrow(try check(bytes, signature))
+        XCTAssertThrowsError(try CatalogDatabase.verifySignature(for: bytes, signature: signature))
+        bytes[bytes.count - 1] ^= 1
+        XCTAssertThrowsError(try check(bytes, signature))
+        bytes[63] = 3
+        XCTAssertThrowsError(try check(bytes, key.signature(for: bytes)))
+        let json = Data("{}".utf8)
+        XCTAssertThrowsError(try check(json, key.signature(for: json)))
     }
 
     func testConcurrentChecksCommitOnceAndReopenOffline() async throws {
         let requests = Requests()
         let payload = try signed(45)
         let updates = CatalogUpdates(app: .hancho, cacheURL: cache, key: key.publicKey.rawRepresentation) { request in
-            XCTAssertEqual(request.url?.absoluteString, "https://hancho.app/catalog/native-v1.json")
+            XCTAssertEqual(request.url?.absoluteString, "https://hancho.app/catalog/v2.sqlite")
             XCTAssertNil(request.value(forHTTPHeaderField: "If-None-Match"))
             await requests.record()
             return payload
@@ -76,8 +116,8 @@ final class CatalogUpdatesTests: XCTestCase {
         XCTAssertEqual(count, 2)
     }
 
-    func testTamperingUnsupportedSchemaAndOtherAudienceCannotReplaceTheGoodCopy() async throws {
-        let good = try signed(46, app: "fritz")
+    func testTamperingUnsupportedSchemaAndRollbackCannotReplaceTheGoodCopy() async throws {
+        let good = try signed(46)
         let publicKey = key.publicKey.rawRepresentation
         let old = try CatalogRelease(good, app: .fritz, publicKey: publicKey)
         let file = cache
@@ -85,10 +125,10 @@ final class CatalogUpdatesTests: XCTestCase {
         try await updates.save(old)
         var changed = good
         changed[70] ^= 1
-        for payload in [changed, Data(), try signed(47), try signed(47, app: "fritz", schema: 2),
-                        try signed(45, app: "fritz"), Data(count: CatalogRelease.maxBody + 65)] {
+        for payload in [changed, Data(), try signed(47, schema: 3),
+                        try signed(45), Data(count: CatalogRelease.maxBody + 65)] {
             let failing = CatalogUpdates(app: .fritz, cacheURL: file, key: publicKey) { request in
-                XCTAssertEqual(request.url?.absoluteString, "https://getfritz.app/catalog/native-v1.json")
+                XCTAssertEqual(request.url?.absoluteString, "https://getfritz.app/catalog/v2.sqlite")
                 return payload
             }
             do {
@@ -97,7 +137,7 @@ final class CatalogUpdatesTests: XCTestCase {
             } catch { XCTAssertTrue(error is CatalogUpdateError) }
             XCTAssertEqual(try failing.cached(after: 44)?.signedData, good)
         }
-        let newer = try CatalogRelease(signed(47, app: "fritz"), app: .fritz, publicKey: publicKey)
+        let newer = try CatalogRelease(signed(47), app: .fritz, publicKey: publicKey)
         try await updates.save(newer, staging: true)
         XCTAssertEqual(try updates.cached(after: 44)?.version, 46)
         XCTAssertEqual(try Data(contentsOf: cache.appendingPathExtension("pending")), newer.signedData)

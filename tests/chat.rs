@@ -1,7 +1,17 @@
 #![cfg(all(feature = "chat", feature = "full"))]
 
-use model_catalog::{CHAT_MODELS, JSON};
+use model_catalog::{BUNDLED_VERSION, CHAT_MODELS, DATABASE, JSON};
 use serde_json::Value;
+
+#[test]
+fn bundled_data_uses_the_sqlite_header_and_legacy_callers_keep_their_schema() {
+    assert_eq!(&DATABASE[..16], b"SQLite format 3\0");
+    assert_eq!(&DATABASE[60..64], &2u32.to_be_bytes());
+    assert_eq!(&DATABASE[68..72], b"MCAT");
+    let legacy: Value = serde_json::from_str(JSON).unwrap();
+    assert_eq!(legacy["schema_version"], 1);
+    assert_eq!(legacy["catalog_version"], BUNDLED_VERSION);
+}
 
 #[test]
 fn selection_preserves_only_supported_pins_and_their_verified_measurements() {

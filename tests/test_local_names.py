@@ -1,5 +1,4 @@
 """Local download labels are shared by both sites and both native apps."""
-import json
 from pathlib import Path
 import runpy
 import unittest
@@ -10,7 +9,7 @@ update = runpy.run_path(str(ROOT / "scripts/update-model-catalog.py"))
 
 class LocalNameTests(unittest.TestCase):
     def test_catalog_names_are_unique_and_match_the_reviewed_specs(self):
-        catalog = json.loads((ROOT / update["CATALOG"]).read_text())
+        catalog = update["catalog_source"].load()
         self.assertFalse(update["normalize_names"](catalog))
         names = [pin["name"] for pin in catalog["local_chat"]["models"]]
         self.assertEqual(len(names), len(set(name.casefold() for name in names)))
@@ -21,7 +20,7 @@ class LocalNameTests(unittest.TestCase):
             self.assertEqual(name, " ".join(name.split()))
 
     def test_composer_labels_omit_download_details(self):
-        catalog = json.loads((ROOT / update["CATALOG"]).read_text())
+        catalog = update["catalog_source"].load()
         pins = catalog["local_chat"]["models"]
         for pin in pins:
             label = pin["display_name"]

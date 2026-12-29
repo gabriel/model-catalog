@@ -6,7 +6,7 @@ public enum CatalogApp: String, Sendable {
 
     var endpoint: URL {
         let host = self == .fritz ? "getfritz.app" : "hancho.app"
-        return URL(string: "https://\(host)/catalog/native-v1.json")!
+        return URL(string: "https://\(host)/catalog/v2.sqlite")!
     }
 }
 
@@ -29,7 +29,8 @@ public struct CatalogRelease: Sendable {
     public let version: Int
     public let app: CatalogApp
     public let signedData: Data
-    public var data: Data { signedData.dropFirst(64) }
+    /// Typed host input derived from the verified SQLite snapshot.
+    public let data: Data
     public let etag: String
     static let maxBody = 8 * 1024 * 1024
 
@@ -49,11 +50,9 @@ public struct CatalogRelease: Sendable {
     init(_ signed: Data, app: CatalogApp, publicKey: Data) throws {
         guard signed.count <= Self.maxBody + 64 else { throw CatalogUpdateError.tooLarge }
         let body = signed.dropFirst(64)
-        let key = try Curve25519.Signing.PublicKey(rawRepresentation: publicKey)
-        guard !body.isEmpty, key.isValidSignature(signed.prefix(64), for: body) else {
-            throw CatalogUpdateError.invalidSignature
-        }
-        let header = try JSONDecoder().decode(Header.self, from: body)
+        try CatalogDatabase.verifySignature(for: body, signature: signed.prefix(64), publicKey: publicKey)
+        data = try CatalogDatabase.projection(of: body, for: app)
+        let header = try JSONDecoder().decode(Header.self, from: data)
         guard header.native_schema == 1, header.native_feed == app.rawValue, header.catalog_version > 0 else {
             throw CatalogUpdateError.incompatible
         }

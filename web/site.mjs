@@ -1,0 +1,93 @@
+import fields from '../Sources/ModelCatalogUpdates/chat-fields.json' with { type: 'json' };
+import { describe, labels, renderPage } from './pages.mjs';
+import { nativeFeeds } from './native.mjs';
+import { parameters, queryCards } from './query.mjs';
+import { generatedFiles } from '../worker/snapshot.mjs';
+
+// serde_json emits object keys in order. The Worker must produce exactly the
+// native reader's representation, including the order inside nested objects.
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])]));
+  }
+  return value;
+}
+
+export function openSite(db, sql, hash) {
+  db.exec('PRAGMA trusted_schema=OFF; PRAGMA temp_store=MEMORY;');
+  const [{ catalog_version: version }] = db.all('SELECT catalog_version FROM catalog WHERE schema_version=2');
+  if (!Number.isSafeInteger(version) || version < 1) throw new Error('Invalid SQLite release');
+  const catalog = JSON.parse(db.all(sql.projection)[0].catalog);
+  const rows = describe(catalog);
+  db.run(sql.index, [JSON.stringify(rows.map(labels))]);
+  db.exec('CREATE UNIQUE INDEX temp.card_key ON cards(n); CREATE INDEX temp.card_location ON cards(area,archived,hancho); PRAGMA query_only=ON;');
+  const cards = (area, hancho) => db.all(`SELECT * FROM cards WHERE area=? AND (?=0 OR hancho)
+    ORDER BY ${area === 'local' ? 'score' : 'released'} DESC NULLS LAST, model, n`, [area, Number(hancho)]);
+  const options = (area, hancho) => {
+    const args = [area, Number(hancho)];
+    const where = 'WHERE area=? AND (?=0 OR hancho)';
+    const choices = select => db.all(select, args);
+    const capabilities = choices(`SELECT DISTINCT tag.value AS tag FROM cards, json_each(cards.tags) tag
+      ${where} ORDER BY tag COLLATE NOCASE`).map(r => r.tag);
+    if (area === 'local') {
+      const families = choices(`SELECT family, min(creator) AS label FROM cards ${where}
+        GROUP BY family ORDER BY family`).map(r => [r.family, r.label]);
+      return { capabilities, families };
+    }
+    const creators = choices(`SELECT DISTINCT creator FROM cards ${where} ORDER BY creator COLLATE NOCASE`).map(r => r.creator);
+    const providers = choices(`SELECT DISTINCT provider FROM cards ${where} ORDER BY provider COLLATE NOCASE`).map(r => r.provider);
+    return { capabilities, creators, providers };
+  };
+
+  const site = {
+    version, hash, rows, catalog, cards, options,
+    query: params => queryCards(db, params),
+    initial(area, hancho) {
+      const result = queryCards(db, parameters(hancho ? 'hancho' : 'fritz', {
+        area, column: area === 'local' ? 'Score' : 'Released', direction: -1,
+        source: area === 'local' && !hancho ? 'Local' : '',
+      }));
+      return result.rows.map(([n]) => n).join(',');
+    },
+    page: (hancho, assets) => renderPage(site, hancho, assets),
+    close: () => db.close(),
+    // Resolve the exact set and order from the pinned release, without
+    // exposing provider metadata to the native local-only reader.
+    chat() {
+      return db.all('SELECT n FROM cards WHERE hancho ORDER BY n').map(({ n }) => {
+        const model = rows[n].metadata;
+        const pin = { context: model.limit.context };
+        for (const field of fields) if (Object.hasOwn(model, field)) pin[field] = model[field];
+        return canonical(pin);
+      });
+    },
+    hanchoFeed(chat) {
+      const byId = new Map(chat.map(model => [model.id, model]));
+      return db.all('SELECT id FROM cards WHERE hancho ORDER BY recommended, bytes, n').map(({ id }) => {
+        const model = byId.get(id);
+        return { ...model, bytes: model.size, memory: model.memory_gb, tokens: model.context };
+      });
+    },
+    native: (chat = site.chat(), formats) => nativeFeeds(db, catalog, chat, formats),
+    renderFile(file, assets, chat, feeds) {
+      switch (file) {
+        case 'fritz.html': return site.page(false, assets);
+        case 'hancho.html': return site.page(true, assets);
+        case 'supported-models.json': return JSON.stringify(catalog, null, 2) + '\n';
+        case 'models.json': return JSON.stringify(site.hanchoFeed(chat ?? site.chat()), null, 2) + '\n';
+        case 'fritz-v1.json':
+        case 'hancho-v1.json': {
+          const native = feeds ?? site.native(chat);
+          return JSON.stringify(file === 'fritz-v1.json' ? native.fritz : native.hancho) + '\n';
+        }
+        default: throw new Error('Unknown catalog output');
+      }
+    },
+    render(assets, chat = site.chat()) {
+      const feeds = site.native(chat);
+      return Object.fromEntries(generatedFiles.map(file => [file, site.renderFile(file, assets, chat, feeds)]));
+    },
+  };
+  return site;
+}

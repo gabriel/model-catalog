@@ -1,0 +1,4 @@
+{"model_id":"laya-en","engine":"ollaya"}
+{"model_id":"kev-4b","engine":"ollaya","engine_revision":"152ad20c88f8ea9b6d1acf3ed0e06b002d38b2b4"}
+{"model_id":"bosun-v3.1-0.6b-f16","engine":"bosun","engine_revision":"6a72ead8115d17ffe8d37bd32d49cd1135548f96","source_revision":"2afeaccc760165386c2dd52e78b851b1b53cb752","compiler_sha256":"c04ab1c7929d41185d3c80e61ae0088a47a2c66438947f9dcc499b020f2b4cb5","typed_mapping_revision":"431b8e1ecc501cdb76c118fe58907a0a004d6fc0","max_prompt_tokens":2048,"memory_basis":"unmeasured engineering floor; 2048 token cap; 24-GB qualification pending","qualification":"Experimental; workflow qualification requires cohort-specific native parity and quality evidence."}
+{"model_id":"pplx-decider-flash-v1.2-q8_0","engine":"pplx"}
