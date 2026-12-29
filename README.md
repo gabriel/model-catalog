@@ -4,12 +4,26 @@
 
 Set **Mac RAM**, turn on **Runnable**, and sort by **For This Mac** to find models likely to fit.
 
-[![Local models filtered for a 32 GB Mac, with scores and download sizes](docs/images/catalog-models.png)](https://hancho.app/catalog)
+<p>
+  <a href="https://hancho.app/catalog">
+    <picture>
+      <source media="(max-width: 700px)" srcset="docs/images/catalog-models-mobile.png">
+      <img src="docs/images/catalog-models.png" alt="Local models filtered for a 32 GB Mac, with scores and download sizes">
+    </picture>
+  </a>
+</p>
 
 Benchmarks use different scales. Expand a row to see how a model was scored and tested.
 
-[![Qwen 4 35B details showing benchmark scores and memory measurements on an M2 Pro](docs/images/catalog-details.png)](https://hancho.app/catalog)
+<p>
+  <a href="https://hancho.app/catalog">
+    <picture>
+      <source media="(max-width: 700px)" srcset="docs/images/catalog-details-mobile.png">
+      <img src="docs/images/catalog-details.png" alt="Qwen 4 35B details showing benchmark scores and memory measurements on an M2 Pro">
+    </picture>
+  </a>
+</p>
 
 Try the same catalog in [Hancho for macOS](https://hancho.app/) to download a model and chat offline on Apple silicon.
 
-[GGUF models (JSON)](https://hancho.app/models.json) · [Full catalog](Sources/ModelCatalog/ModelCatalog.json) · [Swift and Rust](docs/catalog.md) · [Contributing](docs/catalog.md#change-the-catalog) · [Publishing](docs/publishing.md) · [AGPL-3.0-only](LICENSE)
+[GGUF list (JSON)](https://hancho.app/models.json) · [Full catalog](Sources/ModelCatalog/ModelCatalog.json) · [Swift & Rust](docs/catalog.md) · [Contributing](docs/catalog.md#change-the-catalog) · [Publishing](docs/publishing.md) · [License](LICENSE)
