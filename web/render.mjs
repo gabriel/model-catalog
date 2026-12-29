@@ -99,7 +99,9 @@ function reasoningSummary(model) {
 function scoreDetails(score) {
   if (!score) return '';
   const result = score.benchmark;
-  const label = `${score.estimate ? 'Estimated score' : 'Score'} ${number(score.value)}/100 · ${escape(score.basis)}`;
+  const label = score.index
+    ? `<a href="https://artificialanalysis.ai/models/${encodeURIComponent(score.index.slug)}">${escape(score.basis)}</a> · ${number(score.value)}`
+    : `${score.estimate ? 'Estimated score' : 'Score'} ${number(score.value)}/100 · ${escape(score.basis)}`;
   if (!result) return `<p>${label}</p>`;
   return `<p>${label} · <a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI Scoreboard</a></p>
     <ul class="benchmarks" aria-label="Benchmark results">${result.measurements.map(run =>
@@ -177,7 +179,7 @@ function releaseLink(model) {
 }
 
 const localColumns = [
-  ['Model', 'text'], ['Score', 'number', 'Capability out of 100. Expand a model to see how its score was determined.'],
+  ['Model', 'text'], ['Score', 'number', 'Scores use different benchmarks. Expand a model to see how its score was determined.'],
   ['Popularity', 'number', 'All-time downloads across the Hugging Face repository'],
   ['Family', 'text'], ['Size', 'number', 'Total parameters in billions (B) or millions (M)'],
   ['Active', 'number', 'Parameters active per token'], ['Quant', 'text', 'Quantization format'],
@@ -189,7 +191,7 @@ const localColumns = [
 function comparisonCells({ specs, score }, model, family) {
   const downloads = model.model_specs?.hugging_face_downloads;
   const quality = cell(score?.value, value =>
-    `<span title="${score.estimate ? 'Estimated' : 'Measured'} · ${escape(score.basis)}">${number(value)}</span>`, 'score');
+    `<span title="${score.index ? 'Base model' : score.estimate ? 'Estimated' : 'Measured'} · ${escape(score.basis)}">${number(value)}</span>`, 'score');
   const popularity = cell(downloads?.all_time, count =>
     `<span title="All-time Hugging Face downloads for ${escape(model.repository)} as of ${escape(downloads.as_of)}">${number(count)}</span>`, 'popularity');
   const quantLabel = value => `<span title="${escape(specs.full)}">${escape(value)}</span>`;
@@ -524,10 +526,12 @@ ${head}
     ${table('Local models', localColumns, local)}
     ${hancho ? '' : '<p class="catalog-note"><a href="/local-model-results/">Compare local model test results</a> across five everyday tasks.</p>'}
     <details class="capability-key"><summary>About scores, popularity and capabilities</summary>
-    <p>Score measures chat capability out of 100. Direct scores use the median quality on the same file from
+    <p>For Qwen4 35B A3B, Score shows the <a href="https://artificialanalysis.ai/models/qwen4-35b-a3b">Artificial Analysis Intelligence Index</a>
+    at Xhigh. All builds share this base score. Other scores use a different scale.</p>
+    <p>Direct scores use the median quality on the same file from
     <a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI</a>. Estimates use results from other builds,
     <a href="https://epoch.ai/eci">Epoch AI ECI</a> or parameter count. Unknown sizes start at 50.
-    Chat checks on the file contribute 30% when available. The underlying benchmark data is
+    Chat checks on the file contribute 30% when available. The Kingy AI and Epoch AI data is
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
     <p>Popularity counts <a href="https://huggingface.co/docs/hub/models-download-stats">all-time Hugging Face downloads</a>
     across the source repository. Variants in one repository share its count. A dash means no count is available.</p>

@@ -48,6 +48,7 @@ fn main() {
             "repository",
             "revision",
             "source_file",
+            "shards",
             "description",
             "release_date",
             "kv_cache_estimate",

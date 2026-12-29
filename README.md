@@ -157,3 +157,22 @@ Before publishing, Rust checks the pins and Swift decodes both generated native 
 `npm test` generates `dist/` before checking both websites and the publishing Worker with local R2 storage. `npm run build` generates the files alone. CI then runs `npm run test:browser` with headless Chrome against those files, including the compact layout and keyboard navigation. The `catalog-previews` artifact contains screenshots of the catalog without the separate homepage assets. The renderer accepts the selected native pins for Hancho. Each site supplies its own branding, navigation, fonts and links. Runtime code, provider credentials, release feeds and app signing stay in the application repositories.
 
 Derived from the catalog, import tooling, UI data types and web code in [Fritz](https://github.com/gabriel/fritz/tree/5bde1a452318686db4180742a93f31858e183cea) and [Hancho](https://github.com/gabriel/hancho/tree/353d74a1bbbfd9add3285329c4ad9957c4832c32). Licensed under [AGPL-3.0-only](LICENSE).
+
+### Split Qwen4 downloads
+
+[Unsloth’s Qwen4 35B A3B builds](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/b068eeccbecff93347583944ec4d42bca763b8ce)
+pair a GGUF with its disk-backed lookup table. Keep both Hub paths, sizes
+and LFS SHA-256 values in ordered `shards`. The top-level file and hash
+identify the entry shard and size counts both. Only the tensor payload
+of the second shard counts as disk-backed. Recommended RAM allows for
+the reference cache and runtime overhead. These are estimates.
+
+Use `minimum_native_runtime: 2` for split pins. Both signed feeds put
+them in a separate `split_models` array so older readers keep working.
+New readers combine the arrays after checking the signed release.
+
+For all Qwen4 35B A3B builds, `model_specs.artificial_analysis` supplies
+the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/models/qwen4-35b-a3b)
+at Xhigh. Show the published value unchanged. It measures the base model
+and uses a different scale from Kingy AI. Keep hardware and local checks
+on the exact downloads that were tested.

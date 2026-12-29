@@ -665,7 +665,7 @@ def check_installed_files(before, after):
             if new is None:
                 raise SystemExit(f"Keep {model} for saved chats. Mark it archived or unavailable.")
             def artifacts(entry):
-                return sorted((f["file"], f["size"], f["sha256"]) for f in entry.get("files", [entry]))
+                return sorted((f["file"], f["size"], f["sha256"]) for f in entry.get("shards", entry.get("files", [entry])))
             if artifacts(old) != artifacts(new) or any(
                 old.get(k) != new.get(k) for k in ("architecture", "engine", "entry_file")
             ):

@@ -103,7 +103,7 @@ for (const site of ['hancho', 'fritz']) {
     await model.locator('.score').click();
     assert.equal(await id(active), qwen);
     assert.equal(await details.locator('.benchmarks li').count(), 2);
-    assert.match(await details.textContent(), /Kingy AI median 96\.1 for other builds/);
+    assert.match(await details.textContent(), /Artificial Analysis Intelligence Index for Qwen4 35B A3B/);
     assert.match(await details.textContent(), /IQ3_XXS/);
     await preview(page, site + '-expanded', 1440);
     await preview(page, site + '-narrow', 940);

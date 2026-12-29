@@ -35,6 +35,8 @@ final class ModelCatalogTests: XCTestCase {
         XCTAssertGreaterThan(snapshot.catalog_version, 0)
         let pin = try XCTUnwrap(snapshot.local_chat.models.first { $0.id == "qwen4-35b-a3b-iq3_xxs" })
         let specs = try XCTUnwrap(pin.model_specs)
+        XCTAssertEqual(specs.artificialAnalysis?.score, 24)
+        XCTAssertEqual(specs.artificialAnalysis?.model, "Qwen4 35B A3B (Xhigh)")
         XCTAssertEqual(specs.version, "4")
         XCTAssertEqual(specs.parametersB, 35)
         XCTAssertEqual(specs.activeParametersB, 3)

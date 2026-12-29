@@ -34,7 +34,7 @@ fn verify_with(bytes: &[u8], feed: Feed, current: u64, key: &[u8]) -> Result<Upd
     UnparsedPublicKey::new(&ED25519, key)
         .verify(json, signature)
         .map_err(|_| "Invalid catalog signature")?;
-    let data: Value = serde_json::from_slice(json).map_err(|_| "Invalid catalog JSON")?;
+    let mut data: Value = serde_json::from_slice(json).map_err(|_| "Invalid catalog JSON")?;
     let version = data["catalog_version"]
         .as_u64()
         .ok_or("Missing catalog version")?;
@@ -42,6 +42,16 @@ fn verify_with(bytes: &[u8], feed: Feed, current: u64, key: &[u8]) -> Result<Upd
         return Err("Stale catalog version");
     }
     validate(&data, feed)?;
+    // Old apps read only models. Expose the additional validated downloads
+    // to clients which support installing every shard as one model.
+    let inventory = if feed == Feed::Fritz {
+        &mut data["local_chat"]
+    } else {
+        &mut data
+    };
+    if let Some(Value::Array(extra)) = inventory.as_object_mut().unwrap().remove("split_models") {
+        inventory["models"].as_array_mut().unwrap().extend(extra);
+    }
     Ok(Update { version, data })
 }
 
@@ -93,6 +103,33 @@ fn artifact<'a>(row: &'a Value, files: &mut HashSet<String>) -> Result<&'a str> 
     Ok(file)
 }
 
+fn validate_shards(pin: &Value, files: &mut HashSet<String>) -> Result<()> {
+    let parts = entries(&pin["shards"])?;
+    let prefix = pin["file"]
+        .as_str()
+        .and_then(|s| s.strip_suffix("-00001-of-00002.gguf"))
+        .ok_or("Invalid split GGUF name")?;
+    if parts.len() != 2 || pin["sha256"] != parts[0]["sha256"] || pin["ollama_tag"].is_string() {
+        return Err("Invalid split GGUF entry");
+    }
+    let mut total = 0;
+    for (i, part) in parts.iter().enumerate() {
+        let file = artifact(part, files)?;
+        let source = part["source_file"].as_str().unwrap_or("");
+        if file != format!("{prefix}-{:05}-of-00002.gguf", i + 1)
+            || !source.split('/').all(segment)
+            || source.rsplit('/').next() != Some(file)
+        {
+            return Err("Invalid split GGUF path");
+        }
+        total += part["size"].as_u64().unwrap();
+    }
+    if pin["size"] != total {
+        return Err("Invalid split GGUF total");
+    }
+    Ok(())
+}
+
 /// Also used for generated-release checks before the publisher signs a build.
 pub fn validate(data: &Value, feed: Feed) -> Result<()> {
     let audience = match feed {
@@ -106,14 +143,26 @@ pub fn validate(data: &Value, feed: Feed) -> Result<()> {
     let mut ids = HashSet::new();
     let mut files = HashSet::new();
     let full = feed == Feed::Fritz;
-    let chat = if full {
-        &data["local_chat"]["models"]
-    } else {
-        &data["models"]
+    let chat = if full { &data["local_chat"] } else { data };
+    let split = match chat.get("split_models") {
+        Some(value) => value.as_array().ok_or("Invalid split catalog")?.as_slice(),
+        None => &[],
     };
-    for pin in entries(chat)? {
+    for (pin, multipart) in entries(&chat["models"])?
+        .iter()
+        .map(|pin| (pin, false))
+        .chain(split.iter().map(|pin| (pin, true)))
+    {
         model_id(pin, &mut ids)?;
-        let file = artifact(pin, &mut files)?;
+        let file = if multipart {
+            validate_shards(pin, &mut files)?;
+            pin["file"].as_str().unwrap()
+        } else {
+            if pin.get("shards").is_some() {
+                return Err("Split GGUF in single-file catalog");
+            }
+            artifact(pin, &mut files)?
+        };
         let ollama = pin["ollama_tag"].is_string();
         let repository = pin["repository"].as_str().unwrap_or("");
         let source = pin["source_file"].as_str().unwrap_or(file);
@@ -134,13 +183,15 @@ pub fn validate(data: &Value, feed: Feed) -> Result<()> {
             || !entries(&formats["architectures"])?.contains(&pin["architecture"])
             || (!full
                 && (ollama || pin["runtime_verified"] == false || pin["status"] == "unavailable"))
-            || (full
-                && (pin["category"] != "llm"
-                    || !entries(&formats["quantizations"])?.iter().any(|q| {
-                        pin["quantization"]
-                            .as_str()
-                            .is_some_and(|s| q == s.trim_start_matches("UD-"))
-                    })))
+            || (full && pin["category"] != "llm")
+            || ((full || multipart)
+                && !entries(&formats["quantizations"])?.iter().any(|q| {
+                    pin["quantization"]
+                        .as_str()
+                        .is_some_and(|s| q == s.trim_start_matches("UD-"))
+                })
+                && !(multipart
+                    && entries(&formats["split_quantizations"])?.contains(&pin["quantization"])))
         {
             return Err("Unsupported or unsafe GGUF pin");
         }
@@ -198,6 +249,41 @@ mod tests {
         json!({"id":"demo","name":"Demo","file":"demo.gguf","repository":"publisher/test",
             "revision":"a".repeat(40),"sha256":"b".repeat(64),"size":8,"context":4096,
             "architecture":"llama","disable_thinking":false})
+    }
+
+    #[test]
+    fn split_models_require_a_complete_safe_pair_and_are_visible_after_verification() {
+        let key = Ed25519KeyPair::from_seed_unchecked(&[3; 32]).unwrap();
+        let mut model = pin();
+        model["id"] = "split".into();
+        model["quantization"] = "UD-Q4_K_XL".into();
+        model["file"] = "demo-00001-of-00002.gguf".into();
+        model["shards"] = json!([
+            {"file":model["file"], "source_file":model["file"], "size":6, "sha256":model["sha256"]},
+            {"file":"demo-00002-of-00002.gguf", "source_file":"dir/demo-00002-of-00002.gguf",
+             "size":2, "sha256":"c".repeat(64)}
+        ]);
+        let mut feed = json!({"native_schema":1, "native_feed":"hancho", "catalog_version":2,
+            "models":[pin()], "split_models":[model]});
+        let bytes = serde_json::to_vec(&feed).unwrap();
+        let signed = [key.sign(&bytes).as_ref(), &bytes].concat();
+        let update = verify_with(&signed, Feed::Hancho, 1, key.public_key().as_ref()).unwrap();
+        assert_eq!(update.data["models"][1], model);
+        for (key, bad) in [
+            ("file", json!("other.gguf")),
+            ("size", json!(1)),
+            ("sha256", json!("")),
+            ("source_file", json!("../demo-00002-of-00002.gguf")),
+        ] {
+            let mut invalid = feed.clone();
+            invalid["split_models"][0]["shards"][1][key] = bad;
+            assert!(validate(&invalid, Feed::Hancho).is_err());
+        }
+        feed["split_models"][0]["shards"]
+            .as_array_mut()
+            .unwrap()
+            .pop();
+        assert!(validate(&feed, Feed::Hancho).is_err());
     }
 
     #[test]
