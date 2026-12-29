@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { bytes, currentKey, databaseFile, digest, generatedFiles, hashes, inputs, nativeFiles, objectKey, publishURL, signedFiles, stylesAndScript } from './snapshot.mjs';
+import { bytes, currentKey, databaseFile, digest, generatedFiles, hashes, inputs, nativeFiles, objectKey, pagesFile, planFile, publishURL, signedFiles, stylesAndScript } from './snapshot.mjs';
 
 const issuer = 'https://token.actions.githubusercontent.com';
 const keys = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks`));
@@ -26,10 +26,15 @@ async function identity(token, hash) {
 
 // The tested producer checks integrity, foreign keys and the catalog row.
 // Reject malformed/truncated uploads before signing or storing any bytes.
-function decodeDatabase(encoded) {
+function decode(encoded) {
   const binary = atob(encoded);
   const data = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) data[i] = binary.charCodeAt(i);
+  return data;
+}
+
+function decodeDatabase(encoded) {
+  const data = decode(encoded);
   const header = new DataView(data.buffer);
   if (data.length < 4096 || data.length > 8 * 1024 * 1024
     || new TextDecoder().decode(data.subarray(0, 16)) !== 'SQLite format 3\0'
@@ -70,12 +75,14 @@ export async function publish(request, bucket, signingKey, sqlite) {
 
   let bundle, version, tested;
   try {
-    // An older main build may still publish its nine files before cutover.
+    // A previous producer can still finish before the first plan is activated.
     const upload = JSON.parse(body);
     const legacy = !Object.hasOwn(upload, 'format');
-    if (!legacy && (upload.format !== 2 || Object.keys(upload).length !== 3)) throw new Error();
+    if (!legacy && (![2, 3].includes(upload.format) || Object.keys(upload).length !== 3)) throw new Error();
+    const planned = upload.format === 3;
+    if (!planned && active?.files[planFile]) return error('Cannot remove the published site plan', 409);
     bundle = legacy ? upload : upload.files;
-    const required = legacy ? [...stylesAndScript, ...generatedFiles] : inputs;
+    const required = legacy ? [...stylesAndScript, ...generatedFiles] : planned ? [...inputs, planFile, pagesFile] : inputs;
     if (Object.keys(bundle).length !== required.length ||
       required.some(file => typeof bundle[file] !== 'string' || !bundle[file])) throw new Error();
     if (legacy && active?.files[databaseFile]) return error('Cannot remove the published SQLite catalog', 409);
@@ -84,8 +91,14 @@ export async function publish(request, bucket, signingKey, sqlite) {
       if (Object.keys(tested).length !== generatedFiles.length ||
           generatedFiles.some(name => !/^[a-f0-9]{64}$/.test(tested[name]))) throw new Error();
       bundle[databaseFile] = decodeDatabase(bundle[databaseFile]);
+      if (planned) {
+        bundle[pagesFile] = decode(bundle[pagesFile]);
+        if (bytes(bundle[planFile]).length > 8 * 1024 * 1024 || bundle[pagesFile].length > 8 * 1024 * 1024) {
+          return error('Website inputs too large', 413);
+        }
+      }
       const sources = await hashes(bundle);
-      const rendered = await sqlite.render(bundle[databaseFile], sources);
+      const rendered = await sqlite.render(bundle, sources);
       Object.assign(bundle, rendered);
     }
     version = JSON.parse(bundle['supported-models.json']).catalog_version;

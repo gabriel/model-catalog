@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { signing, signingSecret, issuer, jwk, revision, release } from '../scripts/test-release.mjs';
 import { getPlatformProxy } from 'wrangler';
 import worker from '../scripts/test-worker.mjs';
-import { currentKey, databaseFile, digest, hashes, publishURL } from './snapshot.mjs';
+import { currentKey, databaseFile, digest, hashes, pagesFile, planFile, publishURL } from './snapshot.mjs';
 import { encodeBundle, readBundle } from '../scripts/bundle.mjs';
 import { openNodeSite, site } from '../web/render.mjs';
 import { readFileSync } from 'node:fs';
@@ -19,13 +19,16 @@ async function changedRelease(t, increment) {
   const bundle = { ...original, [databaseFile]: readFileSync(path) };
   const updated = openNodeSite(path);
   try {
+    bundle[planFile] = updated.plan();
     return { ...bundle, ...updated.render(await hashes(bundle)) };
   } finally { updated.close(); }
 }
 
-test('v2 only uploads SQLite, the browser assets and expected output hashes', () => {
-  const { files, expected } = JSON.parse(encodeBundle(original));
-  assert.deepEqual(Object.keys(files).sort(), ['catalog-v2.sqlite','catalog.css','catalog.mjs','hancho-catalog.css']);
+test('v3 ships the website plan, pages, SQLite, browser assets and tested output hashes', () => {
+  const { format, files, expected } = JSON.parse(encodeBundle(original));
+  assert.equal(format, 3);
+  assert.deepEqual(Object.keys(files).sort(), ['catalog-v2.sqlite','catalog.css','catalog.mjs','hancho-catalog.css', pagesFile, planFile]);
+  assert.equal(files[planFile], original[planFile]);
   assert.deepEqual(Buffer.from(files[databaseFile], 'base64'), original[databaseFile]);
   assert.deepEqual(Object.keys(expected).sort(), ['fritz-v1.json','fritz.html','hancho-v1.json','hancho.html','models.json','supported-models.json']);
   for (const hash of Object.values(expected)) assert.match(hash, /^[a-f0-9]{64}$/);
@@ -198,6 +201,7 @@ test('the Worker can serve a v1-only release during the rollout', async t => {
   async function legacyRelease(number, run) {
     const legacy = { ...original };
     delete legacy[databaseFile];
+    delete legacy[planFile];
     for (const file of ['supported-models.json', 'fritz-v1.json', 'hancho-v1.json']) {
       const feed = JSON.parse(legacy[file]);
       feed.catalog_version = number;
@@ -228,7 +232,7 @@ test('a new release replaces the cached SQLite index and stale tabs cannot apply
   const first = await (await worker.fetch(await release(original), env)).json();
   const query = async (host, snapshot) => worker.fetch(new Request(`https://${host}/catalog/query`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ snapshot: snapshot.files[databaseFile], area: 'local', column: 'Model',
+    body: JSON.stringify({ snapshot: snapshot.files[planFile], area: 'local', column: 'Model',
       direction: 1, query: 'Updated test model' }),
   }), env);
   assert.equal((await (await query('hancho.app', first)).json()).total, 0);
@@ -242,5 +246,51 @@ test('a new release replaces the cached SQLite index and stale tabs cannot apply
     assert.equal((await response.json()).total, 1);
     const page = await worker.fetch(new Request(`https://${host}/catalog`), env);
     assert.ok((await page.text()).includes('Updated test model'));
+  }
+});
+
+test('a v2 pointer remains queryable until the first v3 release and cannot replace it later', async t => {
+  const env = await store(t);
+  const v2 = bundle => {
+    const { files, expected } = JSON.parse(encodeBundle(bundle));
+    delete files[planFile];
+    delete files[pagesFile];
+    return JSON.stringify({ format: 2, files, expected });
+  };
+  const previous = { ...original };
+  delete previous[planFile];
+  Object.assign(previous, site.render(await hashes(previous)));
+  const publishV2 = async run_number => worker.fetch(await release(previous, { run_number }, previous, v2), env);
+  const before = await publishV2('4');
+  assert.equal(before.status, 200);
+  const pointer = await before.json();
+  assert.equal(pointer.files[planFile], undefined);
+  const body = JSON.stringify({ snapshot: pointer.files[databaseFile], area: 'local', column: 'Score', direction: -1 });
+  const query = () => worker.fetch(new Request('https://hancho.app/catalog/query', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
+  }), env);
+  assert.equal((await query()).status, 200);
+  const response = await worker.fetch(await release(original, { run_number: '5' }), env);
+  assert.equal(response.status, 200);
+  const next = await response.json();
+  assert.deepEqual(next.signatures, pointer.signatures);
+  assert.equal((await query()).status, 409);
+  assert.equal((await publishV2('6')).status, 409);
+  assert.deepEqual(await (await env.CATALOG.get(currentKey)).json(), next);
+});
+
+test('the publisher rejects stale pages, assets, plans and feed hashes before switching', async t => {
+  const env = await store(t);
+  const page = original['fritz.html'];
+  for (const change of [
+    { 'catalog.css': '/* omitted from rendered pages */' },
+    { [planFile]: original[planFile].replace('"database":"', '"database":"0') },
+    { 'fritz.html': page.replace('data-initial="', 'data-initial="999,') },
+    { 'fritz.html': page.replace('data-snapshot="', 'data-snapshot="0') },
+    { 'hancho-v1.json': original['hancho-v1.json'] + ' ' },
+  ]) {
+    const response = await worker.fetch(await release({ ...original, ...change }), env);
+    assert.equal(response.status, 400, Object.keys(change).join());
+    assert.equal(await env.CATALOG.get(currentKey), null);
   }
 });

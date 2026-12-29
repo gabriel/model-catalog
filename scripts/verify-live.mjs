@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as pause } from 'node:timers/promises';
 import { readFileSync } from 'node:fs';
 import { readBundle } from './bundle.mjs';
-import { databaseFile, digest, signedFiles } from '../worker/snapshot.mjs';
+import { databaseFile, digest, planFile, signedFiles } from '../worker/snapshot.mjs';
 
 const bundle = readBundle();
 const publicKey = await crypto.subtle.importKey('raw',
@@ -14,7 +14,7 @@ const routes = {
   'fritz.rel.me': { 'supported-models.json': 'supported-models.json' },
 };
 async function checkQueries(request, origin, file, revision) {
-  const snapshot = await digest(bundle[databaseFile]);
+  const snapshot = await digest(bundle[planFile]);
   const sections = [...bundle[file].matchAll(/<section id="(local|remote)" data-catalog-location data-initial="([\d,]*)"/g)];
   assert.equal(sections.length, file === 'hancho.html' ? 1 : 2);
   for (const [, area, initial] of sections) {
@@ -29,7 +29,8 @@ async function checkQueries(request, origin, file, revision) {
     assert.equal(response.status, 200, origin);
     assert.equal(response.headers.get('X-Catalog-Version'), version, origin);
     assert.equal(response.headers.get('X-Catalog-Revision'), revision, origin);
-    assert.equal(response.headers.get('X-Catalog-Database'), snapshot, origin);
+    assert.equal(response.headers.get('X-Catalog-Database'), await digest(bundle[databaseFile]), origin);
+    assert.equal(response.headers.get('X-Catalog-Snapshot'), snapshot, origin);
     assert.match(response.headers.get('Cache-Control'), /\bno-store\b/);
     const { rows, total } = await response.json();
     assert.equal(rows.length, total);

@@ -1,7 +1,7 @@
 // No user input is SQL. Only identifiers from these maps and the two fixed
 // directions below enter the statement. Search is a literal substring.
 const common = { Model: 'model', Released: 'released', Context: 'context' };
-const headings = {
+export const headings = {
   local: { ...common, Score: 'score', Popularity: 'popularity', Family: 'family', Version: 'version',
     Size: 'size', Active: 'active', Quant: 'quant', Variant: 'grade', 'Mac RAM': 'recommended',
     'Est. RAM': 'memory', Download: 'bytes', 'For This Mac': 'fit' },
@@ -22,8 +22,8 @@ export function parameters(site, input) {
     ram = 0, memory = null, required = [], grouped = false, archive = false, runnable = false,
     abliterated = false, cpu = false, shuffle = null, collapsed = [] } = input;
   if (![query, creator, provider, type, source, column, area].every(v => isText(v) && v.length <= 512)
-      || !Object.hasOwn(headings, area) || (site === 'hancho' && area !== 'local')
-      || !Object.hasOwn(headings[area], column) || ![1, -1].includes(direction)
+      || !['local', 'remote'].includes(area) || (site === 'hancho' && area !== 'local')
+      || ![1, -1].includes(direction)
       || !['', 'Local', 'Ollama'].includes(source)
       || ![grouped, archive, runnable, abliterated, cpu].every(v => typeof v === 'boolean')
       || !Number.isSafeInteger(ram) || ram < 0 || ram > 1048576
@@ -33,10 +33,7 @@ export function parameters(site, input) {
       || ![...required, ...collapsed].every(v => isText(v) && v.length <= 128)
       || !(shuffle === null || Number.isSafeInteger(shuffle))) throw new InvalidQuery();
   const picks = column === 'For This Mac';
-  const order = picks
-    ? 'fit DESC, coalesce(checks*2,3) DESC, released DESC NULLS LAST'
-    : headings[area][column] + (direction === 1 ? ' ASC' : ' DESC') + ' NULLS LAST';
-  return { order, values: {
+  return { column, direction, values: {
     $area: area, $hancho: Number(site === 'hancho'), $q: query.trim().toLowerCase(),
     $creator: creator, $provider: provider, $type: type, $source: source,
     $ram: ram, $memory: memory, $required: JSON.stringify(required),
@@ -48,8 +45,7 @@ export function parameters(site, input) {
 
 // Retain the native recommendation policy. Filter first, then promote at
 // most one fully tested, runnable model from each of three distinct families.
-export function queryCards(db, { order, values }) {
-  const [result] = db.all(`
+export const querySQL = `
     WITH limits AS (
       SELECT max(0,min($ram*0.75, $ram-4)) AS metal_budget, max(0,min($ram*0.75, $ram-2)) AS cpu_budget
     ), budgets AS (
@@ -72,7 +68,7 @@ export function queryCards(db, { order, values }) {
       FROM budgets
     ), ranked AS (
       SELECT n, family, state, state=3 AS fits, checks, verified,
-             row_number() OVER (ORDER BY ${order}, model, n) AS position
+             row_number() OVER (ORDER BY /* order */, model, n) AS position
       FROM (SELECT *, state=3 AS fit FROM fits) WHERE NOT $runnable OR fit
     ), picks AS (
       SELECT min(position) AS position FROM ranked
@@ -97,6 +93,14 @@ export function queryCards(db, { order, values }) {
     SELECT count(*) AS total, coalesce(sum(pick),0) AS picks,
            (SELECT metal_budget FROM limits) AS metal, (SELECT cpu_budget FROM limits) AS cpu,
            json_group_array(json_array(n,state,family_size)) AS rows
-    FROM ordered`, values);
+    FROM ordered`;
+
+export function queryCards(db, { column, direction, values }, sql = querySQL, columns = headings) {
+  const allowed = columns[values.$area];
+  if (!Object.hasOwn(allowed, column)) throw new InvalidQuery();
+  const order = values.$picks
+    ? 'fit DESC, coalesce(checks*2,3) DESC, released DESC NULLS LAST'
+    : allowed[column] + (direction === 1 ? ' ASC' : ' DESC') + ' NULLS LAST';
+  const [result] = db.all(sql.replace('/* order */', order), values);
   return { ...result, rows: JSON.parse(result.rows) };
 }
