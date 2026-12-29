@@ -109,9 +109,9 @@ test("native labels distinguish parameters, active parameters, version and quant
 test("popularity is independent of estimated and measured capability", () => {
   const pin = id => models.find(model => model.id === id);
   const iq3 = pin("qwen4-35b-a3b-iq3_xxs");
-  assert.equal(localScore(iq3).value, 97.3);
+  assert.equal(localScore(iq3).value, 24);
   assert.equal(localScore(iq3).estimate, true);
-  assert.equal(localScore(pin("qwen4-35b-a3b-iq1_m")).value, 67.3);
+  assert.equal(localScore(pin("qwen4-35b-a3b-iq1_m")).value, 24);
   const measured = pin("qwen3.8-27b-ud-q4_k_m");
   assert.equal(localScore(measured).value, 93);
   assert.equal(localScore(measured).estimate, false);
@@ -138,4 +138,20 @@ test("Hancho's recommendations and report links belong to exact native pins", ()
   assert.ok(row.querySelector(".metadata").textContent.includes(`Recommended Mac memory · ${pin.memory_gb} GB`));
   assert.match(row.textContent, /Hancho · Standard KV19\.69 → 3\.43 GiB/);
   assert.equal(catalog.querySelector("tr[data-model-id='qwen4-35b-a3b-ollama-q4_k_m']"), null);
+});
+
+test("Qwen4 split downloads include the lookup table and share only base model evidence", () => {
+  const builds = models.filter(m => m.repository === "unsloth/Qwen4-35B-A3B-GGUF");
+  for (const [quant, ram] of [["UD-IQ3_XXS", 24], ["UD-IQ4_XS", 32], ["UD-Q4_K_XL", 48]]) {
+    assert.equal(builds.find(m => m.quantization === quant)?.memory_gb, ram);
+  }
+  for (const model of builds) {
+    const [weights, table] = model.shards;
+    assert.equal(model.size, weights.size + table.size);
+    assert.equal(model.disk_backed_weight_bytes, table.size - 192);
+    assert.equal(model.local_evaluation, undefined);
+    assert.equal(model.hardware_verifications, undefined);
+    assert.equal(localScore(model).value, 24);
+    assert.match(localScore(model).basis, /Artificial Analysis.*Xhigh/);
+  }
 });

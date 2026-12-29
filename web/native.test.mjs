@@ -5,12 +5,18 @@ import { readBundle } from '../scripts/bundle.mjs';
 
 const bundle = readBundle();
 const source = JSON.parse(bundle['supported-models.json']);
-const chat = JSON.parse(bundle['hancho-v1.json']).models;
+const release = JSON.parse(bundle['hancho-v1.json']);
+const chat = [...release.models, ...release.split_models];
 test('native manifests preserve metadata and explicitly exclude future engines', () => {
   const { fritz, hancho } = nativeFeeds(source, chat);
   assert.deepEqual(fritz, JSON.parse(bundle['fritz-v1.json']));
   assert.deepEqual(hancho, JSON.parse(bundle['hancho-v1.json']));
   assert.ok(!('model_info' in hancho));
+  for (const group of [fritz.local_chat, hancho]) {
+    assert.ok(group.models.every(m => !m.shards));
+    assert.ok(group.split_models.some(m => m.quantization === 'UD-Q4_K_XL'));
+    assert.ok(group.split_models.every(m => m.shards.length === 2));
+  }
   const id = 'qwen4-35b-a3b-iq3_xxs';
   const qwen = chat.find(pin => pin.id === id);
   const full = source.local_chat.models.find(pin => pin.id === id);

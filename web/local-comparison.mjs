@@ -44,6 +44,11 @@ export function localScore(model, size = localSpecs(model).size) {
   const useKingy = data?.edition?.startsWith('v2-js0.3-') && scores?.length
     && scores.every(score => Number.isFinite(score) && score >= 0 && score <= 100)
     && (!exact || (/^[0-9a-f]{64}$/i.test(data.file_sha256) && data.file_sha256 === model.sha256));
+  const index = specs.artificial_analysis;
+  if (Number.isFinite(index?.score) && index.score >= 0 && index.score <= 100) {
+    return { value: index.score, estimate: true, index, benchmark: useKingy ? data : undefined,
+      basis: `Artificial Analysis Intelligence Index for ${index.model} before quantization (${index.as_of})` };
+  }
   let baseline, basis;
   if (useKingy) {
     scores.sort((a, b) => a - b);

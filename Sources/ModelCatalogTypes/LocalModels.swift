@@ -12,6 +12,19 @@ public struct LocalModelSpecs: Decodable, Equatable, Sendable {
         }
     }
 
+    /// Published Intelligence Index for the named model and reasoning effort.
+    public struct IntelligenceIndex: Decodable, Equatable, Sendable {
+        public let model: String
+        public let slug: String
+        public let score: Double
+        public let asOf: String
+
+        private enum CodingKeys: String, CodingKey {
+            case model, slug, score
+            case asOf = "as_of"
+        }
+    }
+
     /// Epoch AI's estimate for the named base model, before GGUF quantization.
     public struct BaseECI: Decodable, Equatable, Sendable {
         public let model: String
@@ -53,6 +66,7 @@ public struct LocalModelSpecs: Decodable, Equatable, Sendable {
     public let version: String?
     public let parametersB: Double?
     public let activeParametersB: Double?
+    public let artificialAnalysis: IntelligenceIndex?
     public let baseECI: BaseECI?
     public let kingy: KingyBenchmark?
     public let huggingFaceDownloads: HuggingFaceDownloads?
@@ -61,6 +75,7 @@ public struct LocalModelSpecs: Decodable, Equatable, Sendable {
         case version, kingy
         case parametersB = "parameters_b"
         case activeParametersB = "active_parameters_b"
+        case artificialAnalysis = "artificial_analysis"
         case baseECI = "base_eci"
         case huggingFaceDownloads = "hugging_face_downloads"
     }

@@ -193,6 +193,14 @@
     "zaya1",
     "zonos3"
   ],
+  "split_quantizations": [
+    "UD-Q2_K_XL",
+    "UD-Q3_K_XL",
+    "UD-Q4_K_XL",
+    "UD-Q5_K_XL",
+    "UD-Q6_K_XL",
+    "UD-Q8_K_XL"
+  ],
   "quantizations": [
     "BF16",
     "F16",

@@ -133,8 +133,8 @@ test('local catalog separates the RAM reference window from the model limit', as
   assert.match(local, />Score</);
   assert.match(local, />Popularity</);
   assert.doesNotMatch(remote, />Score<|>Popularity</);
-  assert.doesNotMatch(html, /name="score"|benchmark_score|artificialanalysis\.ai/);
-  assert.match(row('qwen4-35b-a3b-iq3_xxs'), /class="score" data-value="97.3"/);
+  assert.doesNotMatch(html, /name="score"|benchmark_score/);
+  assert.match(row('qwen4-35b-a3b-iq3_xxs'), /class="score" data-value="24"/);
   assert.match(row('qwen4-35b-a3b-ollama-q4_k_m'), /class="popularity" data-value="">—</);
 });
 
