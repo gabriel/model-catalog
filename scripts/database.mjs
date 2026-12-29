@@ -53,6 +53,13 @@ function check(db) {
     'Unknown request default');
   reject(`SELECT v.provider_id,v.model_id FROM provider_verifications v
           JOIN providers p ON p.id=v.provider_id WHERE p.adapter IS NULL`, 'Missing verified adapter');
+  reject(`SELECT model_id FROM benchmark_scores WHERE benchmark='artificial_analysis'
+          AND (score NOT BETWEEN 0 AND 100 OR nullif(trim(slug),'') IS NULL
+               OR trim(configuration)='' OR as_of IS NULL OR date(as_of) IS NOT as_of)`,
+    'Invalid Artificial Analysis score or source');
+  reject(`SELECT slug FROM benchmark_scores WHERE benchmark='artificial_analysis'
+          GROUP BY slug HAVING count(DISTINCT configuration)>1 OR count(DISTINCT score)>1`,
+    'Conflicting Artificial Analysis results for the same base model');
   for (const [table, key] of [['runtime_checks', 'weights_sha256'], ['capability_tests', 'weights_sha256'],
     ['hardware_measurements', 'weights_sha256'], ['evaluations', 'entry_sha256'], ['benchmark_runs', 'file_sha256']]) {
     reject(`SELECT t.model_id FROM ${table} t JOIN artifacts a ON a.model_id=t.model_id AND a.ordinal=1

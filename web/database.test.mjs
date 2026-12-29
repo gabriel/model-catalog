@@ -101,4 +101,9 @@ test('a bad input cannot replace a working SQLite file', t => {
   reject('artifacts', rows => rows.splice(rows.findIndex(row => row.ordinal === 2 && row.model_id === 'qwen4-35b-a3b-ud-q4_k_xl'), 1),
     /Incomplete split GGUF/);
   reject('hardware_measurements', rows => rows[0].weights_sha256 = 'a'.repeat(64), /FOREIGN KEY constraint/);
+  const index = rows => rows.find(row => row.model_id === 'qwen4-35b-a3b-iq3_xxs' && row.benchmark === 'artificial_analysis');
+  reject('benchmark_scores', rows => delete index(rows).slug, /Invalid Artificial Analysis/);
+  reject('benchmark_scores', rows => index(rows).score = 101, /Invalid Artificial Analysis/);
+  reject('benchmark_scores', rows => index(rows).score += 1, /Conflicting Artificial Analysis/);
+  reject('benchmark_scores', rows => index(rows).configuration = 'Different effort', /Conflicting Artificial Analysis/);
 });

@@ -41,11 +41,11 @@ test("the website and JSON list the same in-process GGUF models", () => {
     const cells = row.querySelectorAll("td");
     assert.equal(cells.length, 13);
     assert.equal(cells[0].dataset.value, model.name);
-    const { score } = scores.get(model.id);
-    assert.ok(Number.isFinite(score) && score >= 0 && score <= 100);
-    assert.equal(cells[1].dataset.value, String(score));
+    const score = model.model_specs.artificial_analysis?.score;
+    assert.equal(scores.get(model.id).score, score ?? null, model.id);
+    assert.equal(cells[1].dataset.value, String(score ?? ""));
     assert.equal(cells[0].querySelector(".identity").firstChild.textContent, model.name);
-    assert.equal(cells[1].textContent, String(score));
+    assert.equal(cells[1].textContent, String(score ?? "—"));
     const downloads = model.model_specs?.hugging_face_downloads;
     assert.equal(cells[2].dataset.value, String(downloads.all_time));
     assert.equal(cells[2].textContent, downloads.all_time.toLocaleString("en-US"));
@@ -111,33 +111,54 @@ test("native labels distinguish parameters, active parameters, version and quant
   assert.equal(localSpecs({ name: "Other", quantization: "UD-Q4_K_M" }).quant, "UD-Q4_K");
 });
 
-test("SQLite scores distinguish base data, exact measurements, medians and estimates", t => {
-  const iq3 = scores.get("qwen4-35b-a3b-iq3_xxs");
-  assert.equal(iq3.score, 24);
-  assert.equal(iq3.intelligence, 24);
-  assert.equal(scores.get("qwen4-35b-a3b-iq1_m").score, 24);
-  const measured = scores.get("qwen3.8-27b-ud-q4_k_m");
-  assert.equal(measured.score, 93);
-  assert.equal(measured.exact, 1);
-  assert.equal(scores.get("inkling-2-mini-ud-iq3_xxs").measured, 98.9);
-  assert.equal(scores.get("inkling-2-mini-ud-iq3_xxs").score, 19);
+test("only the current Artificial Analysis index supplies Score, even with other evidence", () => {
+  const row = id => catalog.querySelector(`tr[data-model-id="${id}"]`);
+  const qwen = row("qwen4-35b-a3b-iq3_xxs");
+  assert.equal(qwen.querySelector(".score").textContent, "24");
+  assert.match(qwen.querySelector('a[href="https://artificialanalysis.ai/models/qwen4-35b-a3b"]').textContent, /Xhigh/);
+  assert.match(qwen.textContent, /Kingy AI throughput · Other builds of this model/);
+  assert.match(qwen.querySelector(".benchmarks").textContent, /47.9 tokens\/s/);
+  assert.doesNotMatch(qwen.textContent, /\/100|Estimated score/);
+
+  // Has an exact Kingy run, a historical index, Epoch ECI and three passed chat checks.
+  const older = row("qwen3.8-27b-ud-q4_k_m");
+  assert.equal(older.dataset.checks, "3");
+  assert.equal(older.querySelector(".score").textContent, "—");
+  assert.match(older.textContent, /No Artificial Analysis score available/);
+  assert.match(older.textContent, /Kingy AI throughput · This file/);
+  assert.match(older.querySelector(".benchmarks").textContent, /14.9 tokens\/s/);
+  assert.doesNotMatch(older.textContent, /\/100|Estimated score/);
+  assert.equal(scores.get("gguf-2f60415c7d53ee5e").score, null); // Qwen Swift fine-tune.
+});
+
+test("zero is a score, missing or invalid indices stay empty and stale throughput stays hidden", t => {
+  const zero = "qwen4-35b-a3b-iq1_m";
+  const invalid = "inkling-2-mini-ud-iq3_xxs";
+  const removed = "qwen4-35b-a3b-iq3_xxs";
+  const stale = "qwen3.8-27b-ud-q4_k_m";
   const path = testCatalog(t, db => {
-    // Simulate evidence accidentally carried over from a different file.
+    const update = db.prepare("UPDATE benchmark_scores SET score=? WHERE model_id=? AND benchmark='artificial_analysis'");
+    update.run(0, zero);
+    update.run(101, invalid);
+    db.prepare("DELETE FROM benchmark_scores WHERE model_id=? AND benchmark='artificial_analysis'").run(removed);
     db.exec("PRAGMA foreign_keys=OFF");
-    db.prepare("UPDATE benchmark_runs SET file_sha256=? WHERE model_id=?").run("0".repeat(64), measured.id);
-    db.prepare("UPDATE benchmark_scores SET score=100 WHERE model_id=? AND benchmark='base_eci'").run(measured.id);
+    db.prepare("UPDATE benchmark_runs SET file_sha256=? WHERE model_id=?").run("0".repeat(64), stale);
+    db.prepare("UPDATE benchmark_runs SET edition='unreviewed' WHERE model_id=?").run(zero);
     db.exec("UPDATE repository_downloads SET all_time=0");
   });
   const changed = openNodeSite(path);
   t.after(() => changed.close());
   for (const card of changed.cards("local", true)) {
     assert.equal(card.popularity, 0);
-    if (card.id === measured.id) {
-      assert.equal(card.measured, null);
-      assert.equal(card.exact, null);
-      assert.equal(card.score, 58); // ECI 100 gives a baseline of 40, plus three chat checks.
-    } else assert.equal(card.score, scores.get(card.id).score, card.id);
+    const expected = card.id === zero ? 0 : [invalid, removed].includes(card.id) ? null : scores.get(card.id).score;
+    assert.equal(card.score, expected, card.id);
   }
+  const { document } = parseHTML(changed.page(true, {}));
+  const row = id => document.querySelector(`tr[data-model-id="${id}"]`);
+  assert.equal(row(zero).querySelector(".score").textContent, "0");
+  for (const id of [removed, invalid]) assert.equal(row(id).querySelector(".score").textContent, "—");
+  for (const id of [stale, zero]) assert.equal(row(id).querySelector(".benchmarks"), null);
+  assert.ok(row(removed).querySelector(".benchmarks"));
 });
 
 test("downloads belong to the exact source repository", () => {

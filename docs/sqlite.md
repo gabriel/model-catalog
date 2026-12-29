@@ -77,7 +77,7 @@ Provider tests have no global app requirement. Hancho can supply local runtime e
 
 ## How the websites use the file
 
-Fritz and Hancho use this same SQLite file on Cloudflare. The [website index](../web/index.sql) joins provider routes and prices, resolves managed downloads against Ollama listings, and computes scores from benchmark runs and test evidence. It lives in temporary memory. Site-specific visibility, comparison rules and [v1 compatibility policy](../web/native.mjs) stay out of the distributed database.
+Fritz and Hancho use this same SQLite file on Cloudflare. The [website index](../web/index.sql) joins provider routes and prices, resolves managed downloads against Ollama listings, and reads [Score](catalog.md#scores-and-benchmarks) from the `artificial_analysis` benchmark alone. It lives in temporary memory. Site-specific visibility, comparison rules and [v1 compatibility policy](../web/native.mjs) stay out of the distributed database.
 
 The [query code](../web/query.mjs) shows how the sites filter, sort, group families and rank recommendations. SQLite orders missing values last in both directions. A published zero price remains distinct from an unknown price. The Worker returns positions scoped to one snapshot. A client that needs stable identity should use a local model ID or the pair of provider ID and remote model ID. See [serving the sites](publishing.md#serving-the-sites) for request and caching details.
 
