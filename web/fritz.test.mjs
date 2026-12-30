@@ -172,7 +172,8 @@ test('hardware observations belong to the tested weights and appear outside tech
   assert.match(reference, /7\.84 GiB left in Fritz/);
   assert.match(reference, /Hancho chat check/);
   assert.match(visible('qwen4-35b-a3b-iq1_m'), /Hancho chat check.*Token limit/);
-  assert.doesNotMatch(visible('qwen4-35b-a3b-iq1_m'), /Verified on/);
+  const hasMeasurements = id => !!local_chat.models.find(m => m.id === id).hardware_verifications?.length;
+  assert.equal(visible('qwen4-35b-a3b-iq1_m').includes('Verified on'), hasMeasurements('qwen4-35b-a3b-iq1_m'));
   const registry = visible('qwen4-35b-a3b-ollama-q4_k_m');
   assert.match(registry, /Hancho chat check.*Passed.*Open GGUF/s);
   assert.match(registry, /Verified on M2 Pro.*4,096-token window/s);
@@ -185,8 +186,8 @@ test('hardware observations belong to the tested weights and appear outside tech
   assert.ok(!html.includes(`data-model-id="${unavailable.id}"`));
   assert.doesNotMatch(visible('ollama:rnj-1'), /Verified on|Hancho chat check/);
   const oversized = visible('ollama-reflection-latest-7db55972654f');
-  assert.match(oversized, /#excluded-ollama-reflection-latest-7db55972654f.*Not tested/s);
-  assert.doesNotMatch(oversized, /Verified on/);
+  assert.match(oversized, /\?run=20261230-hancho-mac-01#excluded-ollama-reflection-latest-7db55972654f.*Not tested/s);
+  assert.equal(oversized.includes('Verified on'), hasMeasurements('ollama-reflection-latest-7db55972654f'));
 });
 
 test('Hugging Face pins remain visible with verification status and weight links', async () => {

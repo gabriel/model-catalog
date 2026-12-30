@@ -250,6 +250,20 @@ Use the [Hancho runner](https://github.com/gabriel/hancho/tree/main/scripts/eval
 to generate a versioned report. The [evals page](https://hancho.app/evals#checks)
 includes the report and JSON Schema. Review visible replies before importing.
 
+To update both the Hancho evals page and this catalog, run the
+[paired import](https://github.com/gabriel/hancho/tree/main/scripts/evals#import-reports-from-another-mac)
+from the Hancho checkout. It uses `../model-catalog` by default.
+
+```sh
+mise eval-import ~/Downloads/evals --dry-run
+mise eval-import ~/Downloads/evals
+```
+
+Use `--catalog-dir /path/to/model-catalog` for another checkout. The task
+validates both working trees and writes the reports, run index, source rows
+and SQLite snapshot locally. Each displayed result links to its run on
+Hancho’s evals page. To update only the catalog from this repository, run
+
 ```sh
 python3 -B -m scripts.import_hancho /path/to/20261230-hancho-mac-01*.json
 npm run check:catalog
@@ -261,6 +275,8 @@ ordered file manifests. It stages the [relational evidence](sqlite.md#inspect-a-
 and rebuilds the SQLite snapshot before replacing any source rows. Importing
 the same report twice leaves the release unchanged. Keep a machine alias
 stable for the same hardware and use a fresh run ID for each new measurement.
+When a resumed run tests a previously skipped model, its trial replaces the
+size exclusion for that run alone.
 Changing a prompt or grading rule requires a new test ID.
 
 `addition-v1` requires a normal stop and exactly `42` after trimming whitespace.

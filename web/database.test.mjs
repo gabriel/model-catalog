@@ -47,10 +47,11 @@ test('chat outcomes resolve to the exact machine, test, artifacts and passing me
   const db = new DatabaseSync(database, { readOnly: true });
   t.after(() => db.close());
   const first = '20261230-hancho-mac-01';
-  const observed = db.prepare(`SELECT r.*, t.expected, m.id AS machine_id, m.chip, m.memory_bytes
+  const trials = db.prepare(`SELECT r.*, t.expected, m.id AS machine_id, m.chip, m.memory_bytes
     FROM chat_test_results r JOIN chat_test_runs b ON b.id=r.run_id
     JOIN test_machines m ON m.id=b.machine_id JOIN chat_tests t ON t.id=b.test_id
-    WHERE r.run_id=? OR r.run_id GLOB ? ORDER BY r.tested_at`).all(first, first + '-recheck*');
+    ORDER BY r.tested_at`).all();
+  const observed = trials.filter(row => [first, first + '-recheck', first + '-recheck2'].includes(row.run_id));
   const pins = new Map(legacy.local_chat.models.map(model => [model.id, model]));
   const omitted = db.prepare('SELECT * FROM chat_test_exclusions WHERE run_id=?').all(first);
   const initial = observed.filter(row => row.run_id === first);
@@ -87,15 +88,35 @@ test('chat outcomes resolve to the exact machine, test, artifacts and passing me
     assert.equal(row.memory_bytes, 32 * 2 ** 30);
     assert.equal(row.expected, '42');
     assert.deepEqual(JSON.parse(row.file_sha256s), (pin.shards ?? [pin]).map(f => f.sha256));
-    const run = pin.hardware_verifications?.find(r => r.machine_id === row.machine_id &&
-      r.verified_at === row.tested_at.slice(0, 10) && r.context_tokens === row.context_tokens);
-    assert.equal(Boolean(run), row.status === 'pass', row.model_id);
-    if (run) {
+  }
+  // The compact display groups attempts across machines with the same chip
+  // and RAM. Only a pass with the lowest available memory can represent them.
+  const key = (...parts) => JSON.stringify(parts);
+  const passes = new Map();
+  for (const row of trials.filter(r => r.status === 'pass')) {
+    const group = key(row.model_id, row.chip, row.memory_bytes / 2 ** 30, row.tested_at.slice(0, 10),
+      row.context_tokens, row.kv_cache);
+    if (!passes.has(group)) passes.set(group, []);
+    passes.get(group).push(row);
+  }
+  const gib = bytes => Number((bytes / 2 ** 30).toFixed(2));
+  for (const pin of pins.values()) {
+    for (const run of pin.hardware_verifications ?? []) {
+      if (!run.machine_id) continue; // Older measurements predate the chat reports.
       assert.equal(run.weights_sha256, pin.sha256);
-      assert.equal(run.measurements[0].kv_cache, row.kv_cache);
-      assert.equal(run.measurements[0].minimum_available_gib, Number((row.min_available_bytes / 2 ** 30).toFixed(2)));
+      for (const sample of run.measurements) {
+        assert.equal(sample.app, 'Hancho');
+        const group = key(pin.id, run.chip, run.memory_gb, run.verified_at, run.context_tokens, sample.kv_cache);
+        const rows = passes.get(group);
+        assert.ok(rows, group);
+        assert.equal(sample.minimum_available_gib, Math.min(...rows.map(r => gib(r.min_available_bytes))), group);
+        assert.ok(rows.some(r => r.machine_id === run.machine_id && gib(r.min_available_bytes) === sample.minimum_available_gib
+          && gib(r.start_available_bytes) === sample.start_available_gib), group);
+        passes.delete(group);
+      }
     }
   }
+  assert.deepEqual([...passes.keys()], []);
 });
 
 test('all manifest identities, file order, sizes and model selection survive the migration', t => {

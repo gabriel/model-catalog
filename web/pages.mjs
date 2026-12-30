@@ -64,11 +64,12 @@ const outcomes = {
 
 function chatResults(checks = []) {
   return checks.map(check => {
+    const run = 'https://hancho.app/evals?run=' + encodeURIComponent(check.run_id);
     if (check.status === 'larger_than_memory') {
-      return `<p class="chat-check"><a href="https://hancho.app/evals#excluded-${encodeURIComponent(check.model_id)}">Hancho chat check</a> · Not tested<br>
+      return `<p class="chat-check"><a href="${run}#excluded-${encodeURIComponent(check.model_id)}">Hancho chat check</a> · Not tested<br>
         File larger than ${number(check.memory_bytes / 2 ** 30)} GiB of memory on ${escape(check.machine_id)}</p>`;
     }
-    const url = 'https://hancho.app/evals?model=' + encodeURIComponent(check.model_id) + '#checks';
+    const url = run + '&amp;model=' + encodeURIComponent(check.model_id) + '#checks';
     const method = check.load_method === 'file' ? 'Open GGUF' : 'Local Models';
     const utc = new Date(check.tested_at).toISOString().slice(0, 16).replace('T', ' ');
     return `<p class="chat-check"><a href="${url}">Hancho chat check</a> · <strong>${outcomes[check.status]}</strong><br>
