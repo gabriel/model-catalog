@@ -27,6 +27,14 @@ The selector in [build.rs](../build.rs) runs without Xcode, Metal or llama.cpp.
 
 ## Change the catalog
 
+Use the [update-model-catalog skill](../.agents/skills/update-model-catalog/SKILL.md)
+for a routine refresh. Its command, `python3 scripts/update-model-catalog.py --daily`,
+combines Models.dev models and pricing, new Ollama listings and single-tag
+reference updates, and Hugging Face download counts in one release. It skips
+date-only changes and keeps reviewed Ollama tag sets intact. A failed fetch
+leaves the previous snapshot in place. New native downloads and benchmark
+evidence need separate review.
+
 1. Edit the [source rows](../catalog/data) or run `python3 scripts/update-model-catalog.py --help` to choose a refresh. Each JSON Lines file corresponds to one [SQLite table](../catalog/schema.sql). Keep one record per line and preserve the order of existing entries. Use `LLAMA_CPP_SOURCE` for a pinned llama.cpp checkout and `--input` for a saved Models.dev response. Review upstream data and keep request controls explicit.
 2. For manual changes, increase `catalog_version` and set `generated_at` to the current UTC timestamp in [catalog.jsonl](../catalog/data/catalog.jsonl). Run `npm run build:catalog` with the pinned Node version. The importers handle these steps automatically. Commit both the row changes and the rebuilt database. Resolve merge conflicts in the text files and rebuild the binary.
 3. Run the [development checks](#development-checks) and open a PR. CI reproduces the bundled file byte for byte, checks IDs and ordered artifact identities against the base revision, and tests the compatibility feeds. After merge, both sites and the signed downloads use that same release.
