@@ -20,8 +20,8 @@ async function settled(page) {
   assert.ok(failures.every(text => !text.includes('Could not update') && !text.includes('new catalog')), failures.join(', '));
 }
 
-// Serve only the release candidates. The homepages supply the logos, fonts and
-// Fritz site styles independently. No network, accounts or downloads are needed.
+// The homepages supply only the logos. Test both catalogs with their own
+// release assets, without network access, accounts or downloads.
 async function catalog(t, site) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 850 } });
   const errors = [];
@@ -73,7 +73,7 @@ async function preview(page, name, width) {
   await page.screenshot({ path: `.build/catalog-previews/${name}.png` });
   const measurements = await page.evaluate(() => {
     const table = document.querySelector('#local table');
-    const model = table.querySelector('[data-model-id]');
+    const model = table.querySelector('.variants, [data-model-id]:not([hidden])');
     const width = node => Math.round(node.getBoundingClientRect().width);
     const controls = document.querySelector('#local .local-controls');
     const bounds = controls.getBoundingClientRect();
@@ -125,8 +125,23 @@ for (const site of ['hancho', 'fritz']) {
     assert.ok(await local.getByRole('link', { name: 'Artificial Analysis', exact: true }).isVisible());
     assert.match(await local.locator('th[data-label=Score] button').getAttribute('title'), /Artificial Analysis/);
     await scoreOrder(-1);
+    assert.equal(await local.locator('.local-toolbar h2').textContent(), 'Local Models');
+    assert.equal(await page.locator('link[href^="/styles.css"]').count(), 0);
+    const surfaces = () => page.locator('body, header, .local-controls, #local thead th:first-child')
+      .evaluateAll(nodes => [...new Set(nodes.map(node => getComputedStyle(node).backgroundColor))]);
+    await page.locator('.theme button[data-theme=light]').click();
+    assert.deepEqual(await surfaces(), ['rgb(255, 255, 255)']);
+    await page.screenshot({ path: `.build/catalog-previews/${site}-header.png` });
+    const variants = local.locator('.variants').first();
+    const file = local.locator('.variants + tr[data-model-id]').first();
+    assert.ok(await file.isHidden());
+    assert.equal(await variants.locator('.score').textContent(), await file.locator('.score').textContent());
+    assert.equal(await variants.locator('.download').textContent(), '');
+    await variants.locator('button').click();
+    assert.ok(await file.isVisible());
+    assert.equal(await file.locator('.identity').evaluate(node => node.firstChild.data), await file.getAttribute('data-quant'));
     await preview(page, site + '-list', 1440);
-    await rows.nth(25).evaluate(row => row.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await local.locator('tr.variants, tr[data-model-id]:visible').nth(25).evaluate(row => row.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const toolbar = await local.locator('.local-controls').boundingBox();
     const heading = await local.locator('thead th').first().boundingBox();
     assert.ok(Math.abs(toolbar.y) < 1);
@@ -135,7 +150,7 @@ for (const site of ['hancho', 'fritz']) {
     await settled(page);
     assert.equal(await local.locator('th[aria-sort=ascending]').textContent(), 'Score');
     await scoreOrder(1);
-    assert.ok((await rows.first().boundingBox()).y >= toolbar.height);
+    assert.ok((await local.locator('tr.variants, tr[data-model-id]:visible').first().boundingBox()).y >= toolbar.height);
     await local.locator('th[data-label=Score] button').click();
     await settled(page);
     await model.locator('.score').click();
@@ -163,6 +178,11 @@ for (const site of ['hancho', 'fritz']) {
     await local.locator('button[value=families]').click();
     await settled(page);
     assert.equal(await id(active), qwen);
+    const version = local.locator('.family:has-text("Qwen") + .series button').first();
+    await version.click();
+    assert.equal(await version.getAttribute('aria-expanded'), 'false');
+    await version.click();
+    assert.equal(await version.getAttribute('aria-expanded'), 'true');
     const group = local.locator('.group-heading').getByRole('button', { name: 'Qwen', exact: true });
     await group.click();
     assert.equal(await details.count(), 0);
@@ -188,6 +208,7 @@ for (const site of ['hancho', 'fritz']) {
     await local.locator('.expand-all').click();
     assert.equal(await rows.count(), count);
     await page.locator('.theme button[data-theme=dark]').click();
+    assert.deepEqual(await surfaces(), ['rgb(0, 0, 0)']);
     await preview(page, site + '-families', 1100);
     await preview(page, site + '-grouped-phone', 390);
     await local.locator('.more').click();
@@ -259,7 +280,7 @@ test('local comparisons, manual RAM estimates, archive and filters use the same 
   await settled(page);
   await local.locator('[name=archive]').click();
   await settled(page);
-  assert.equal(await page.locator('h1').textContent(), 'Archived Models');
+  assert.equal(await local.locator('h2').textContent(), 'Archived Models');
   assert.ok(await rows.count() > 0);
   assert.equal(await local.locator('[data-model-id]:not([data-archived])').count(), 0);
   await local.locator('[name=archive]').click();
@@ -344,7 +365,7 @@ test('a failed query keeps the embedded rows usable and a newer release requires
   await page.reload();
   await retry.waitFor();
   assert.equal(await rows.count(), count);
-  await rows.first().locator('button').click();
+  await section.locator('tr[data-model-id]:visible').first().locator('button').click();
   assert.equal(await section.locator('.model-detail').count(), 1);
   await page.unroute(route, offline);
   await retry.click();

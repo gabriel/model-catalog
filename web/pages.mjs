@@ -16,6 +16,9 @@ const creatorNames = {
 };
 const decimal = value => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 const fileSize = bytes => bytes < 1e9 ? `${decimal(bytes / 1e6)} MB` : `${decimal(bytes / 1e9)} GB`;
+const compactDownloads = new Intl.NumberFormat('en-US', {
+  notation: 'compact', minimumFractionDigits: 1, maximumFractionDigits: 1,
+});
 const parameters = value => value < 0.5 ? `${decimal(value * 1000)}M` : `${decimal(value)}B`;
 const compactTokens = value => value >= 999500 ? `${Math.round(value / 1e5) / 10}M`
   : value >= 1000 ? `${Math.round(value / 1000)}k` : number(value);
@@ -29,6 +32,7 @@ const icons = {
   cloud: '<path d="M7 19a5 5 0 0 1-1-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8Z"/>',
   search: '<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
   filters: '<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
+  refresh: '<path d="M19 11a8 8 0 1 1-8-7h3m-3-3 3 3-3 3"/>',
   shuffle: '<path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.4 5-3.5m4-5C15.5 7.4 17 6 19 6h2m-3-3 3 3-3 3"/>',
   archive: '<path d="M4 9v11h16V9M3 4h18v5H3zM10 13h4"/>',
   down: '<path d="M12 4v16m-6-6 6 6 6-6"/>',
@@ -189,7 +193,7 @@ function comparisonCells({ specs, score }, model, family) {
   const quality = cell(score?.value, value =>
     `<span title="${escape(score.basis)}">${number(value)}</span>`, 'score');
   const popularity = cell(downloads?.all_time, count =>
-    `<span title="All-time Hugging Face downloads for ${escape(model.repository)} as of ${escape(downloads.as_of)}">${number(count)}</span>`, 'popularity');
+    `<span title="${number(count)} all-time Hugging Face downloads for ${escape(model.repository)} as of ${escape(downloads.as_of)}">${count < 1000 ? number(count) : compactDownloads.format(count)}</span>`, 'popularity');
   const quantLabel = value => `<span title="${escape(specs.full)}">${escape(value)}</span>`;
   return quality + popularity + cell(family, name => `<span title="${escape(name)}">${escape(name)}</span>`)
     + cell(specs.size, parameters) + cell(specs.active, parameters)
@@ -207,6 +211,9 @@ function modelRow(row) {
     metadata.archived && 'data-archived', abliterated && 'data-abliterated', metal && 'data-metal',
     capabilities.length && `data-capabilities="${escape(capabilities.join(', '))}"`,
     local?.library && 'data-library', (local?.library || metadata.ollama_tag) && 'data-ollama',
+    local && metadata.repository && metadata.display_name && metadata.quantization &&
+      `data-repository="${escape(metadata.repository)}" data-model="${escape(metadata.display_name)}" data-quant="${escape(metadata.quantization)}"`,
+    local && `data-series="${escape(versionGroup(local.specs.version))}"`,
     local?.specs.version && `data-version="${escape(local.specs.version)}"`,
     local?.checks != null && `data-checks="${local.checks}"`,
     local?.resident != null && `data-resident="${local.resident}"`,
@@ -366,7 +373,6 @@ function localFilters({ families, capabilities }, hancho) {
     <div class="local-toolbar">
       <div class="results">
         <p class="catalog-status" role="status"></p>
-        <span>Scores by <a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis</a></span>
         <button type="reset" hidden>Clear filters</button>
         <button type="button" class="expand-all" hidden>Expand All Families</button>
       </div>
@@ -375,6 +381,7 @@ function localFilters({ families, capabilities }, hancho) {
         <button type="button" value="families" aria-pressed="false">Families</button>
       </div>
       <div class="actions">
+        <button type="button" class="refresh" aria-label="Refresh Catalog" title="Refresh Catalog">${icon('refresh')}</button>
         <button type="button" class="shuffle" aria-label="Pick a Random Model" title="Pick a Random Model">${icon('shuffle')}</button>
         <button type="button" name="archive" aria-pressed="false" aria-label="Archived Models" title="Show Archived Models">${icon('archive')}</button>
       </div>
@@ -449,6 +456,11 @@ export function describe(catalog) {
 const natural = text => text?.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   .replace(/\d+/g, n => n.padStart(18, '0'));
 
+function versionGroup(version) {
+  const major = version?.split('.')[0];
+  return !version ? 'Unversioned' : /^\d+$/.test(major) ? `${major}.x` : version;
+}
+
 export function labels(row) {
   const { id, name, creator, provider, providerLabel, type, metadata, capabilities: tags,
     firstBytes, lastBytes, window, listing, specs = {} } = row;
@@ -462,6 +474,7 @@ export function labels(row) {
   return {
     kind: row.kind, id: metadata.id ?? id, creator, family: creator.trim().toLowerCase(), provider, providerLabel,
     type, tags, tagLabel: natural(tags.filter(tag => tag !== 'Tools' || !tags.some(s => s.endsWith(' tools'))).join(', ') || undefined),
+    series: row.kind === 'remote' ? undefined : versionGroup(specs.version),
     version: natural(specs.version), size: specs.size, active: specs.active, quant: natural(specs.quant),
     grade: specs.variant && ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'].indexOf(specs.variant),
     model: natural(name || id), search, firstBytes, lastBytes, window,
@@ -475,10 +488,8 @@ export function renderPage(data, hancho, assets) {
     ? `<title>Local model catalog · Hancho</title><link rel="icon" href="/hancho.png">
 <link rel="canonical" href="https://hancho.app/catalog">
 <meta name="description" content="Compare local GGUF chat models for Hancho by score, popularity, download size, memory, context and capabilities.">`
-    : '<title>Fritz model catalog</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css">';
-  const wordmark = hancho
-    ? '<a class="wordmark" href="/" aria-label="Hancho home"><img src="/hancho.png" width="36" height="36" alt="">Hancho</a>'
-    : '<a class="wordmark" href="/" aria-label="Fritz home"><span class="raven raven--mark" aria-hidden="true"></span><span>fritz</span></a>';
+    : '<title>Fritz model catalog</title><link rel="icon" href="/favicon.svg">';
+  const app = hancho ? 'Hancho' : 'Fritz';
   const remoteColumns = [['Model', 'text'], ['Released', 'text'], ['Provider', 'text'], ['Input', 'number'],
     ['Output', 'number'], ['Cache read', 'number'], ['Context', 'number'], ['Capabilities', 'text']];
   return `<!doctype html>
@@ -487,7 +498,12 @@ ${head}
 <link rel="stylesheet" href="/catalog.css?v=${assets['catalog.css']}">${hancho ? `<link rel="stylesheet" href="/hancho-catalog.css?v=${assets['hancho-catalog.css']}">` : ''}
 <script src="/catalog.mjs?v=${assets['catalog.mjs']}" type="module"></script></head>
 <body><header><div class="bar">
-  ${wordmark}
+  <a class="wordmark" href="/" aria-label="${app} home"><span class="mark ${hancho ? 'hancho' : 'raven'}" aria-hidden="true"></span>${app}</a>
+  <span class="catalog-version">Version ${escape(data.version)}</span>
+  ${hancho ? '' : `<nav class="catalog-nav" aria-label="Model locations">
+    <a href="#local">${icon('laptop')} Local models <span>${local.length}</span></a>
+    <a href="#remote">${icon('cloud')} Remote models <span>${remote.length}</span></a>
+  </nav>`}
   <a class="github" href="https://github.com/gabriel/${hancho ? 'hancho' : 'fritz'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg><span>GitHub</span></a>
   <a class="catalog-download" href="/catalog/v2.sqlite" download="catalog-v2.sqlite" aria-label="Download the full catalog (SQLite)">${icon('download')} SQLite</a>
   <div class="theme" role="group" aria-label="Appearance" hidden>
@@ -496,19 +512,15 @@ ${head}
   </div>
 </div></header>
 <main class="catalog" data-snapshot="${assets[planFile] ?? data.hash}">
-  <div class="title"><h1>${hancho ? 'Local Models' : 'Model catalog'}</h1><span class="catalog-version">Version ${escape(data.version)}</span>
-    ${hancho ? '' : `<nav class="catalog-nav" aria-label="Model locations">
-      <a href="#local">${icon('laptop')} Local models <span>${local.length}</span></a>
-      <a href="#remote">${icon('cloud')} Remote models <span>${remote.length}</span></a>
-    </nav>`}
-  </div>
+  <h1 class="visually-hidden">Model catalog</h1>
   <section id="local" data-catalog-location data-initial="${data.initial('local', hancho)}">
-    ${hancho ? '' : '<h2>Local models</h2>'}
+    <h2>Local Models</h2>
     ${localFilters(data.options('local', hancho), hancho)}
     <div class="no-matches" hidden>${icon('search')}<strong>No Matching Models</strong>
       <button type="button">Clear Search and Filters</button></div>
     ${table('Local models', localColumns, local)}
     ${hancho ? '' : '<p class="catalog-note"><a href="/local-model-results/">Compare local model test results</a> across five everyday tasks.</p>'}
+    <p class="catalog-note">Scores by <a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis</a></p>
     <details class="capability-key"><summary>About scores, popularity and capabilities</summary>
     <p>Score shows the <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">Artificial Analysis Intelligence Index</a>
     for the base model before quantization. Higher is better. A dash means the catalog has no score for that model.
@@ -526,7 +538,7 @@ ${head}
       : 'Fritz <a href="https://github.com/gabriel/fritz/blob/main/docs/local-models.md#context-and-memory">fits the local chat window to available memory</a> at startup.'} Est. RAM shows resident weights plus the standard KV cache when known, rounded to the nearest half GiB. Runtime buffers require additional memory.</p>
   </section>
   ${hancho ? '' : `<section id="remote" data-catalog-location data-initial="${data.initial('remote', false)}">
-    <h2>Remote models</h2>
+    <h2>Remote Models</h2>
     <p class="catalog-note">Pricing from provider documentation and <a href="https://models.dev">Models.dev</a> is shown in USD per million tokens. Context limits are published snapshots. Providers can apply different limits to your account or route.</p>
     ${remoteFilters(data.options('remote', false))}
     ${table('Remote models', remoteColumns, remote)}

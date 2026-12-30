@@ -68,7 +68,6 @@ function readRow(element, headings) {
 
 function enableCatalog(section) {
   const local = section.id === 'local';
-  section.querySelector('h2')?.classList.add('visually-hidden');
   const form = section.querySelector('form');
   const status = section.querySelector('.catalog-status');
   const clear = form.querySelector('[type="reset"]');
@@ -179,7 +178,8 @@ function enableCatalog(section) {
     const required = features.filter(button => button.getAttribute('aria-pressed') === 'true').map(button => button.value);
     // Both the local checkboxes and the remote single-choice menu use this name.
     required.push(...data.getAll('capability').filter(Boolean));
-    clear.hidden = !required.length && !Object.values(filters).some(Boolean);
+    clear.hidden = !required.length && !Object.entries(filters).some(([name, value]) =>
+      name === 'source' ? value !== 'Local' : value);
     const request = {
       snapshot, area: section.id, column, direction, required, query: filters.query.trim(),
       type: filters.type, creator: filters.creator, provider: filters.provider, source: filters.source,
@@ -269,7 +269,7 @@ function enableCatalog(section) {
   });
   // The reset event fires before the browser restores the controls.
   form.addEventListener('reset', () => requestAnimationFrame(() => {
-    for (const group of groups) selectPill(group, '');
+    for (const group of groups) selectPill(group, group.querySelector('[name=source]') ? 'Local' : '');
     for (const feature of features) feature.setAttribute('aria-pressed', 'false');
     outline?.reset();
     applyFilters();
@@ -323,8 +323,8 @@ function updateFit(row, ram, state, result) {
 function fitColumns(table, rows, detail) {
   const headings = [...table.tHead.rows[0].cells];
   const widths = {
-    Score: 4, Popularity: 6.4, Download: 7, Quant: 5.3, Variant: 4.15, Size: 3.65,
-    Active: 3.75, 'Mac RAM': 6.8, Family: 7.3, 'Est. RAM': 5, Context: 4.8, Released: 6.2,
+    Score: 3.8, Popularity: 5, Download: 7.4, 'Mac RAM': 6.8, 'Est. RAM': 5,
+    Size: 3.65, Active: 3.75, Context: 4.8, Released: 6.2, Quant: 5.3, Variant: 4.15, Family: 7.3,
   };
   const container = table.parentElement;
   let lastWidth;
@@ -336,8 +336,9 @@ function fitColumns(table, rows, detail) {
     const shown = new Set(['Model', 'Score', 'Popularity']);
     const sorted = table.querySelector('th[aria-sort]')?.dataset.label;
     if (!compact) {
-      let spare = width - 12.5 - widths.Score - widths.Popularity;
-      for (const name of [sorted, ...Object.keys(widths)]) {
+      let spare = width - 15 - widths.Score - widths.Popularity;
+      const extra = table.classList.contains('grouped') ? [] : ['Size', 'Active', 'Context', 'Released'];
+      for (const name of [sorted, 'Download', 'Mac RAM', 'Est. RAM', ...extra]) {
         if (!name || shown.has(name) || widths[name] > spare) continue;
         spare -= widths[name];
         shown.add(name);
@@ -346,11 +347,12 @@ function fitColumns(table, rows, detail) {
     for (const [index, heading] of headings.entries()) {
       const name = heading.dataset.label;
       const hidden = !shown.has(name);
-      const size = compact ? { Score: 3.65, Popularity: 5.8 }[name] : widths[name];
+      const size = compact ? { Score: 3.35, Popularity: 4.6 }[name] : widths[name];
       if (size) heading.style.width = size + 'rem';
       if (hidden === heading.hidden) continue;
       heading.hidden = hidden;
       for (const row of rows) row.element.cells[index].hidden = hidden;
+      for (const row of table.querySelectorAll('.variants')) row.cells[index].hidden = hidden;
     }
     // An oversized colspan creates anonymous columns in a fixed table,
     // leaving only a fraction of the remaining width for the model name.
@@ -377,7 +379,9 @@ function localOutline(section, rows, applyFilters) {
   const shuffle = form.querySelector('.shuffle');
   const budget = form.querySelector('.budget');
   const empty = section.querySelector('.no-matches');
-  const title = section.querySelector('h2') ?? document.querySelector('h1');
+  const title = section.querySelector('h2');
+  form.querySelector('.results').prepend(title);
+  form.querySelector('.refresh').addEventListener('click', () => location.reload());
   const currentTitle = title.textContent;
   const storageKey = 'catalog.local.list';
   let saved;
@@ -412,6 +416,11 @@ function localOutline(section, rows, applyFilters) {
     const badges = [...wrapper.querySelectorAll('.model-type, .verified, .verification')];
     button.setAttribute('aria-label', [row.name, ...badges.map(node => node.textContent)].join(', '));
     button.append(...wrapper.querySelector('summary').children);
+    const { repository, model, quant, series } = row.element.dataset;
+    row.series = series;
+    row.variantKey = repository && JSON.stringify([repository, model]);
+    row.quant = quant;
+    row.label = button.querySelector('.identity').firstChild;
     row.metrics = button.querySelector('.compact-metrics');
     row.defaultMetrics = row.metrics.textContent;
     row.metadata = wrapper.querySelector('.metadata');
@@ -420,6 +429,7 @@ function localOutline(section, rows, applyFilters) {
     byElement.set(row.element, row);
   }
 
+  const expanded = new Set();
   let visible = [];
   let selected;
   function updateShuffle() {
@@ -434,6 +444,7 @@ function localOutline(section, rows, applyFilters) {
     }
     selected = row;
     if (row) {
+      row.group?.disclose(true);
       row.element.classList.add('selected');
       row.button.setAttribute('aria-expanded', 'true');
       row.button.setAttribute('aria-controls', detail.id);
@@ -546,9 +557,61 @@ function localOutline(section, rows, applyFilters) {
     for (const button of layouts) button.setAttribute('aria-pressed', String(button.value === layout));
   }
 
-  function heading(title, subtitle, family) {
+  // The first matching file determines position. Only values common to every
+  // matching file belong on the parent, just like LocalModelResults.Variants.
+  function variants(files) {
+    const first = files[0];
+    const key = first.variantKey;
     const tr = document.createElement('tr');
-    tr.className = 'group-heading';
+    tr.className = 'variants';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'disclosure';
+    button.title = first.element.dataset.repository;
+    const name = document.createElement('span');
+    name.className = 'identity';
+    name.textContent = first.element.dataset.model;
+    const count = document.createElement('small');
+    count.textContent = `${files.length} variants`;
+    button.append(name, count);
+    tr.insertCell().append(button);
+    const shared = ['Score', 'Popularity', 'Family', 'Size', 'Active', 'Released', 'Context'];
+    for (const cell of [...first.element.cells].slice(1)) {
+      const same = shared.includes(cell.dataset.label) &&
+        files.every(file => file.element.cells[cell.cellIndex].dataset.value === cell.dataset.value);
+      const copy = cell.cloneNode(same);
+      copy.classList.remove('shared');
+      if (!same) copy.removeAttribute('data-value');
+      tr.append(copy);
+      for (const file of files) file.element.cells[cell.cellIndex].classList.toggle('shared', same);
+    }
+    function disclose(open) {
+      if (open) expanded.add(key);
+      else expanded.delete(key);
+      button.setAttribute('aria-expanded', String(open));
+      for (const file of files) file.element.hidden = !open;
+    }
+    const group = { disclose };
+    for (const file of files) file.group = group;
+    disclose(expanded.has(key));
+    tr.addEventListener('click', () => {
+      if (files.includes(selected)) select(null);
+      disclose(!expanded.has(key));
+      button.focus({ preventScroll: true });
+    });
+    button.addEventListener('keydown', event => {
+      if (event.key === 'ArrowRight' && expanded.has(key)) select(first, true);
+      else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        if ((event.key === 'ArrowRight') !== expanded.has(key)) button.click();
+      } else return;
+      event.preventDefault();
+    });
+    return tr;
+  }
+
+  function heading(title, subtitle, family, series = false) {
+    const tr = document.createElement('tr');
+    tr.className = series ? 'group-heading series' : 'group-heading';
     const th = document.createElement('th');
     th.colSpan = content.colSpan;
     const line = document.createElement('div');
@@ -556,7 +619,8 @@ function localOutline(section, rows, applyFilters) {
     const count = document.createElement('span');
     count.textContent = subtitle;
     text.textContent = title;
-    line.append(text, count);
+    line.append(text);
+    if (!series) line.append(count);
     if (family) {
       text.className = 'disclosure';
       text.setAttribute('aria-expanded', String(!collapsed.has(family)));
@@ -568,6 +632,9 @@ function localOutline(section, rows, applyFilters) {
         groupButtons.get(family)?.focus({ preventScroll: true });
       });
       groupButtons.set(family, text);
+    }
+    if (family && !series) {
+      tr.classList.add('family');
       const only = document.createElement('button');
       only.className = 'only';
       only.textContent = 'Show Only';
@@ -599,12 +666,29 @@ function localOutline(section, rows, applyFilters) {
     expandAll.hidden = !grouped || !collapsed.size;
     empty.hidden = results.length > 0;
     table.classList.toggle('grouped', grouped);
+    resize();
     groupButtons.clear();
     const fragment = document.createDocumentFragment();
     visible = [];
     function append(items) {
-      visible.push(...items);
-      for (const row of items) fragment.append(row.element);
+      // Keep a flat comparison when sorting by file-specific measurements.
+      const combine = ['Score', 'Model', 'Family', 'Version', 'Popularity', 'Size', 'Active'].includes(column);
+      const listings = Map.groupBy(items, row => combine && row.variantKey || row);
+      for (const files of listings.values()) {
+        const multi = files.length > 1;
+        if (multi) fragment.append(variants(files));
+        for (const row of files) {
+          if (!multi) {
+            row.group = null;
+            row.element.hidden = false;
+            for (const cell of row.element.querySelectorAll('.shared')) cell.classList.remove('shared');
+          }
+          row.element.classList.toggle('variant', multi);
+          row.label.textContent = multi ? row.quant : row.name;
+          visible.push(row);
+          fragment.append(row.element);
+        }
+      }
     }
     if (result.picks && layout === 'list' && !filters.query.trim() && !filters.creator && !filters.archive) {
       fragment.append(heading(`Picks for ${filters.ram} GB`, 'Passed all 3 chat checks'));
@@ -616,7 +700,14 @@ function localOutline(section, rows, applyFilters) {
       for (let i = 0; i < results.length;) {
         const { family, creator, familySize } = results[i];
         fragment.append(heading(creator, familySize, family));
-        if (!collapsed.has(family)) append(results.slice(i, i + familySize));
+        if (!collapsed.has(family)) {
+          const members = results.slice(i, i + familySize);
+          for (const [series, items] of Map.groupBy(members, row => row.series)) {
+            const key = family + '/' + series;
+            fragment.append(heading(series, null, key, true));
+            if (!collapsed.has(key)) append(items);
+          }
+        }
         i += familySize;
       }
     } else append(results);

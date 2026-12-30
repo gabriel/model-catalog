@@ -73,3 +73,9 @@ test('family grouping, memory fit and shuffle use the same filtered model set', 
   assert.notEqual(candidates.rows[0][0], shuffle);
   assert.equal(site.rows[candidates.rows[0][0]].creator.toLowerCase(), selected);
 });
+
+test('shuffle excludes folded major versions in Families view', () => {
+  const filters = { grouped: true, shuffle: -1, query: 'qwen4-35b-a3b-iq3_xxs' };
+  assert.equal(query('local', filters, 'hancho').total, 1);
+  assert.equal(query('local', { ...filters, collapsed: ['qwen/4.x'] }, 'hancho').total, 0);
+});
