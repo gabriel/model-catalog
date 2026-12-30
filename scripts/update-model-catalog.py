@@ -361,13 +361,18 @@ def hub_downloads(repository):
     return count
 
 
-def refresh_hub_downloads(catalog):
+def refresh_hub_downloads(catalog, *, skip_date_only=False):
     models = [m for m in catalog["local_chat"]["models"] if m.get("repository") and not m.get("ollama_tag")]
     repositories = sorted({model["repository"] for model in models})
     as_of = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     # Finish the whole batch before changing any pin. Never turn a failed lookup into zero.
     with ThreadPoolExecutor(max_workers=4) as pool:
         counts = dict(zip(repositories, pool.map(hub_downloads, repositories)))
+    if skip_date_only and all(
+        model.get("model_specs", {}).get("hugging_face_downloads", {}).get("all_time") == counts[model["repository"]]
+        for model in models
+    ):
+        return False
     changed = False
     for model in models:
         stats = {"all_time": counts[model["repository"]], "as_of": as_of}
@@ -376,6 +381,26 @@ def refresh_hub_downloads(catalog):
             specs["hugging_face_downloads"] = stats
             changed = True
     return changed
+
+
+def refresh_daily_listings(catalog):
+    """Discover listings without replacing curated labels or reviewed tag sets."""
+    models = catalog["ollama_local"]["models"]
+    previous = {model["id"]: model for model in models}
+    for listing in ollama_local()["models"]:
+        model = previous.pop(listing["id"], None)
+        if model is None:
+            models.append(listing)
+            continue
+        reference = listing["reference_variant"]
+        if reference == model["reference_variant"]:
+            continue
+        if "variants" in model or reference["tag"] != model["reference_variant"]["tag"]:
+            print(f"Kept reviewed Ollama reference for {model['id']}", file=sys.stderr)
+            continue
+        model["reference_variant"] = reference
+    if previous:
+        print(f"Kept missing Ollama listings for review: {sorted(previous)}", file=sys.stderr)
 
 
 def recent_hub_repositories():
@@ -719,6 +744,8 @@ def check_version(base):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--daily", action="store_true",
+                      help="Refresh Models.dev, Ollama listings and Hugging Face counts in one metadata update")
     mode.add_argument("--check-version", metavar="BASE", help="Check that changes since a Git revision increase catalog_version")
     mode.add_argument("--normalize-names", action="store_true", help="Rebuild local chat names from reviewed model specifications")
     mode.add_argument("--input", type=Path, help="Import an already downloaded models.dev API response")
@@ -771,12 +798,19 @@ def main():
         if args.input:
             upstream = json.loads(args.input.read_text())
         else:
-            with urllib.request.urlopen("https://models.dev/api.json", timeout=30) as response:
+            request = urllib.request.Request("https://models.dev/api.json", headers={
+                "User-Agent": "model-catalog (+https://github.com/gabriel/model-catalog)",
+            })
+            with urllib.request.urlopen(request, timeout=30) as response:
                 upstream = json.load(response)
         previous = catalog["model_info"]["providers"]
         providers = import_info(upstream, previous)
-        added = not args.input and add_hub_pins(catalog, [])
-        if previous == providers and not added:
+        if args.daily:
+            refresh_daily_listings(catalog)
+            refresh_hub_downloads(catalog, skip_date_only=True)
+        elif not args.input:
+            add_hub_pins(catalog, [])
+        if previous == providers and catalog == original:
             return
         if previous != providers:
             catalog["model_info"] = {

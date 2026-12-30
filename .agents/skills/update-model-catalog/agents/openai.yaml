@@ -1,0 +1,3 @@
+interface:
+  display_name: "Update Model Catalog"
+  short_description: "Refresh and validate the shared Fritz and Hancho catalog"
