@@ -73,7 +73,9 @@ test("the website and JSON list the same in-process GGUF models", () => {
     assert.equal(cells[1].textContent, String(score ?? "—"));
     const downloads = model.model_specs?.hugging_face_downloads;
     assert.equal(cells[2].dataset.value, String(downloads.all_time));
-    assert.equal(cells[2].textContent, downloads.all_time.toLocaleString("en-US"));
+    assert.equal(cells[2].textContent, downloads.all_time.toLocaleString("en-US",
+      downloads.all_time < 1000 ? {} : { notation: "compact", minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+    assert.ok(cells[2].querySelector("span").title.includes(downloads.all_time.toLocaleString("en-US")));
     assert.ok(cells[2].querySelector("span").title.includes(downloads.as_of));
     assert.equal(cells[3].dataset.value, model.family);
     assert.equal(row.dataset.version, model.model_specs.version);

@@ -67,7 +67,7 @@ export const querySQL = `
                      WHEN resident>=budget THEN 1 WHEN memory>=budget THEN 2 ELSE 3 END AS state
       FROM budgets
     ), ranked AS (
-      SELECT n, family, state, state=3 AS fits, checks, verified,
+      SELECT n, family, series, state, state=3 AS fits, checks, verified,
              row_number() OVER (ORDER BY /* order */, model, n) AS position
       FROM (SELECT *, state=3 AS fit FROM fits) WHERE NOT $runnable OR fit
     ), picks AS (
@@ -85,7 +85,8 @@ export const querySQL = `
       SELECT n, state, pick, CASE WHEN $grouped THEN family_size END AS family_size
       FROM grouped
       WHERE $shuffle IS NULL OR (n!=$shuffle AND
-            (NOT $grouped OR family NOT IN (SELECT value FROM json_each($collapsed))))
+            (NOT $grouped OR NOT EXISTS (SELECT 1 FROM json_each($collapsed)
+             WHERE value IN (family, family || '/' || series))))
       ORDER BY CASE WHEN $shuffle IS NOT NULL THEN random() END,
                CASE WHEN $grouped THEN first END, pick DESC, position
       LIMIT CASE WHEN $shuffle IS NULL THEN -1 ELSE 1 END

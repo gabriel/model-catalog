@@ -112,14 +112,20 @@ those requests. See [serving the sites](publishing.md#serving-the-sites).
 The local tables open with **Score** in descending order. A dash means no
 [Artificial Analysis score](#scores-and-benchmarks) is available. When sorting
 by Score, unscored models come last in either direction. **Popularity**
-shows the raw all-time download count for the source repository. **Download**
-shows the total file size. The three values sort independently.
+abbreviates the repository's all-time downloads. Hover over the count or open
+a model for the exact number. **Download** shows the total file size.
+The three values sort independently.
 
-Both websites share a **List** and **Families** view. Collapse a family,
-choose **Show Only**, or filter by family from either view. The arrow keys
-move between visible models. Escape closes the expanded row. Shuffle picks
-another visible result. Each site remembers the layout, collapsed families
-and column sort when browser storage is available.
+Both sites use Hancho's **List** and **Families** layouts. Expand a model
+to compare quantizations from the same repository. A filter that matches
+only one file shows it directly. Sorting by file-specific values such as
+**Download** or **Est. RAM** lists files individually for comparison.
+
+In **Families**, expand a family and major version or choose **Show Only**
+to focus on one family. Arrow keys move between matching files. Escape
+closes the details. Shuffle skips folded families and versions and reveals
+the selected file in its variant group. Each site remembers the layout,
+folded families and versions, and sort order when browser storage is available.
 
 Choose **Mac RAM** to enable **Runnable** and **For This Mac**. These use
 the native estimate for an Apple silicon Mac when only installed RAM is
