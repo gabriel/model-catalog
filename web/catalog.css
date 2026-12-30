@@ -262,9 +262,9 @@ tr:has(details[open]) td { vertical-align: top; }
 .layout button { min-width: 4.25rem; font-weight: 500; }
 .actions button { min-width: 2.25rem; }
 .local-controls button:disabled { cursor: default; opacity: 0.55; }
-.local-controls button:enabled:hover { color: var(--accent); }
+.local-controls button:enabled:not([aria-pressed=true], [aria-expanded=true]):hover { color: var(--accent); }
 .layout button[aria-pressed=true] { background: var(--selected); }
-.local-controls :is(.pills, .actions) button[aria-pressed=true], .runnable[aria-pressed=true],
+.local-controls :is(.pills, .actions) button[aria-pressed=true], .local-controls .runnable[aria-pressed=true],
 .local-controls .more[aria-expanded=true] { background: var(--ink); color: var(--surface); }
 .local-options {
   border-top: 1px solid var(--rule);
@@ -277,7 +277,7 @@ tr:has(details[open]) td { vertical-align: top; }
   min-height: 1.65rem;
   font-size: inherit;
   font-weight: 500;
-  background: var(--control);
+  background-color: var(--control);
   border: 0;
   box-shadow: none;
   width: auto;
@@ -285,20 +285,29 @@ tr:has(details[open]) td { vertical-align: top; }
 }
 .local-options :is(.runnable, .pills button) { border-radius: 1rem; }
 .local-options .more { gap: 0.4rem; border-radius: 0.4rem; }
-.local-options label select, .local-options .sort-menu {
+.local-controls .local-options select {
   appearance: none;
   padding-right: 1.8rem;
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
-                    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 35%, currentColor 35% 65%, transparent 65%),
+                    linear-gradient(135deg, transparent 35%, currentColor 35% 65%, transparent 65%);
   background-position: right 0.85rem center, right 0.6rem center;
   background-size: 0.25rem 0.25rem;
   background-repeat: no-repeat;
 }
 .local-options select:hover, .local-options button:enabled:hover { box-shadow: inset 0 0 0 1px var(--muted); }
-.local-options .more .icon { width: 1rem; }
+.local-options .more::after {
+  content: "";
+  width: 0.32rem;
+  height: 0.32rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+  margin-inline: 0.4rem 0.1rem;
+}
+.local-options .more[aria-expanded=true]::after { transform: translateY(1px) rotate(225deg); }
 .local-options .more span { padding: 0; }
 .local-options .sort-control { padding: 0; gap: 0; }
-.sort-control select { padding-left: 0.15rem; }
+.local-options .sort-control select { padding-left: 0.15rem; }
 .reverse { min-width: 1.65rem; height: 1.65rem; }
 .reverse .icon { width: 1rem; }
 .reverse.ascending .icon { transform: rotate(180deg); }
@@ -398,7 +407,7 @@ tr:has(details[open]) td { vertical-align: top; }
 #local .selected:has(.disclosure:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 8px; }
 #local .group-heading th {
   top: calc(var(--list-top) + var(--heading));
-  border-top: none;
+  border: none;
   padding: 0 0.55rem;
   font-size: 0.82rem;
 }
@@ -408,18 +417,9 @@ tr:has(details[open]) td { vertical-align: top; }
 .group-heading .only { margin-left: auto; white-space: nowrap; }
 .family .disclosure { font-weight: 650; font-size: 0.9rem; }
 .family span { background: var(--control); padding-inline: 0.45rem; border-radius: 1rem; }
-#local .family .disclosure::after {
-  content: "";
-  order: -1;
-  width: 0.9rem;
-  height: 0.65rem;
-  border: 1.5px solid currentColor;
-  border-radius: 2px;
-  box-shadow: inset 0 2px var(--surface), inset 0 3px currentColor;
-}
-.family .disclosure::before { order: -2; }
+.family .disclosure .icon { width: 1rem; color: var(--accent); }
+.family .only { display: grid; place-items: center; min-width: 2rem; }
 #local .series th { position: static; padding-left: 1.5rem; color: var(--muted); }
-.group-heading .only::after { content: " ›"; }
 .group-heading button:hover { color: var(--accent); }
 #local .model-detail td {
   border-radius: 0.5rem;
@@ -445,8 +445,11 @@ tr:has(details[open]) td { vertical-align: top; }
   .benchmarks li { display: flex; flex-wrap: wrap; margin-block: 0.5rem; }
 }
 @container (width < 38rem) {
-  #local :is([data-model-id], .variants) td { height: 3.35rem; padding-inline: 0.2rem; }
+  #local :is([data-model-id], .variants) td { height: 3.35rem; padding: 0.25rem 0.2rem; }
+  #local .grouped { --indent: 1.15rem; }
   #local .identity { white-space: normal; }
+  #local .variants .disclosure { display: grid; grid-template-columns: auto 1fr; row-gap: 0; }
+  #local .variants small { grid-column: 2; }
   .compact-metrics { display: block; font-size: 0.69rem; color: var(--muted); text-wrap: balance; }
   #local .selected .compact-metrics { color: inherit; }
   #local .model-detail td { padding-inline: 0.75rem; }
@@ -458,8 +461,6 @@ tr:has(details[open]) td { vertical-align: top; }
 /* Keep long build names and verification badges legible on small phones. */
 @container (width < 22rem) {
   #local .grouped { --indent: 0.45rem; }
-  #local .variants .disclosure { display: grid; grid-template-columns: auto 1fr; row-gap: 0; }
-  #local .variants small { grid-column: 2; }
   #local [data-model-id] .disclosure { gap: 0.25rem; }
   #local .identity { line-height: 1.2; }
 }
@@ -485,7 +486,7 @@ tr:has(details[open]) td { vertical-align: top; }
   .local-options .pills { order: -2; }
   .local-options label:has([name=type]) { order: -1; margin-left: auto; }
   .local-options .more { padding-inline: 0.55rem; }
-  .local-options .more .icon { display: none; }
+  .local-options .more::after { margin-left: 0; }
   .local-controls fieldset label { min-height: 1.8rem; }
 }
 @media (width < 28rem) {
@@ -495,7 +496,7 @@ tr:has(details[open]) td { vertical-align: top; }
   .catalog-nav { gap: 0.8rem; }
   .catalog-nav a { gap: 0.15rem; }
   .local-options .sort-control { flex: 1 1 8rem; min-width: 0; }
-  .local-options .sort-menu { width: 100%; }
+  .local-options .sort-control select { flex: 1; min-width: 0; }
 }
 .local-controls[hidden] ~ .catalog-table { overflow: auto; }
 .local-controls[hidden] ~ .catalog-table table { min-width: 88rem; }

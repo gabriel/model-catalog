@@ -131,6 +131,8 @@ for (const site of ['hancho', 'fritz']) {
       .evaluateAll(nodes => [...new Set(nodes.map(node => getComputedStyle(node).backgroundColor))]);
     await page.locator('.theme button[data-theme=light]').click();
     assert.deepEqual(await surfaces(), ['rgb(255, 255, 255)']);
+    assert.ok(await local.locator('.local-options select').evaluateAll(nodes =>
+      nodes.every(node => getComputedStyle(node).backgroundImage !== 'none')), 'dropdown arrows');
     await page.screenshot({ path: `.build/catalog-previews/${site}-header.png` });
     const variants = local.locator('.variants').first();
     const file = local.locator('.variants + tr[data-model-id]').first();
@@ -268,6 +270,9 @@ test('local comparisons, manual RAM estimates, archive and filters use the same 
   await settled(page);
   await local.locator('.runnable').click();
   await settled(page);
+  assert.ok(await local.locator('.runnable').evaluate(node =>
+    getComputedStyle(node).backgroundColor === getComputedStyle(document.body).color),
+    'Runnable stays legible when enabled');
   await menu.selectOption({ label: 'For This Mac' });
   await settled(page);
   assert.equal(await local.locator('.group-heading').count(), 2);

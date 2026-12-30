@@ -370,6 +370,7 @@ function localOutline(section, rows, applyFilters) {
   const table = section.querySelector('table');
   const body = table.tBodies[0];
   const families = form.elements.creator;
+  const [folderIcon, onlyIcon] = section.querySelector('.family-icons').content.children;
   const archive = form.elements.archive;
   const layouts = form.querySelectorAll('.layout button');
   const runnable = form.querySelector('.runnable');
@@ -637,8 +638,10 @@ function localOutline(section, rows, applyFilters) {
       tr.classList.add('family');
       const only = document.createElement('button');
       only.className = 'only';
-      only.textContent = 'Show Only';
-      only.setAttribute('aria-label', `Show Only ${title}`);
+      text.prepend(folderIcon.cloneNode(true));
+      only.append(onlyIcon.cloneNode(true));
+      only.title = `Show Only ${title}`;
+      only.setAttribute('aria-label', only.title);
       only.addEventListener('click', () => focusFamily(family));
       line.append(only);
     }

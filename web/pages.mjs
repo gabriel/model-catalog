@@ -32,6 +32,8 @@ const icons = {
   cloud: '<path d="M7 19a5 5 0 0 1-1-10 7 7 0 0 1 13 2 4 4 0 0 1-1 8Z"/>',
   search: '<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
   filters: '<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
+  folder: '<path d="M2 7V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v1H2Zm0 4h20v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z" fill="currentColor" stroke="none"/>',
+  only: '<circle cx="12" cy="12" r="9"/><path d="M7 9h10m-8 3h6m-4 3h2"/>',
   refresh: '<path d="M19 11a8 8 0 1 1-8-7h3m-3-3 3 3-3 3"/>',
   shuffle: '<path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.4 5-3.5m4-5C15.5 7.4 17 6 19 6h2m-3-3 3 3-3 3"/>',
   archive: '<path d="M4 9v11h16V9M3 4h18v5H3zM10 13h4"/>',
@@ -402,7 +404,7 @@ function localFilters({ families, capabilities }, hancho) {
       </div>
       ${select('Installed Mac memory', 'ram', [['', 'Mac RAM'], ...ram.map(gb => [gb, `${gb} GB Mac`])])}
       <button type="button" class="runnable" aria-pressed="false" disabled title="Choose Mac RAM to estimate which models fit">Runnable</button>
-      <button class="more" type="button" aria-expanded="false" aria-controls="local-filters">${icon('filters')} Filters <span hidden></span></button>
+      <button class="more" type="button" aria-expanded="false" aria-controls="local-filters">Filters <span hidden></span></button>
       ${hancho ? '' : select('Model Type', 'type', types)}
       <span class="budget" hidden></span>
     </div>
@@ -516,6 +518,7 @@ ${head}
   <section id="local" data-catalog-location data-initial="${data.initial('local', hancho)}">
     <h2>Local Models</h2>
     ${localFilters(data.options('local', hancho), hancho)}
+    <template class="family-icons">${icon('folder')}${icon('only')}</template>
     <div class="no-matches" hidden>${icon('search')}<strong>No Matching Models</strong>
       <button type="button">Clear Search and Filters</button></div>
     ${table('Local models', localColumns, local)}
