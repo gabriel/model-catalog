@@ -62,6 +62,28 @@ function check(db) {
   reject(`SELECT slug FROM benchmark_scores WHERE benchmark='artificial_analysis'
           GROUP BY slug HAVING count(DISTINCT configuration)>1 OR count(DISTINCT score)>1`,
     'Conflicting Artificial Analysis results for the same base model');
+  reject(`SELECT r.model_id FROM chat_test_results r
+          WHERE json(r.file_sha256s) <> (SELECT json_group_array(sha256) FROM
+            (SELECT sha256 FROM artifacts WHERE model_id=r.model_id ORDER BY ordinal))`,
+    'Chat test must identify every file in order');
+  reject(`SELECT r.model_id FROM chat_test_results r
+          JOIN chat_test_runs b ON b.id=r.run_id JOIN chat_tests t ON t.id=b.test_id
+          JOIN test_machines m ON m.id=b.machine_id JOIN local_models l ON l.id=r.model_id
+          WHERE (r.status IN ('pass','mismatch') AND (r.status='pass') <> (r.answer=t.expected))
+             OR (r.load_method='file' AND b.import_catalog_version IS NULL)
+             OR (r.load_method='catalog' AND l.source <> 'hugging_face')
+             OR r.output_tokens > t.max_tokens OR r.start_available_bytes > m.memory_bytes
+             OR r.context_tokens > l.context_tokens`, 'Invalid chat test outcome or measurement');
+  reject(`SELECT e.model_id FROM chat_test_exclusions e
+          JOIN chat_test_runs b ON b.id=e.run_id JOIN test_machines m ON m.id=b.machine_id
+          JOIN chat_downloads d ON d.id=e.model_id LEFT JOIN chat_test_results r USING(run_id,model_id)
+          WHERE b.import_catalog_version IS NULL OR d.file_count <> 1 OR d.source <> 'ollama'
+             OR d.entry_sha256 <> e.entry_sha256 OR d.size_bytes <= m.memory_bytes
+             OR coalesce(d.disk_backed_weight_bytes,0) > 0 OR r.model_id IS NOT NULL`,
+    'Invalid chat test exclusion');
+  reject(`SELECT h.model_id FROM hardware_measurements h JOIN test_machines m ON m.id=h.machine_id
+          WHERE h.chip <> m.chip OR h.memory_gb * 1073741824 <> m.memory_bytes`,
+    'Hardware measurement does not match the machine');
   for (const [table, key] of [['runtime_checks', 'weights_sha256'], ['capability_tests', 'weights_sha256'],
     ['hardware_measurements', 'weights_sha256'], ['evaluations', 'entry_sha256'], ['benchmark_runs', 'file_sha256']]) {
     reject(`SELECT t.model_id FROM ${table} t JOIN artifacts a ON a.model_id=t.model_id AND a.ordinal=1

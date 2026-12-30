@@ -56,6 +56,27 @@ function localEvaluation(model, hancho) {
   return `<p><a href="${report}">${label} · ${result.passed.length} of 5 passed</a> in one local run</p>`;
 }
 
+const outcomes = {
+  pass: 'Passed', mismatch: 'Different reply', truncated: 'Token limit', empty: 'No text',
+  memory: 'Memory limit', load_error: 'Load error', load_crash: 'Load crash', generation_error: 'Generation error',
+  larger_than_memory: 'Not tested',
+};
+
+function chatResults(checks = []) {
+  return checks.map(check => {
+    if (check.status === 'larger_than_memory') {
+      return `<p class="chat-check"><a href="https://hancho.app/evals#excluded-${encodeURIComponent(check.model_id)}">Hancho chat check</a> · Not tested<br>
+        File larger than ${number(check.memory_bytes / 2 ** 30)} GiB of memory on ${escape(check.machine_id)}</p>`;
+    }
+    const url = 'https://hancho.app/evals?model=' + encodeURIComponent(check.model_id) + '#checks';
+    const method = check.load_method === 'file' ? 'Open GGUF' : 'Local Models';
+    const utc = new Date(check.tested_at).toISOString().slice(0, 16).replace('T', ' ');
+    return `<p class="chat-check"><a href="${url}">Hancho chat check</a> · <strong>${outcomes[check.status]}</strong><br>
+      ${method} · ${escape(check.test_id)} · ${utc} UTC<br>
+      ${escape(check.chip)} · ${number(check.memory_bytes / 2 ** 30)} GiB · ${escape(check.machine_id)}</p>`;
+  }).join('');
+}
+
 function hardwareResults(model) {
   const runs = model.hardware_verifications?.filter(run => run.weights_sha256 === model.sha256 && run.measurements.length);
   if (!runs?.length) return { summary: '', details: '' };
@@ -109,7 +130,7 @@ function throughputDetails(model) {
       <span>${escape(run.hardware)}</span><span>${escape(run.file)}</span><time>${escape(run.tested)}</time></li>`).join('')}</ul>`;
 }
 
-function modelDetails({ id, name, creator, type, metadata, listing = metadata, hancho, capabilities, local }, release) {
+function modelDetails({ id, name, creator, type, metadata, listing = metadata, hancho, capabilities, local, chatChecks }, release) {
   const hardware = hardwareResults(metadata);
   const downloads = metadata.model_specs?.hugging_face_downloads;
   const popularity = downloads && `${number(downloads.all_time)} all-time downloads across ${metadata.repository} on Hugging Face as of ${downloads.as_of}.`;
@@ -154,7 +175,7 @@ function modelDetails({ id, name, creator, type, metadata, listing = metadata, h
       ${metadata.memory_gb ? `<p>Recommended Mac memory · ${number(metadata.memory_gb)} GB</p>` : ''}
       ${memoryHelp ? `<p>${escape(memoryHelp)}</p>` : ''}
       ${tagsText ? `<p>${escape(tagsText)}</p>` : ''}
-      ${localEvaluation(metadata, hancho)}${weights}
+      ${localEvaluation(metadata, hancho)}${weights}${chatResults(chatChecks)}
     </div>${hardware.details}</div>
     ${tags}${technical}</div></details>`;
 }
@@ -480,8 +501,9 @@ export function labels(row) {
   const hardware = metadata.hardware_verifications?.flatMap(run => [
     run.chip, run.verified_at, ...run.measurements.map(sample => sample.app),
   ]) ?? [];
+  const checks = row.chatChecks?.flatMap(c => [c.machine_id, c.test_id, c.chip, outcomes[c.status], 'Hancho chat check']) ?? [];
   const search = [name, id, creator, providerLabel, type, tags.join(', '), specs.version, specs.full,
-    metadata.description ?? listing?.description, reasoningSummary(metadata), ...hardware,
+    metadata.description ?? listing?.description, reasoningSummary(metadata), ...hardware, ...checks,
     row.kind === 'library' || metadata.ollama_tag ? 'Ollama' : metadata.repository ? 'Hugging Face' : '',
     metadata.abliterated ? 'abliterated' : ''].join(' ').toLowerCase();
   return {

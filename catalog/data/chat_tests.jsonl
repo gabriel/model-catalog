@@ -1,0 +1,1 @@
+{"id":"addition-v1","prompt":"What is 17 + 25? Reply with only the number.","expected":"42","max_tokens":128,"think":false}

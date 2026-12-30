@@ -66,16 +66,18 @@ files AS (
 ),
 hardware AS (
     SELECT model_id, json_group_array(json(body)) AS runs FROM (
-        SELECT model_id, json_object(
+        SELECT model_id, json_patch(json_object(
             'weights_sha256', weights_sha256, 'chip', chip, 'memory_gb', memory_gb,
             'verified_at', verified_at, 'context_tokens', context_tokens,
             'measurements', json_group_array(json_object(
                 'app', harness, 'kv_cache', kv_cache, 'start_available_gib', start_available_gib,
                 'minimum_available_gib', minimum_available_gib
             ))
-        ) AS body
-        FROM (SELECT rowid AS position, * FROM hardware_measurements ORDER BY rowid)
-        GROUP BY model_id, chip, memory_gb, verified_at, context_tokens ORDER BY min(position)
+        ), json_object('machine_id', machine_id)) AS body
+        -- On older snapshots the fallback is the only machine_id column.
+        -- When present, the real column comes first and SQLite renames the duplicate.
+        FROM (SELECT rowid AS position, *, NULL AS machine_id FROM hardware_measurements ORDER BY rowid)
+        GROUP BY model_id, machine_id, chip, memory_gb, verified_at, context_tokens ORDER BY min(position)
     ) GROUP BY model_id
 ),
 kingy AS (

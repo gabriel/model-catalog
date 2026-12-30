@@ -244,6 +244,34 @@ architecture and reference window can be shared across weight precisions.
 The RAM recommendation is an estimate for chat. A long context can need
 more memory. Only attach runtime and chat test results to the file tested.
 
+## Import Hancho chat checks
+
+Use the [Hancho runner](https://github.com/gabriel/hancho/tree/main/scripts/evals)
+to generate a versioned report. The [evals page](https://hancho.app/evals#checks)
+includes the report and JSON Schema. Review visible replies before importing.
+
+```sh
+python3 -B -m scripts.import_hancho /path/to/20261230-hancho-mac-01*.json
+npm run check:catalog
+```
+
+Pass one or more reports together for a single release. The importer
+verifies the model IDs, labels, quantizations and complete
+ordered file manifests. It stages the [relational evidence](sqlite.md#inspect-a-hancho-chat-check)
+and rebuilds the SQLite snapshot before replacing any source rows. Importing
+the same report twice leaves the release unchanged. Keep a machine alias
+stable for the same hardware and use a fresh run ID for each new measurement.
+Changing a prompt or grading rule requires a new test ID.
+
+`addition-v1` requires a normal stop and exactly `42` after trimming whitespace.
+A model that returns an equation can therefore have a `mismatch` even when
+its arithmetic is correct. Only passing replies enter the compact hardware
+display. If multiple passes share the same legacy measurement key, that
+display keeps the lowest available memory and the corresponding starting
+value. Per-run rows preserve every trial. This check covers a single chat
+turn. It leaves cancellation, tool verification, the Fritz task suite,
+catalog scores and download eligibility unchanged.
+
 ## Development checks
 
 Use Node 24, Rust with Cargo, Python 3.12 and Swift 6. Pinned command-line tools are listed in [mise.toml](../mise.toml).

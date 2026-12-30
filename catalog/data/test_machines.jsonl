@@ -1,0 +1,1 @@
+{"id":"hancho-mac-01","model":"Mac14,9","chip":"Apple M2 Pro","architecture":"arm64","cpu_cores":10,"performance_cores":6,"efficiency_cores":4,"gpu_cores":16,"memory_bytes":34359738368,"metal_working_set_bytes":26800603136}

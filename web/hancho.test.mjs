@@ -206,6 +206,11 @@ test("Hancho's recommendations and report links belong to exact native pins", ()
   const pin = models.find(m => m.id === "qwen4-35b-a3b-iq3_xxs");
   const row = catalog.querySelector(`tr[data-model-id="${pin.id}"]`);
   assert.ok(row.querySelector(".metadata").textContent.includes(`Recommended Mac memory · ${pin.memory_gb} GB`));
+  assert.equal(row.querySelector(".chat-check a").href, `https://hancho.app/evals?model=${pin.id}#checks`);
+  assert.match(row.querySelector(".chat-check").textContent, /Passed.*Local Models.*addition-v1.*hancho-mac-01/s);
+  const failed = catalog.querySelector('tr[data-model-id="qwen4-35b-a3b-iq1_m"]');
+  assert.match(failed.querySelector(".chat-check").textContent, /Token limit.*hancho-mac-01/s);
+  assert.equal(failed.querySelector(".hardware-results"), null);
   assert.match(row.textContent, /Hancho · Standard KV19\.69 → 3\.43 GiB/);
   assert.equal(catalog.querySelector("tr[data-model-id='qwen4-35b-a3b-ollama-q4_k_m']"), null);
 });
@@ -220,7 +225,9 @@ test("Qwen4 split downloads include the lookup table and share only base model e
     assert.equal(model.size, weights.size + table.size);
     assert.equal(model.disk_backed_weight_bytes, table.size - 192);
     assert.equal(model.local_evaluation, undefined);
-    assert.equal(model.hardware_verifications, undefined);
+    for (const run of model.hardware_verifications ?? []) {
+      assert.equal(run.weights_sha256, weights.sha256);
+    }
     assert.equal(scores.get(model.id).score, 24);
     const row = catalog.querySelector(`tr[data-model-id="${model.id}"]`);
     assert.doesNotMatch(row.textContent, /Artificial Analysis|Xhigh before quantization/);

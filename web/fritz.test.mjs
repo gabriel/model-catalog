@@ -170,9 +170,23 @@ test('hardware observations belong to the tested weights and appear outside tech
   assert.match(details, /Hancho · 8-bit KV 20\.02 → 4\.13 GiB/);
   const reference = visible('qwen3-8b-abliterated-v2-q4_k_m');
   assert.match(reference, /7\.84 GiB left in Fritz/);
-  assert.doesNotMatch(reference, /Hancho/);
+  assert.match(reference, /Hancho chat check/);
+  assert.match(visible('qwen4-35b-a3b-iq1_m'), /Hancho chat check.*Token limit/);
   assert.doesNotMatch(visible('qwen4-35b-a3b-iq1_m'), /Verified on/);
-  assert.doesNotMatch(visible('qwen4-35b-a3b-ollama-q4_k_m'), /Verified on/);
+  const registry = visible('qwen4-35b-a3b-ollama-q4_k_m');
+  assert.match(registry, /Hancho chat check.*Passed.*Open GGUF/s);
+  assert.match(registry, /Verified on M2 Pro.*4,096-token window/s);
+  assert.doesNotMatch(registry, /2026-12-25 · 32,768-token window/);
+  // Unavailable pins are omitted. A live registry listing may have
+  // changed and must never inherit the old file's recorded crash.
+  const unavailable = local_chat.models.find(m => m.id === 'ollama-rnj-1-latest-e0785291058c');
+  assert.equal(unavailable.status, 'unavailable');
+  assert.equal(unavailable.hardware_verifications, undefined);
+  assert.ok(!html.includes(`data-model-id="${unavailable.id}"`));
+  assert.doesNotMatch(visible('ollama:rnj-1'), /Verified on|Hancho chat check/);
+  const oversized = visible('ollama-reflection-latest-7db55972654f');
+  assert.match(oversized, /#excluded-ollama-reflection-latest-7db55972654f.*Not tested/s);
+  assert.doesNotMatch(oversized, /Verified on/);
 });
 
 test('Hugging Face pins remain visible with verification status and weight links', async () => {

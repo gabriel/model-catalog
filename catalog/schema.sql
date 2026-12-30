@@ -241,9 +241,134 @@ CREATE TABLE capability_tests (
     FOREIGN KEY (model_id, weights_sha256) REFERENCES artifacts(model_id, sha256)
 ) STRICT;
 
+-- A machine ID is a public alias. Keep OS and engine revisions on the run
+-- so the same Mac can be measured again after an upgrade.
+CREATE TABLE test_machines (
+    id TEXT PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 64 AND id GLOB '[a-z0-9]*' AND id NOT GLOB '*[^a-z0-9-]*'),
+    model TEXT NOT NULL,
+    chip TEXT NOT NULL,
+    architecture TEXT NOT NULL,
+    cpu_cores INTEGER NOT NULL CHECK (cpu_cores > 0),
+    performance_cores INTEGER NOT NULL CHECK (performance_cores >= 0),
+    efficiency_cores INTEGER NOT NULL CHECK (efficiency_cores >= 0),
+    gpu_cores INTEGER NOT NULL CHECK (gpu_cores > 0),
+    memory_bytes INTEGER NOT NULL CHECK (memory_bytes > 0),
+    metal_working_set_bytes INTEGER NOT NULL CHECK (metal_working_set_bytes > 0),
+    CHECK (performance_cores + efficiency_cores = cpu_cores)
+) STRICT;
+
+-- An exact-answer check is independent of the multi-turn evaluations and
+-- the streaming, cancellation and shutdown contract in runtime_checks.
+CREATE TABLE chat_tests (
+    id TEXT PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 64 AND id GLOB '[a-z0-9]*' AND id NOT GLOB '*[^a-z0-9-]*'),
+    prompt TEXT NOT NULL CHECK (length(prompt) > 0),
+    expected TEXT NOT NULL CHECK (length(expected) > 0),
+    max_tokens INTEGER NOT NULL CHECK (max_tokens BETWEEN 1 AND 32768),
+    think INTEGER NOT NULL CHECK (think IN (0, 1))
+) STRICT;
+
+CREATE TABLE chat_test_runs (
+    id TEXT PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 64 AND id GLOB '[a-z0-9]*' AND id NOT GLOB '*[^a-z0-9-]*'),
+    machine_id TEXT NOT NULL REFERENCES test_machines,
+    test_id TEXT NOT NULL REFERENCES chat_tests,
+    catalog_version INTEGER NOT NULL CHECK (catalog_version > 0),
+    import_catalog_version INTEGER CHECK (import_catalog_version > 0),
+    import_catalog_sha256 TEXT CHECK (length(import_catalog_sha256) = 64 AND import_catalog_sha256 NOT GLOB '*[^0-9a-f]*'),
+    hancho_revision TEXT NOT NULL CHECK (length(hancho_revision) = 40 AND hancho_revision NOT GLOB '*[^0-9a-f]*'),
+    fritz_revision TEXT NOT NULL CHECK (length(fritz_revision) = 40 AND fritz_revision NOT GLOB '*[^0-9a-f]*'),
+    llama_cpp_revision TEXT NOT NULL CHECK (length(llama_cpp_revision) = 40 AND llama_cpp_revision NOT GLOB '*[^0-9a-f]*'),
+    macos TEXT NOT NULL,
+    macos_build TEXT NOT NULL,
+    memory_interval_ms INTEGER NOT NULL CHECK (memory_interval_ms > 0),
+    CHECK ((import_catalog_version IS NULL) = (import_catalog_sha256 IS NULL))
+) STRICT;
+
+CREATE TABLE chat_test_results (
+    run_id TEXT NOT NULL REFERENCES chat_test_runs,
+    model_id TEXT NOT NULL REFERENCES chat_models,
+    load_method TEXT NOT NULL CHECK (load_method IN ('catalog','file')),
+    file_sha256s TEXT NOT NULL CHECK (json_type(file_sha256s) = 'array' AND json_array_length(file_sha256s) > 0),
+    tested_at TEXT NOT NULL CHECK (datetime(tested_at) IS NOT NULL),
+    status TEXT NOT NULL CHECK (status IN ('pass','mismatch','truncated','empty','memory','load_error','load_crash','generation_error')),
+    crash_signal TEXT CHECK (crash_signal IN ('SIGABRT','SIGBUS','SIGFPE','SIGILL','SIGSEGV','SIGTRAP')),
+    load_ns INTEGER CHECK (load_ns > 0),
+    memory_samples INTEGER CHECK (memory_samples >= 2),
+    peak_pressure TEXT CHECK (peak_pressure IN ('normal','warning')),
+    start_available_bytes INTEGER CHECK (start_available_bytes >= 0),
+    min_available_bytes INTEGER CHECK (min_available_bytes BETWEEN 0 AND start_available_bytes),
+    start_free_cached_bytes INTEGER CHECK (start_free_cached_bytes BETWEEN 0 AND start_available_bytes),
+    min_free_cached_bytes INTEGER CHECK (min_free_cached_bytes BETWEEN 0 AND min_available_bytes
+                                        AND min_free_cached_bytes <= start_free_cached_bytes),
+    -- Only a completed load has a window, cache mode and measured buffers.
+    context_tokens INTEGER CHECK (context_tokens > 0),
+    microbatch_tokens INTEGER CHECK (microbatch_tokens > 0),
+    kv_cache TEXT CHECK (kv_cache IN ('standard','q8_0')),
+    weight_bytes INTEGER CHECK (weight_bytes > 0),
+    context_bytes INTEGER CHECK (context_bytes >= 0),
+    compute_bytes INTEGER CHECK (compute_bytes >= 0),
+    mapped_bytes INTEGER CHECK (mapped_bytes >= 0),
+    pageable INTEGER CHECK (pageable IN (0, 1)),
+    answer TEXT,
+    input_tokens INTEGER CHECK (input_tokens > 0),
+    output_tokens INTEGER CHECK (output_tokens >= 0),
+    reply_ns INTEGER CHECK (reply_ns > 0),
+    ttft_ns INTEGER CHECK (ttft_ns BETWEEN 1 AND reply_ns),
+    -- A refused load has no measured inference latency or generated answer.
+    resource TEXT CHECK (resource IN ('system','metal','pressure')),
+    attempted_context_tokens INTEGER CHECK (attempted_context_tokens > 0),
+    required_system_bytes INTEGER CHECK (required_system_bytes > 0),
+    system_limit_bytes INTEGER CHECK (system_limit_bytes >= 0),
+    required_metal_bytes INTEGER CHECK (required_metal_bytes BETWEEN 0 AND required_system_bytes),
+    metal_limit_bytes INTEGER CHECK (metal_limit_bytes >= 0),
+    PRIMARY KEY (run_id, model_id),
+    CHECK (load_method <> 'file' OR json_array_length(file_sha256s) = 1),
+    -- An aborted process cannot report a completed load or sampling interval.
+    CHECK ((status = 'load_crash') = (crash_signal IS NOT NULL)
+       AND (status = 'load_crash') = (load_ns IS NULL)
+       AND (load_ns IS NULL) = (memory_samples IS NULL)
+       AND (load_ns IS NULL) = (peak_pressure IS NULL)
+       AND (load_ns IS NULL) = (start_available_bytes IS NULL)
+       AND (load_ns IS NULL) = (min_available_bytes IS NULL)
+       AND (load_ns IS NULL) = (start_free_cached_bytes IS NULL)
+       AND (load_ns IS NULL) = (min_free_cached_bytes IS NULL)),
+    CHECK ((status NOT IN ('memory','load_error','load_crash')) = (context_tokens IS NOT NULL)),
+    CHECK ((context_tokens IS NULL) = (microbatch_tokens IS NULL)
+       AND (context_tokens IS NULL) = (kv_cache IS NULL)
+       AND (context_tokens IS NULL) = (weight_bytes IS NULL)
+       AND (context_tokens IS NULL) = (context_bytes IS NULL)
+       AND (context_tokens IS NULL) = (compute_bytes IS NULL)
+       AND (context_tokens IS NULL) = (mapped_bytes IS NULL)
+       AND (context_tokens IS NULL) = (pageable IS NULL)),
+    CHECK ((status IN ('pass','mismatch','truncated','empty')) = (answer IS NOT NULL)),
+    CHECK ((answer IS NULL) = (input_tokens IS NULL) AND (answer IS NULL) = (output_tokens IS NULL)
+       AND (answer IS NULL) = (reply_ns IS NULL) AND (coalesce(answer,'') = '') = (ttft_ns IS NULL)),
+    CHECK (status NOT IN ('pass','mismatch') OR answer <> ''),
+    CHECK (answer = '' OR output_tokens > 0),
+    CHECK (status <> 'empty' OR answer = ''),
+    CHECK ((status = 'memory') = (resource IS NOT NULL)),
+    CHECK ((coalesce(resource,'') IN ('system','metal')) = (attempted_context_tokens IS NOT NULL)
+       AND (attempted_context_tokens IS NULL) = (required_system_bytes IS NULL)
+       AND (attempted_context_tokens IS NULL) = (system_limit_bytes IS NULL)
+       AND (attempted_context_tokens IS NULL) = (required_metal_bytes IS NULL)
+       AND (attempted_context_tokens IS NULL) = (metal_limit_bytes IS NULL)),
+    CHECK (resource <> 'system' OR required_system_bytes > system_limit_bytes),
+    CHECK (resource <> 'metal' OR required_metal_bytes > metal_limit_bytes)
+) STRICT;
+
+-- A size screen is not a load refusal. Keep it out of the measured results.
+CREATE TABLE chat_test_exclusions (
+    run_id TEXT NOT NULL REFERENCES chat_test_runs,
+    model_id TEXT NOT NULL REFERENCES chat_models,
+    entry_sha256 TEXT NOT NULL,
+    reason TEXT NOT NULL CHECK (reason = 'larger_than_memory'),
+    PRIMARY KEY (run_id, model_id),
+    FOREIGN KEY (model_id, entry_sha256) REFERENCES artifacts(model_id, sha256)
+) STRICT;
+
 CREATE TABLE hardware_measurements (
     model_id TEXT NOT NULL REFERENCES chat_models,
     weights_sha256 TEXT NOT NULL,
+    machine_id TEXT REFERENCES test_machines,
     chip TEXT NOT NULL,
     memory_gb INTEGER NOT NULL CHECK (memory_gb > 0),
     verified_at TEXT NOT NULL,
