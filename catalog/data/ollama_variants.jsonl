@@ -30,7 +30,7 @@
 {"model_id":"molmo3","tag":"latest","download_sizes":["4.5 GB"],"context_window":"16K","inputs":["Text","Image"]}
 {"model_id":"inkling-2-mini","tag":"latest","download_sizes":["19 GB","20 GB"],"context_window":"1M","inputs":["Text","Image"]}
 {"model_id":"ripple-preview","tag":"latest","download_sizes":["39 GB","46 GB"],"context_window":"2M","inputs":["Text"]}
-{"model_id":"qwen3.8","tag":"latest","download_sizes":["18 GB"],"context_window":"256K","inputs":["Text","Image"]}
+{"model_id":"qwen3.8","tag":"latest","download_sizes":["18 GB","19 GB"],"context_window":"256K","inputs":["Text","Image"]}
 {"model_id":"mimo-v2.6","tag":"latest","download_sizes":["6.6 GB","8.7 GB"],"context_window":"256K","inputs":["Text","Image"]}
 {"model_id":"nemotron-3.5-lightning","tag":"latest","download_sizes":["19 GB","25 GB"],"context_window":"1M","inputs":["Text"]}
 {"model_id":"bonsai-2","tag":"latest","download_sizes":["3.2 GB"],"context_window":"256K","inputs":["Text","Image"]}
