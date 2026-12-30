@@ -111,6 +111,11 @@ final class ModelCatalogTests: XCTestCase {
         }
         XCTAssertEqual(pin.local_evaluation?.chatChecksPassed, 3)
         let run = try XCTUnwrap(pin.hardware_verifications?.first)
+        XCTAssertNil(run.machineID)
+        let checked = try XCTUnwrap(pin.hardware_verifications?.first { $0.machineID == "hancho-mac-01" })
+        XCTAssertEqual(checked.chip, "Apple M2 Pro")
+        XCTAssertEqual(checked.memoryGB, 32)
+        XCTAssertEqual(checked.measurements.map(\.app), ["Hancho"])
         XCTAssertEqual(run.chip, "Apple M2 Pro")
         XCTAssertEqual(run.minimumAvailableGiB, 3.38)
         XCTAssertEqual(run.contextTokens, 32_768)

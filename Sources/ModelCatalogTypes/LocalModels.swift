@@ -133,6 +133,7 @@ public struct LocalModelVerification: Decodable, Equatable, Sendable {
         }
     }
 
+    public let machineID: String?
     public let chip: String
     public let memoryGB: Int
     public let verifiedAt: String
@@ -143,6 +144,7 @@ public struct LocalModelVerification: Decodable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case chip, measurements
+        case machineID = "machine_id"
         case memoryGB = "memory_gb"
         case verifiedAt = "verified_at"
         case contextTokens = "context_tokens"

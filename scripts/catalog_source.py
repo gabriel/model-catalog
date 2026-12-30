@@ -219,14 +219,20 @@ def refresh(catalog, original, data=DATA):
             merged = merge_rows(path, before.get(name, []), rows)
             if merged != path.read_text():
                 updates[name] = merged
+    write_snapshot(updates, original["catalog_version"], data, catalog["model_info"]["imported_at"])
+
+
+def write_snapshot(updates, version, data=DATA, imported_at=None):
+    """Build and validate a complete candidate before replacing any source rows."""
     if not updates:
         return
     metadata = json.loads((data / "catalog.jsonl").read_text())
-    if metadata["catalog_version"] != original["catalog_version"]:
+    if metadata["catalog_version"] != version:
         raise ValueError("Catalog changed during import")
     metadata["catalog_version"] += 1
     metadata["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
-    metadata["imported_at"] = catalog["model_info"]["imported_at"]
+    if imported_at is not None:
+        metadata["imported_at"] = imported_at
     updates["catalog"] = encode(metadata)
     # Prove the entire candidate builds before changing any checked-in file.
     with tempfile.TemporaryDirectory(dir=data.parent) as tmp:

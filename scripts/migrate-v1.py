@@ -82,8 +82,11 @@ def migrate(catalog, destination, generated_at):
         data = staged / "catalog/data"
         data.mkdir(parents=True)
         # These definitions first appeared in v2.
-        for name in ("benchmarks.jsonl", "verification_contracts.jsonl"):
+        for name in ("benchmarks.jsonl", "verification_contracts.jsonl", "test_machines.jsonl"):
             shutil.copyfile(source.DATA / name, data / name)
+        # A legacy feed has hardware measurements but no per-run chat probes.
+        for name in ("chat_tests", "chat_test_runs", "chat_test_results", "chat_test_exclusions"):
+            (data / f"{name}.jsonl").touch()
         for name, records in tables(catalog).items():
             (data / f"{name}.jsonl").write_text("".join(map(source.encode, records)))
         candidate = source.load(data)

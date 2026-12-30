@@ -15,6 +15,8 @@ Set **Mac RAM**, turn on **Runnable**, and sort by **For This Mac** to find mode
 
 **Score** is the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/leaderboards/models) for the base model. A dash means no score is available. Expand a row to see the tested configuration and hardware results.
 
+The [Hancho chat checks](https://hancho.app/evals#checks) show which exact GGUFs loaded and answered one arithmetic question on a 32 GiB M2 Pro. Follow a result to see the reply and memory readings, or [query the runs by machine ID](docs/sqlite.md#inspect-a-hancho-chat-check).
+
 <p>
   <a href="https://hancho.app/catalog">
     <picture>

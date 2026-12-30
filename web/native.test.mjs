@@ -109,7 +109,8 @@ test('both native catalogs offer the same alternative quantizations and base sco
       assert.deepEqual(full.model_specs, pin.model_specs);
       assert.ok(pin.kv_cache_estimate.standard_bytes > 0);
       assert.equal(pin.local_evaluation, undefined);
-      assert.equal(pin.hardware_verifications, undefined);
+      assert.deepEqual(pin.hardware_verifications, full.hardware_verifications);
+      for (const run of pin.hardware_verifications ?? []) assert.equal(run.weights_sha256, pin.sha256);
     }
     if (slug) {
       for (const pin of builds) {
@@ -118,4 +119,22 @@ test('both native catalogs offer the same alternative quantizations and base sco
       }
     }
   }
+});
+
+test('earlier SQLite releases still render without chat evidence or machine references', t => {
+  const previous = testCatalog(t, db => {
+    db.exec(`DELETE FROM hardware_measurements WHERE machine_id IS NOT NULL;
+      ALTER TABLE hardware_measurements DROP COLUMN machine_id;
+      DROP TABLE chat_test_exclusions;
+      DROP TABLE chat_test_results;
+      DROP TABLE chat_test_runs;
+      DROP TABLE chat_tests;
+      DROP TABLE test_machines;`);
+  });
+  const old = openNodeSite(previous);
+  t.after(() => old.close());
+  assert.doesNotMatch(old.page(true, {}), /class="chat-check"/);
+  const pin = old.chat().find(row => row.id === 'qwen4-35b-a3b-iq3_xxs');
+  assert.equal(pin.hardware_verifications[0].machine_id, undefined);
+  assert.equal(pin.hardware_verifications[0].measurements.length, 4);
 });

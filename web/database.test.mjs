@@ -40,7 +40,62 @@ test('the bundled, downloadable and backwards-compatible snapshots represent one
   assert.equal(get("SELECT output FROM prices WHERE provider_id='jev' AND model_id='jev-latest'").output, 0);
   assert.equal(get("SELECT default_reasoning FROM request_profiles WHERE provider_id='openai' AND model_id='gpt-4.1'").default_reasoning, null);
   assert.equal(get(`SELECT count(*) AS n FROM hardware_measurements WHERE harness='Hancho'
-                   AND model_id='qwen4-35b-a3b-iq3_xxs'`).n, 2);
+                   AND model_id='qwen4-35b-a3b-iq3_xxs' AND verified_at='2026-12-25'`).n, 2);
+});
+
+test('chat outcomes resolve to the exact machine, test, artifacts and passing measurements', t => {
+  const db = new DatabaseSync(database, { readOnly: true });
+  t.after(() => db.close());
+  const first = '20261230-hancho-mac-01';
+  const observed = db.prepare(`SELECT r.*, t.expected, m.id AS machine_id, m.chip, m.memory_bytes
+    FROM chat_test_results r JOIN chat_test_runs b ON b.id=r.run_id
+    JOIN test_machines m ON m.id=b.machine_id JOIN chat_tests t ON t.id=b.test_id
+    WHERE r.run_id=? OR r.run_id GLOB ? ORDER BY r.tested_at`).all(first, first + '-recheck*');
+  const pins = new Map(legacy.local_chat.models.map(model => [model.id, model]));
+  const omitted = db.prepare('SELECT * FROM chat_test_exclusions WHERE run_id=?').all(first);
+  const initial = observed.filter(row => row.run_id === first);
+  assert.equal(initial.filter(row => row.load_method === 'catalog').length, 147);
+  assert.equal(initial.filter(row => row.load_method === 'file').length, 135);
+  assert.equal(omitted.length, 22);
+  if (legacy.catalog_version === 58) {
+    assert.deepEqual(new Set([...initial, ...omitted].map(row => row.model_id)), new Set(pins.keys()));
+  }
+  for (const entry of omitted) {
+    assert.equal(entry.reason, 'larger_than_memory');
+    assert.equal(entry.entry_sha256, pins.get(entry.model_id).sha256);
+    assert.ok(!observed.some(row => row.model_id === entry.model_id));
+  }
+  assert.ok(observed.some(row => row.status === 'pass'));
+  assert.ok(observed.some(row => row.status === 'mismatch'));
+  const crash = observed.find(row => row.model_id === 'ollama-rnj-1-latest-e0785291058c');
+  assert.equal(crash.status, 'load_crash');
+  assert.equal(crash.crash_signal, 'SIGABRT');
+  for (const key of ['load_ns', 'peak_pressure', 'memory_samples', 'ttft_ns', 'answer']) assert.equal(crash[key], null);
+  assert.ok(observed.some(row => row.run_id !== first && row.status === 'pass'));
+  const previous = new Map();
+  for (const row of observed) {
+    const pin = pins.get(row.model_id);
+    if (row.run_id !== first) {
+      const before = previous.get(row.model_id);
+      assert.equal(before.status, 'memory');
+      assert.equal(before.file_sha256s, row.file_sha256s);
+      assert.ok(Date.parse(before.tested_at) < Date.parse(row.tested_at));
+    }
+    previous.set(row.model_id, row);
+    assert.equal(row.machine_id, 'hancho-mac-01');
+    assert.equal(row.chip, 'Apple M2 Pro');
+    assert.equal(row.memory_bytes, 32 * 2 ** 30);
+    assert.equal(row.expected, '42');
+    assert.deepEqual(JSON.parse(row.file_sha256s), (pin.shards ?? [pin]).map(f => f.sha256));
+    const run = pin.hardware_verifications?.find(r => r.machine_id === row.machine_id &&
+      r.verified_at === row.tested_at.slice(0, 10) && r.context_tokens === row.context_tokens);
+    assert.equal(Boolean(run), row.status === 'pass', row.model_id);
+    if (run) {
+      assert.equal(run.weights_sha256, pin.sha256);
+      assert.equal(run.measurements[0].kv_cache, row.kv_cache);
+      assert.equal(run.measurements[0].minimum_available_gib, Number((row.min_available_bytes / 2 ** 30).toFixed(2)));
+    }
+  }
 });
 
 test('all manifest identities, file order, sizes and model selection survive the migration', t => {
@@ -101,6 +156,20 @@ test('a bad input cannot replace a working SQLite file', t => {
   reject('artifacts', rows => rows.splice(rows.findIndex(row => row.ordinal === 2 && row.model_id === 'qwen4-35b-a3b-ud-q4_k_xl'), 1),
     /Incomplete split GGUF/);
   reject('hardware_measurements', rows => rows[0].weights_sha256 = 'a'.repeat(64), /FOREIGN KEY constraint/);
+  reject('chat_test_results', rows => rows[0].file_sha256s.push('a'.repeat(64)), /every file in order/);
+  reject('chat_test_results', rows => rows.find(r => r.status === 'pass').answer = '41', /Invalid chat test outcome/);
+  reject('chat_test_results', rows => rows.find(r => r.status === 'load_crash').load_ns = 1, /CHECK constraint/);
+  reject('chat_test_results', rows => rows.find(r => r.status === 'load_crash').crash_signal = 'SIGKILL', /CHECK constraint/);
+  reject('chat_test_results', rows => {
+    const row = rows.find(r => r.resource === 'metal');
+    row.metal_limit_bytes = row.required_metal_bytes;
+  }, /CHECK constraint/);
+  reject('chat_test_results', rows => delete rows.find(r => r.resource === 'system').metal_limit_bytes, /CHECK constraint/);
+  reject('chat_test_results', rows => rows[0].min_available_bytes = rows[0].start_available_bytes + 1, /CHECK constraint/);
+  reject('chat_test_exclusions', rows => rows[0].entry_sha256 = '0'.repeat(64), /FOREIGN KEY constraint/);
+  reject('chat_test_runs', rows => rows[0].machine_id = 'missing-machine', /FOREIGN KEY constraint/);
+  reject('test_machines', rows => rows[0].cpu_cores++, /CHECK constraint/);
+  reject('hardware_measurements', rows => rows.find(r => r.machine_id).chip = 'Other chip', /does not match the machine/);
   const index = rows => rows.find(row => row.model_id === 'qwen4-35b-a3b-iq3_xxs' && row.benchmark === 'artificial_analysis');
   reject('benchmark_scores', rows => delete index(rows).slug, /Invalid Artificial Analysis/);
   reject('benchmark_scores', rows => index(rows).slug = '../other', /Invalid Artificial Analysis/);
