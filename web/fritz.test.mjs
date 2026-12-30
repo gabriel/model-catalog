@@ -49,8 +49,8 @@ test('browser catalog exposes prices, capabilities, metadata and conditional HTM
   assert.match(response.headers.get('content-type'), /^text\/html/);
   const html = await response.text();
   assert.match(html, /<title>Fritz model catalog<\/title>/);
-  assert.match(html, /<h2>Local models<\/h2>/);
-  assert.match(html, /<h2>Remote models<\/h2>/);
+  assert.match(html, /<h2>Local Models<\/h2>/);
+  assert.match(html, /<h2>Remote Models<\/h2>/);
   assert.match(html, /qwen3-0.6b-q4_k_m/);
   assert.match(html, /laya-en/);
   assert.ok(html.includes('data-model-id="ollama-tinyllama-latest-2af3b81862c6"'));

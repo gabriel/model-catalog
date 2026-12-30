@@ -9,7 +9,7 @@ labels AS MATERIALIZED (
            value ->> 'model' AS model, value ->> 'creator' AS creator,
            value ->> 'family' AS family, value ->> 'type' AS type,
            value ->> 'search' AS search, value -> 'tags' AS tags,
-           value ->> 'tagLabel' AS tag_label, value ->> 'version' AS version,
+           value ->> 'tagLabel' AS tag_label, value ->> 'series' AS series, value ->> 'version' AS version,
            value ->> 'size' AS size, value ->> 'active' AS active,
            value ->> 'quant' AS quant, value ->> 'grade' AS grade,
            value ->> 'firstBytes' AS first_bytes, value ->> 'lastBytes' AS last_bytes,
