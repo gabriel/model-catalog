@@ -157,7 +157,12 @@ th[aria-sort=ascending] button::after { transform: rotate(180deg); }
 th[aria-sort], th button:hover { font-weight: 700; }
 td { font-variant-numeric: tabular-nums; }
 #remote td:nth-child(2), .capabilities { color: var(--muted); }
-td.score { font-weight: 650; }
+.base-scores { margin-bottom: 0.75rem; font-size: 0.85rem; }
+.base-scores summary { width: fit-content; font-weight: 550; }
+.base-scores ul { list-style: none; padding: 0; margin: 0.5rem 0; }
+.base-scores li { display: flex; flex-wrap: wrap; gap: 0 0.7rem; padding-block: 0.25rem; }
+.base-scores strong { min-width: 2ch; font-variant-numeric: tabular-nums; }
+.base-scores span { color: var(--muted); }
 #remote tbody tr:nth-child(even) td, #local tr:nth-child(even of [data-model-id]) td { background: var(--soft); }
 #remote tbody tr:is(:hover, :has(details[open])) td { background: var(--selected); }
 td:first-child { border-radius: 8px 0 0 8px; }

@@ -130,18 +130,13 @@ test('local catalog separates the RAM reference window from the model limit', as
     assert.match(row(id), /<td data-value="1048576"><span title="1,048,576 tokens">1M<\/span><\/td>/);
   }
   const [local, remote] = html.split('<section id="remote"');
-  assert.match(local, />Score</);
+  assert.match(local, />Base model scores</);
   assert.match(local, />Popularity</);
   assert.doesNotMatch(remote, />Score<|>Popularity</);
   assert.doesNotMatch(html, /name="score"|benchmark_score/);
-  assert.match(row('qwen4-35b-a3b-iq3_xxs'), /class="score" data-value="24"/);
-  assert.match(row('gguf-daa7d7c2e4f122df'), /class="score" data-value="24"/);
-  assert.match(row('inkling-2-mini-iq4_nl'), /class="score" data-value="19"/);
-  for (const id of ['gguf-0e9c64737b4d660a', 'gguf-744d7b43e7b25604', 'gguf-ded20b3bb3e98b98']) {
-    assert.match(row(id), /class="score" data-value="31"/);
-  }
-  for (const id of ['qwen3.8-27b-ud-q4_k_m', 'ollama:qwen3.6', 'laya-en']) {
-    assert.match(row(id), /class="score" data-value="">—</);
+  assert.doesNotMatch(local, /class="score"/);
+  for (const id of ['qwen4-35b-a3b-iq3_xxs', 'inkling-2-mini-iq4_nl', 'gguf-744d7b43e7b25604']) {
+    assert.doesNotMatch(row(id), /Artificial Analysis|catalog_score/);
   }
   assert.match(row('qwen4-35b-a3b-ollama-q4_k_m'), /class="popularity" data-value="">—</);
 });

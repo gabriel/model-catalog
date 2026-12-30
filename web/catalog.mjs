@@ -276,7 +276,7 @@ function enableCatalog(section) {
     form.elements.query.focus();
   }));
   const saved = outline?.sort;
-  if (saved && (saved.name === 'Version' || headings.some(heading => heading.textContent === saved.name))
+  if (saved && (saved.name === 'Version' || saved.name === 'Score' || headings.some(heading => heading.textContent === saved.name))
       && [1, -1].includes(saved.order)) {
     sort(saved.name, saved.order);
   } else sort(defaults, -1);
@@ -323,7 +323,7 @@ function updateFit(row, ram, state, result) {
 function fitColumns(table, rows, detail) {
   const headings = [...table.tHead.rows[0].cells];
   const widths = {
-    Score: 4, Popularity: 6.4, Download: 7, Quant: 5.3, Variant: 4.15, Size: 3.65,
+    Popularity: 6.4, Download: 7, Quant: 5.3, Variant: 4.15, Size: 3.65,
     Active: 3.75, 'Mac RAM': 6.8, Family: 7.3, 'Est. RAM': 5, Context: 4.8, Released: 6.2,
   };
   const container = table.parentElement;
@@ -333,10 +333,10 @@ function fitColumns(table, rows, detail) {
     if (!lastWidth) return;
     const width = lastWidth / parseFloat(getComputedStyle(document.documentElement).fontSize);
     const compact = width < 38;
-    const shown = new Set(['Model', 'Score', 'Popularity']);
+    const shown = new Set(['Model', 'Popularity']);
     const sorted = table.querySelector('th[aria-sort]')?.dataset.label;
     if (!compact) {
-      let spare = width - 12.5 - widths.Score - widths.Popularity;
+      let spare = width - 12.5 - widths.Popularity;
       for (const name of [sorted, ...Object.keys(widths)]) {
         if (!name || shown.has(name) || widths[name] > spare) continue;
         spare -= widths[name];
@@ -346,7 +346,7 @@ function fitColumns(table, rows, detail) {
     for (const [index, heading] of headings.entries()) {
       const name = heading.dataset.label;
       const hidden = !shown.has(name);
-      const size = compact ? { Score: 3.65, Popularity: 5.8 }[name] : widths[name];
+      const size = compact ? { Popularity: 5.8 }[name] : widths[name];
       if (size) heading.style.width = size + 'rem';
       if (hidden === heading.hidden) continue;
       heading.hidden = hidden;

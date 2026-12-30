@@ -101,9 +101,11 @@ The browser reuses the model details already on the page. Search text and RAM
 choices go to the same site's Worker without cookies. The site does not save
 those requests. See [serving the sites](publishing.md#serving-the-sites).
 
-The local tables open with **Score** in descending order. A dash means no
-[Artificial Analysis score](#scores-and-benchmarks) is available. When sorting
-by Score, unscored models come last in either direction. **Popularity**
+The local tables open with **Base score** in descending order.
+Open **Base model scores** above the list to see the
+[Artificial Analysis result](#scores-and-benchmarks) once per tested configuration.
+Individual download rows omit the base score. Models without a published result
+come last in either direction. **Popularity**
 shows the raw all-time download count for the source repository. **Download**
 shows the total file size. The three values sort independently.
 
@@ -178,7 +180,7 @@ download against the base release and use the same configuration across
 its quantizations. Leave the row absent if the index is unavailable.
 Never infer a match from a family name, copy a result to a fine-tune or
 substitute a historical `intelligence_index` entry.
-Clients display a dash and sort missing values last in either direction.
+Clients sort missing values last in either direction.
 The native projection carries the points, source, configuration, date and
 link together as `model_specs.catalog_score`. Edit the underlying evidence
 or the view. Clients never compute a fallback from the raw benchmark fields.

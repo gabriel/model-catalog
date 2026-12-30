@@ -25,7 +25,7 @@ test("Hancho and Fritz compare each shared model using the same values", () => {
   }
 });
 
-test("every listed native chat pin has the same score and attribution on its website", () => {
+test("both sites show each tested configuration once outside the download rows", () => {
   const source = JSON.parse(read("supported-models.json")).local_chat.models;
   const specs = new Map(source.map(pin => [pin.id, pin.model_specs?.catalog_score]));
   for (const app of ["fritz", "hancho"]) {
@@ -40,11 +40,14 @@ test("every listed native chat pin has the same score and attribution on its web
       if (["deprecated", "discontinued", "retired", "unavailable"].includes(pin.status)) continue;
       const row = rows.get(pin.id);
       assert.ok(row, app + " " + pin.id);
-      assert.equal(row.querySelector(".score").textContent, String(score?.points ?? "—"), pin.id);
+      assert.equal(row.querySelector(".score"), null, pin.id);
+      assert.doesNotMatch(row.textContent, /catalog_score|artificial_analysis|base_eci/);
       if (score) {
-        const attribution = [...row.querySelectorAll("a")].find(a => a.href === score.source_url);
-        assert.ok(attribution?.textContent.includes(score.source), pin.id);
-        assert.ok(attribution.textContent.includes(score.configuration), pin.id);
+        const entries = [...page.querySelectorAll(".base-scores li")].filter(li =>
+          li.querySelector("a").href === score.source_url && li.querySelector("a").textContent === score.configuration);
+        assert.equal(entries.length, 1, pin.id);
+        assert.equal(entries[0].querySelector("strong").textContent, String(score.points));
+        assert.ok(entries[0].textContent.includes(score.source) && entries[0].textContent.includes(score.as_of));
       }
     }
   }
@@ -64,30 +67,28 @@ test("the website and JSON list the same in-process GGUF models", () => {
     assert.equal(row.hasAttribute("data-archived"), model.archived === true);
     assert.equal(row.dataset.creator, model.family);
     const cells = row.querySelectorAll("td");
-    assert.equal(cells.length, 13);
+    assert.equal(cells.length, 12);
     assert.equal(cells[0].dataset.value, model.name);
     const score = model.model_specs.catalog_score?.points;
     assert.equal(scores.get(model.id).score, score ?? null, model.id);
-    assert.equal(cells[1].dataset.value, String(score ?? ""));
     assert.equal(cells[0].querySelector(".identity").firstChild.textContent, model.name);
-    assert.equal(cells[1].textContent, String(score ?? "—"));
     const downloads = model.model_specs?.hugging_face_downloads;
-    assert.equal(cells[2].dataset.value, String(downloads.all_time));
-    assert.equal(cells[2].textContent, downloads.all_time.toLocaleString("en-US"));
-    assert.ok(cells[2].querySelector("span").title.includes(downloads.as_of));
-    assert.equal(cells[3].dataset.value, model.family);
+    assert.equal(cells[1].dataset.value, String(downloads.all_time));
+    assert.equal(cells[1].textContent, downloads.all_time.toLocaleString("en-US"));
+    assert.ok(cells[1].querySelector("span").title.includes(downloads.as_of));
+    assert.equal(cells[2].dataset.value, model.family);
     assert.equal(row.dataset.version, model.model_specs.version);
-    assert.equal(Number(cells[4].dataset.value), model.model_specs.parameters_b);
-    assert.equal(Number(cells[5].dataset.value), model.model_specs.active_parameters_b);
-    assert.equal([cells[6].dataset.value, cells[7].dataset.value].filter(Boolean).join("_"), model.quantization);
-    assert.equal(Number(cells[8].dataset.value), model.memory_gb);
-    assert.equal(cells[9].dataset.value, model.release_date);
+    assert.equal(Number(cells[3].dataset.value), model.model_specs.parameters_b);
+    assert.equal(Number(cells[4].dataset.value), model.model_specs.active_parameters_b);
+    assert.equal([cells[5].dataset.value, cells[6].dataset.value].filter(Boolean).join("_"), model.quantization);
+    assert.equal(Number(cells[7].dataset.value), model.memory_gb);
+    assert.equal(cells[8].dataset.value, model.release_date);
     const resident = model.bytes - (model.disk_backed_weight_bytes ?? 0);
     const estimate = (resident + (model.kv_cache_estimate?.standard_bytes ?? 0)) / 2 ** 30;
-    assert.equal(Number(cells[10].dataset.value), estimate);
-    assert.equal(cells[10].textContent, Math.round(estimate * 2) / 2 + "G");
-    assert.equal(Number(cells[11].dataset.value), model.tokens);
-    assert.equal(Number(cells[12].dataset.value), model.bytes);
+    assert.equal(Number(cells[9].dataset.value), estimate);
+    assert.equal(cells[9].textContent, Math.round(estimate * 2) / 2 + "G");
+    assert.equal(Number(cells[10].dataset.value), model.tokens);
+    assert.equal(Number(cells[11].dataset.value), model.bytes);
     assert.match(row.querySelector(".model-info a").href, /^https:\/\/huggingface\.co\//);
     const pin = JSON.parse(row.querySelector(".metadata pre").textContent);
     assert.equal(pin.sha256, model.sha256);
@@ -105,10 +106,10 @@ test("the website and JSON list the same in-process GGUF models", () => {
 
 test("the shared catalog keeps sorting, filters, capabilities and accessible controls", () => {
   assert.deepEqual([...catalog.querySelectorAll("th[data-sort-type] button")].map(b => b.textContent),
-    ["Model", "Score", "Popularity", "Family", "Size", "Active", "Quant", "Variant",
+    ["Model", "Popularity", "Family", "Size", "Active", "Quant", "Variant",
       "Mac RAM", "Released", "Est. RAM", "Context", "Download"]);
   assert.ok([...catalog.querySelectorAll('.sort-menu option')].some(option => option.textContent === "Version"));
-  assert.equal(catalog.querySelectorAll('th[data-sort-type=number]').length, 8);
+  assert.equal(catalog.querySelectorAll('th[data-sort-type=number]').length, 7);
   for (const name of ["query", "creator", "ram", "memory", "capability", "abliterated", "archive"]) {
     assert.ok(catalog.querySelector(`form [name="${name}"]`));
   }
@@ -139,8 +140,8 @@ test("native labels distinguish parameters, active parameters, version and quant
 test("only the current Artificial Analysis index supplies Score, even with other evidence", () => {
   const row = id => catalog.querySelector(`tr[data-model-id="${id}"]`);
   const qwen = row("qwen4-35b-a3b-iq3_xxs");
-  assert.equal(qwen.querySelector(".score").textContent, "24");
-  assert.match(qwen.querySelector('a[href="https://artificialanalysis.ai/models/qwen4-35b-a3b"]').textContent, /Xhigh/);
+  assert.doesNotMatch(qwen.textContent, /Artificial Analysis/);
+  assert.match(catalog.querySelector('.base-scores a[href="https://artificialanalysis.ai/models/qwen4-35b-a3b"]').textContent, /Xhigh/);
   assert.match(qwen.textContent, /Kingy AI throughput · Other builds of this model/);
   assert.match(qwen.querySelector(".benchmarks").textContent, /47.9 tokens\/s/);
   assert.doesNotMatch(qwen.textContent, /\/100|Estimated score/);
@@ -148,8 +149,7 @@ test("only the current Artificial Analysis index supplies Score, even with other
   // Has an exact Kingy run, a historical index, Epoch ECI and three passed chat checks.
   const older = row("qwen3.8-27b-ud-q4_k_m");
   assert.equal(older.dataset.checks, "3");
-  assert.equal(older.querySelector(".score").textContent, "—");
-  assert.match(older.textContent, /No Artificial Analysis score available/);
+  assert.doesNotMatch(older.textContent, /Artificial Analysis/);
   assert.match(older.textContent, /Kingy AI throughput · This file/);
   assert.match(older.querySelector(".benchmarks").textContent, /14.9 tokens\/s/);
   assert.doesNotMatch(older.textContent, /\/100|Estimated score/);
@@ -180,8 +180,9 @@ test("zero is a score, missing or invalid indices stay empty and stale throughpu
   }
   const { document } = parseHTML(changed.page(true, {}));
   const row = id => document.querySelector(`tr[data-model-id="${id}"]`);
-  assert.equal(row(zero).querySelector(".score").textContent, "0");
-  for (const id of [removed, invalid]) assert.equal(row(id).querySelector(".score").textContent, "—");
+  const points = [...document.querySelectorAll(".base-scores strong")].map(e => e.textContent);
+  assert.ok(points.includes("0") && !points.includes("101"));
+  for (const id of [zero, removed, invalid]) assert.equal(row(id).querySelector(".score"), null);
   for (const id of [stale, zero]) assert.equal(row(id).querySelector(".benchmarks"), null);
   assert.ok(row(removed).querySelector(".benchmarks"));
 });
@@ -220,6 +221,6 @@ test("Qwen4 split downloads include the lookup table and share only base model e
     assert.equal(model.hardware_verifications, undefined);
     assert.equal(scores.get(model.id).score, 24);
     const row = catalog.querySelector(`tr[data-model-id="${model.id}"]`);
-    assert.match(row.querySelector(".score span").title, /Artificial Analysis.*Xhigh/);
+    assert.doesNotMatch(row.textContent, /Artificial Analysis|Xhigh before quantization/);
   }
 });
