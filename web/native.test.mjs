@@ -54,7 +54,7 @@ test('both websites and native feeds follow the score published in SQLite, inclu
       as_of: '2026-12-29', source_url: 'https://example.org/result',
     });
     assert.equal(cards.find(card => card.id === id).score, 0);
-    assert.match(next.page(local, {}), /href="https:\/\/example.org\/result">Test index for Test model/);
+    assert.match(next.page(local, {}), /href="https:\/\/example.org\/result">Test model<\/a>\s*<span>Test index · 2026-12-29/);
   }
 });
 

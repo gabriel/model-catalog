@@ -125,7 +125,9 @@ function modelDetails({ id, name, creator, type, metadata, listing = metadata, h
   const variants = listing.variants?.map(({ tag, download_sizes: sizes }) =>
     `<li><a href="${ollamaURL(`${listing.id ?? id}:${tag}`)}">${escape(tag)}</a> · ${escape(sizes.join('–'))}</li>`).join('');
   const tags = variants ? `<details><summary>Ollama tags</summary><ul aria-label="Ollama tags">${variants}</ul></details>` : '';
-  const technical = `<details><summary>Technical details</summary><pre>${escape(JSON.stringify(metadata, null, 2))}</pre></details>`;
+  // Keep the download's technical panel free of inherited benchmark scores.
+  const fileMetadata = (key, value) => ['catalog_score', 'artificial_analysis', 'base_eci', 'score'].includes(key) ? undefined : value;
+  const technical = `<details><summary>Technical details</summary><pre>${escape(JSON.stringify(metadata, local ? fileMetadata : null, 2))}</pre></details>`;
   const identity = `<small>${escape(creator)} · ${escape(id)}</small>`;
   if (!local) {
     return `<details><summary>
@@ -133,7 +135,7 @@ function modelDetails({ id, name, creator, type, metadata, listing = metadata, h
     </summary><div class="metadata">${identity}${guidance}${weights}${technical}</div></details>`;
   }
 
-  const { specs, score, maximum, download, memory, memoryHelp, source } = local;
+  const { specs, maximum, download, memory, memoryHelp, source } = local;
   const metrics = [
     specs.version && `Version ${specs.version}`, specs.size && `Size ${parameters(specs.size)}`,
     specs.active && `Active ${parameters(specs.active)}`, specs.full, download && `Download ${download}`,
@@ -146,8 +148,6 @@ function modelDetails({ id, name, creator, type, metadata, listing = metadata, h
     <span class="identity" title="${escape(name)}">${escape(name)}<span class="compact-metrics">${escape(compact.join(' · '))}</span></span>${type === 'LLM' ? '' : `<span class="model-type">${type}</span>`}${verification}${verified}${hardware.summary}
     </summary><div class="metadata">
     <div class="model-facts"><strong>${escape(name)}</strong><span>${metrics.join(' · ')}</span></div>
-    ${score ? `<p><a href="${escape(score.url)}">${escape(score.basis)}</a> · ${number(score.value)}</p>`
-      : type === 'LLM' ? '<p>No Artificial Analysis score available.</p>' : ''}
     ${throughputDetails(metadata)}
     <div class="model-info"><div>${guidance}
       <p>${identity} · ${source}</p>
@@ -181,7 +181,7 @@ function releaseLink(model) {
 }
 
 const localColumns = [
-  ['Model', 'text'], ['Score', 'number', 'Artificial Analysis Intelligence Index for the base model. A dash means no score is available.'],
+  ['Model', 'text'],
   ['Popularity', 'number', 'All-time downloads across the Hugging Face repository'],
   ['Family', 'text'], ['Size', 'number', 'Total parameters in billions (B) or millions (M)'],
   ['Active', 'number', 'Parameters active per token'], ['Quant', 'text', 'Quantization format'],
@@ -190,14 +190,12 @@ const localColumns = [
   ['Context', 'number', 'Published maximum in tokens'], ['Download', 'number', 'File size'],
 ];
 
-function comparisonCells({ specs, score }, model, family) {
+function comparisonCells({ specs }, model, family) {
   const downloads = model.model_specs?.hugging_face_downloads;
-  const quality = cell(score?.value, value =>
-    `<span title="${escape(score.basis)}">${number(value)}</span>`, 'score');
   const popularity = cell(downloads?.all_time, count =>
     `<span title="${number(count)} all-time Hugging Face downloads for ${escape(model.repository)} as of ${escape(downloads.as_of)}">${count < 1000 ? number(count) : compactDownloads.format(count)}</span>`, 'popularity');
   const quantLabel = value => `<span title="${escape(specs.full)}">${escape(value)}</span>`;
-  return quality + popularity + cell(family, name => `<span title="${escape(name)}">${escape(name)}</span>`)
+  return popularity + cell(family, name => `<span title="${escape(name)}">${escape(name)}</span>`)
     + cell(specs.size, parameters) + cell(specs.active, parameters)
     + cell(specs.quant, quantLabel) + cell(specs.variant, quantLabel)
     + cell(model.memory_gb, value => `${number(value)} GB rec.`, 'fit');
@@ -245,7 +243,7 @@ function localModel(row, card, hancho) {
       : `Est. RAM · ${decimal(resident)} GiB for resident weights only. Cache estimate unavailable.`;
   return modelRow({
     ...row, hancho, n: card.n, metal: card.metal, abliterated: card.abliterated,
-    local: { specs, score: scoreLabel(metadata, card), checks, maximum, download, source, library, resident, memory, memoryHelp },
+    local: { specs, checks, maximum, download, source, library, resident, memory, memoryHelp },
     cells: [
       cell(memory, gib => `<span title="${escape(memoryHelp)}">${number(Math.round(gib * 2) / 2)}G</span>`),
       cell(maximum, tokens => `<span title="${number(tokens)} tokens">${compactTokens(tokens)}</span>`),
@@ -254,11 +252,23 @@ function localModel(row, card, hancho) {
   });
 }
 
-function scoreLabel(metadata, card) {
-  if (card.score == null) return null;
-  const { source, configuration, as_of, source_url } = metadata.model_specs.catalog_score;
-  const basis = `${source} for ${configuration} before quantization (${as_of})`;
-  return { value: card.score, url: source_url, basis };
+// The same measured configuration can be available from several publishers.
+function baseScores(cards, rows) {
+  const scores = new Map();
+  for (const card of cards) {
+    if (card.score == null) continue;
+    const result = rows[card.n].metadata.model_specs.catalog_score;
+    const key = JSON.stringify([result.source_url, result.configuration, result.as_of, card.score]);
+    scores.set(key, result);
+  }
+  if (!scores.size) return '';
+  const entries = [...scores.values()].sort((a, b) => b.points - a.points);
+  return `<details class="base-scores">
+    <summary>Base model scores</summary>
+    <ul>${entries.map(score => `<li><strong>${number(score.points)}</strong>
+      <a href="${escape(score.source_url)}">${escape(score.configuration)}</a>
+      <span>${escape(score.source)} · ${escape(score.as_of)}</span></li>`).join('')}</ul>
+  </details>`;
 }
 
 function libraryTags(listing) {
@@ -395,6 +405,7 @@ function localFilters({ families, capabilities }, hancho) {
         <button type="button" class="reverse" aria-label="Reverse sort order" title="Reverse sort order">${icon('down')}</button>
         <select aria-label="Sort models" class="sort-menu">
           <option value="For This Mac" disabled>For This Mac</option>
+          <option value="Score">Base score</option>
           ${localColumns.map(([title]) => `<option>${title}</option>${title === 'Model' ? '<option>Version</option>' : ''}`).join('')}
         </select>
       </div>
@@ -484,7 +495,8 @@ export function labels(row) {
 }
 
 export function renderPage(data, hancho, assets) {
-  const local = data.cards('local', hancho).map(card => localModel(data.rows[card.n], card, hancho));
+  const cards = data.cards('local', hancho);
+  const local = cards.map(card => localModel(data.rows[card.n], card, hancho));
   const remote = hancho ? [] : data.cards('remote', false).map(card => remoteModel(data.rows[card.n], card));
   const head = hancho
     ? `<title>Local model catalog · Hancho</title><link rel="icon" href="/hancho.png">
@@ -517,18 +529,19 @@ ${head}
   <h1 class="visually-hidden">Model catalog</h1>
   <section id="local" data-catalog-location data-initial="${data.initial('local', hancho)}">
     <h2>Local Models</h2>
+    ${baseScores(cards, data.rows)}
     ${localFilters(data.options('local', hancho), hancho)}
     <template class="family-icons">${icon('folder')}${icon('only')}</template>
     <div class="no-matches" hidden>${icon('search')}<strong>No Matching Models</strong>
       <button type="button">Clear Search and Filters</button></div>
     ${table('Local models', localColumns, local)}
     ${hancho ? '' : '<p class="catalog-note"><a href="/local-model-results/">Compare local model test results</a> across five everyday tasks.</p>'}
-    <p class="catalog-note">Scores by <a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis</a></p>
+    <p class="catalog-note">Base scores by <a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis</a></p>
     <details class="capability-key"><summary>About scores, popularity and capabilities</summary>
-    <p>Score shows the <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">Artificial Analysis Intelligence Index</a>
-    for the base model before quantization. Higher is better. A dash means the catalog has no score for that model.
-    Expand a row to see the tested configuration and date.</p>
-    <p>Local chat checks and hardware measurements are separate from Score.
+    <p>Base score sorts downloads by the <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">Artificial Analysis Intelligence Index</a>
+    for the base model before quantization. Open Base model scores to see each tested configuration and date.
+    Individual files can perform differently.</p>
+    <p>Local chat checks and hardware measurements are separate from the base score.
     <a href="https://kingy.ai/local-ai-scoreboard/">Kingy AI</a> and <a href="https://epoch.ai/eci">Epoch AI</a>
     provide data under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
     <p>Popularity counts <a href="https://huggingface.co/docs/hub/models-download-stats">all-time Hugging Face downloads</a>
