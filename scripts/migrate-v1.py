@@ -85,7 +85,7 @@ def migrate(catalog, destination, generated_at):
         for name in ("benchmarks.jsonl", "verification_contracts.jsonl", "test_machines.jsonl"):
             shutil.copyfile(source.DATA / name, data / name)
         # A legacy feed has hardware measurements but no per-run chat probes.
-        for name in ("chat_tests", "chat_test_runs", "chat_test_results", "chat_test_exclusions"):
+        for name in ("chat_tests", "chat_test_runs", "chat_test_results", "chat_test_exclusions", "checkpoints", "checkpoint_files"):
             (data / f"{name}.jsonl").touch()
         for name, records in tables(catalog).items():
             (data / f"{name}.jsonl").write_text("".join(map(source.encode, records)))
