@@ -175,6 +175,62 @@ fn validate_shards(pin: &Value, files: &mut HashSet<String>) -> Result<()> {
     Ok(())
 }
 
+fn validate_checkpoint(pin: &Value, ids: &mut HashSet<String>) -> Result<()> {
+    let id = model_id(pin, ids)?;
+    let prefix = match pin["format"].as_str() {
+        Some("MLX") => "mlx-",
+        Some("Safetensors") => "safetensors-",
+        _ => return Err("Unknown checkpoint format"),
+    };
+    if !id.starts_with(prefix)
+        || pin["file"] != id
+        || !digest(&pin["revision"], 40)
+        || !pin["repository"]
+            .as_str()
+            .and_then(|s| s.split_once('/'))
+            .is_some_and(|(owner, repo)| segment(owner) && segment(repo))
+    {
+        return Err("Invalid checkpoint source");
+    }
+    let parts = entries(&pin["files"])?;
+    let shards = entries(&pin["shards"])?;
+    let mut names = HashSet::new();
+    let mut total = 0u64;
+    let mut weights = Vec::new();
+    for (i, part) in parts.iter().enumerate() {
+        let name = artifact(part, &mut names)?;
+        if name.ends_with(".safetensors") {
+            weights.push(name);
+        } else if !name.ends_with(".json") || i == 0 {
+            return Err("Invalid checkpoint file");
+        }
+        total = total
+            .checked_add(part["size"].as_u64().unwrap())
+            .ok_or("Invalid checkpoint size")?;
+        if !shards
+            .get(i)
+            .is_some_and(|s| s["file"] == format!("{id}/{name}") && s["size"] == part["size"])
+        {
+            return Err("Invalid checkpoint installation path");
+        }
+    }
+    if pin["size"] != total
+        || parts.len() != shards.len()
+        || !["config.json", "tokenizer.json", "tokenizer_config.json"]
+            .iter()
+            .all(|&file| names.contains(file))
+        || (weights != ["model.safetensors"]
+            && (weights.len() < 2
+                || !names.contains("model.safetensors.index.json")
+                || weights.iter().enumerate().any(|(i, &name)| {
+                    name != format!("model-{:05}-of-{:05}.safetensors", i + 1, weights.len())
+                })))
+    {
+        return Err("Incomplete checkpoint");
+    }
+    Ok(())
+}
+
 /// Also used for generated-release checks before the publisher signs a build.
 pub fn validate(data: &Value, feed: Feed) -> Result<()> {
     let audience = match feed {
@@ -242,6 +298,12 @@ pub fn validate(data: &Value, feed: Feed) -> Result<()> {
         }
     }
     if !full {
+        // Legacy v1 feeds carry only GGUFs.
+        if let Some(pins) = data.get("checkpoints") {
+            for pin in pins.as_array().ok_or("Invalid checkpoint inventory")? {
+                validate_checkpoint(pin, &mut ids)?;
+            }
+        }
         return Ok(());
     }
     if data["schema_version"] != 1
@@ -294,6 +356,28 @@ mod tests {
         json!({"id":"demo","name":"Demo","file":"demo.gguf","repository":"publisher/test",
             "revision":"a".repeat(40),"sha256":"b".repeat(64),"size":8,"context":4096,
             "architecture":"llama","disable_thinking":false})
+    }
+
+    #[cfg(feature = "chat")]
+    #[test]
+    fn checkpoint_rejects_unsafe_incomplete_or_conflicting_installs() {
+        let pins: Value = serde_json::from_str(crate::CHECKPOINTS).unwrap();
+        let pin = &pins[0];
+        assert!(validate_checkpoint(pin, &mut HashSet::new()).is_ok());
+        for (path, bad) in [
+            ("/files/0/file", json!("../model.safetensors")),
+            ("/files/0/sha256", json!("bad")),
+            ("/shards/0/file", json!("other/config.json")),
+            ("/repository", json!("../test")),
+            ("/size", json!(1)),
+        ] {
+            let mut invalid = pin.clone();
+            *invalid.pointer_mut(path).unwrap() = bad;
+            assert!(validate_checkpoint(&invalid, &mut HashSet::new()).is_err());
+        }
+        let mut ids = HashSet::new();
+        validate_checkpoint(pin, &mut ids).unwrap();
+        assert!(validate_checkpoint(pin, &mut ids).is_err());
     }
 
     #[cfg(feature = "database")]
@@ -369,6 +453,8 @@ mod tests {
                 }
                 #[cfg(feature = "chat")]
                 Feed::Hancho => {
+                    let checkpoints: Value = serde_json::from_str(crate::CHECKPOINTS).unwrap();
+                    assert_eq!(update.data["checkpoints"], checkpoints);
                     let expected: Value =
                         serde_json::from_slice(crate::CHAT_MODELS.to_bytes()).unwrap();
                     assert!(

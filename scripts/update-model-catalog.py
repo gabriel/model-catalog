@@ -704,6 +704,12 @@ def check_installed_files(before, after):
                 raise SystemExit(f"Use a new ID and filenames for different weights or an engine change to {model}")
 
 
+def checkpoint_files(db):
+    if not db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='checkpoints'").fetchone():
+        return {}
+    return {model: json.loads(pin)["files"] for model, pin in db.execute("SELECT id,pin FROM checkpoint_inventory")}
+
+
 def check_version(base):
     """Compare both the database and the generated v1 API against the base revision."""
     def at_base(path):
@@ -723,9 +729,18 @@ def check_version(base):
             snapshot.write_bytes(old)
             db = sqlite3.connect(snapshot.as_uri() + "?mode=ro&immutable=1", uri=True)
             try:
+                installed = checkpoint_files(db)
                 before = json.loads(db.execute(at_base(database.with_name("v1.sql")).decode()).fetchone()[0])
             finally:
                 db.close()
+        db = sqlite3.connect((ROOT / database).as_uri() + "?mode=ro&immutable=1", uri=True)
+        try:
+            current_files = checkpoint_files(db)
+        finally:
+            db.close()
+        for model, files in installed.items():
+            if current_files.get(model) != files:
+                raise SystemExit(f"Keep {model} for saved chats. Archive it and use a new ID for different files.")
     after = catalog_source.load()
     previous = before["catalog_version"]
     current = after["catalog_version"]

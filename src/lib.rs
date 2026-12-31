@@ -22,3 +22,7 @@ pub const CHAT_MODELS: &std::ffi::CStr = match std::ffi::CStr::from_bytes_with_n
     Ok(value) => value,
     Err(_) => panic!("invalid GGUF chat catalog"),
 };
+
+/// Directory downloads are deliberately separate from GGUF entry files.
+#[cfg(feature = "chat")]
+pub const CHECKPOINTS: &str = include_str!(concat!(env!("OUT_DIR"), "/checkpoints.json"));

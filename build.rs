@@ -34,6 +34,11 @@ fn main() {
     if !chat {
         return;
     }
+    let checkpoints: String = db.query_row(
+        "SELECT json_group_array(json(pin)) FROM (SELECT pin FROM checkpoint_inventory ORDER BY id)",
+        [], |row| row.get(0),
+    ).unwrap();
+    fs::write(out.join("checkpoints.json"), checkpoints).unwrap();
     let source: Value = serde_json::from_str(&legacy).unwrap();
     println!("cargo:rerun-if-changed=Sources/ModelCatalogUpdates/chat-fields.json");
     let fields: Vec<&str> =

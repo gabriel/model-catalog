@@ -489,3 +489,45 @@ FROM downloads AS d
 JOIN chat_models AS c ON c.model_id = d.id
 LEFT JOIN runtime_checks AS r ON r.model_id = d.id
 LEFT JOIN repository_downloads AS h ON h.repository = d.repository AND d.source = 'hugging_face';
+
+-- A checkpoint is a directory. Keep GGUF entry files and v1 readers independent.
+CREATE TABLE checkpoints (
+    id TEXT PRIMARY KEY COLLATE NOCASE CHECK (id NOT GLOB '*[^a-z0-9._-]*' AND id GLOB lower(format)||'-?*'),
+    name TEXT NOT NULL CHECK (trim(name)<>''),
+    family TEXT NOT NULL,
+    archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0,1)),
+    format TEXT NOT NULL CHECK (format IN ('MLX','Safetensors')),
+    quantization TEXT NOT NULL,
+    context INTEGER NOT NULL CHECK (context BETWEEN 1 AND 4294967295),
+    memory_gb INTEGER NOT NULL CHECK (memory_gb>0),
+    repository TEXT NOT NULL,
+    revision TEXT NOT NULL CHECK (length(revision)=40 AND revision NOT GLOB '*[^a-f0-9]*'),
+    model_specs TEXT NOT NULL CHECK (json_type(model_specs)='object'),
+    kv_cache_estimate TEXT NOT NULL CHECK (json_type(kv_cache_estimate)='object')
+) STRICT;
+
+CREATE TABLE checkpoint_files (
+    model_id TEXT NOT NULL REFERENCES checkpoints(id),
+    ordinal INTEGER NOT NULL CHECK (ordinal>0),
+    file TEXT NOT NULL COLLATE NOCASE,
+    size INTEGER NOT NULL CHECK (size BETWEEN 1 AND 9007199254740991),
+    sha256 TEXT NOT NULL CHECK (length(sha256)=64 AND sha256 NOT GLOB '*[^a-f0-9]*'),
+    PRIMARY KEY (model_id,ordinal),
+    UNIQUE (model_id,file)
+) STRICT;
+
+-- The downloader needs repository-relative names. Installation checks use
+-- paths relative to the user's models directory, including the checkpoint ID.
+CREATE VIEW checkpoint_inventory AS
+SELECT c.id, json_object(
+    'id',c.id,'name',c.name,'family',c.family,'format',c.format,
+    'archived',json(CASE c.archived WHEN 1 THEN 'true' ELSE 'false' END),
+    'quantization',c.quantization,'context',c.context,'memory_gb',c.memory_gb,
+    'repository',c.repository,'revision',c.revision,'model_specs',json(c.model_specs),
+    'kv_cache_estimate',json(c.kv_cache_estimate),'file',c.id,
+    'size',(SELECT sum(size) FROM checkpoint_files WHERE model_id=c.id),
+    'files',json((SELECT json_group_array(json_object('file',file,'size',size,'sha256',sha256))
+             FROM (SELECT * FROM checkpoint_files WHERE model_id=c.id ORDER BY ordinal))),
+    'shards',json((SELECT json_group_array(json_object('file',c.id||'/'||file,'size',size))
+              FROM (SELECT * FROM checkpoint_files WHERE model_id=c.id ORDER BY ordinal)))
+) AS pin FROM checkpoints c;

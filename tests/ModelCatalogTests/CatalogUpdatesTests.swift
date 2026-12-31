@@ -53,8 +53,31 @@ final class CatalogUpdatesTests: XCTestCase {
             let feed = try Data(contentsOf: root.appendingPathComponent("\(app.rawValue)-v1.json"))
             let expected = try XCTUnwrap(JSONSerialization.jsonObject(with: feed) as? NSDictionary)
             let actual = try XCTUnwrap(JSONSerialization.jsonObject(with: release.data) as? NSDictionary)
-            XCTAssertTrue(actual.isEqual(expected), app.rawValue)
+            let legacy = try XCTUnwrap(actual.mutableCopy() as? NSMutableDictionary)
+            if app == .hancho {
+                let pins = try XCTUnwrap(legacy["checkpoints"] as? [[String: Any]])
+                XCTAssertEqual(Set(pins.compactMap { $0["format"] as? String }), ["MLX", "Safetensors"])
+                legacy.removeObject(forKey: "checkpoints")
+            }
+            XCTAssertTrue(legacy.isEqual(expected), app.rawValue)
         }
+    }
+
+    func testSignedCheckpointChangesSurviveOfflineReload() throws {
+        let bytes = try signed(100, edit: "UPDATE checkpoints SET name='Updated' WHERE format='MLX'")
+        try bytes.write(to: cache)
+        let updates = CatalogUpdates(app: .hancho, cacheURL: cache, key: key.publicKey.rawRepresentation) { _ in nil }
+        let release = try XCTUnwrap(updates.cached(after: 99))
+        let data = try XCTUnwrap(JSONSerialization.jsonObject(with: release.data) as? [String: Any])
+        let pins = try XCTUnwrap(data["checkpoints"] as? [[String: Any]])
+        XCTAssertTrue(pins.contains { $0["name"] as? String == "Updated" })
+        for pin in pins {
+            let files = try XCTUnwrap(pin["files"] as? [[String: Any]])
+            let shards = try XCTUnwrap(pin["shards"] as? [[String: Any]])
+            XCTAssertFalse(files.isEmpty)
+            XCTAssertEqual(files.count, shards.count)
+        }
+        XCTAssertNil(try updates.cached(after: 100))
     }
 
     func testDatabaseSignaturesCoverTheExactSQLiteBytes() throws {

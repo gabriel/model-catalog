@@ -25,6 +25,24 @@ function check(db) {
              OR d.file_count <> (SELECT max(ordinal) FROM artifacts WHERE model_id=l.id)`,
     'Missing model details, noncontiguous artifacts or invalid disk-backed size');
   const segment = value => /^[a-z0-9_-][a-z0-9._-]{0,254}$/i.test(value);
+  reject(`SELECT c.id FROM checkpoints c JOIN local_models l ON c.id=l.id`, 'Duplicate model ID');
+  for (const { id, repository } of db.prepare('SELECT * FROM checkpoints').iterate()) {
+    const repo = repository.split('/');
+    const parts = db.prepare('SELECT * FROM checkpoint_files WHERE model_id=? ORDER BY ordinal').all(id);
+    const files = parts.map(part => part.file);
+    const weights = files.filter(name => name.endsWith('.safetensors'));
+    const filename = i => 'model-' + String(i + 1).padStart(5, '0') + '-of-' +
+      String(weights.length).padStart(5, '0') + '.safetensors';
+    if (!segment(id) || repo.length !== 2 || !repo.every(segment)
+        || parts.some(({ ordinal, file }, i) => ordinal !== i + 1 || !segment(file) ||
+          !(file.endsWith('.json') || file.endsWith('.safetensors')))
+        || !['config.json', 'tokenizer.json', 'tokenizer_config.json'].every(name => files.includes(name))
+        || !weights.length || files[0] !== weights[0]
+        || (weights.length === 1 ? weights[0] !== 'model.safetensors'
+          : !files.includes('model.safetensors.index.json') || weights.some((name, i) => name !== filename(i)))) {
+      throw new Error('Invalid checkpoint or incomplete weight set for ' + id);
+    }
+  }
   for (const file of db.prepare(`SELECT a.*, d.source, d.repository, d.file_count, d.entry_file
         FROM artifacts a JOIN downloads d ON d.id=a.model_id`).iterate()) {
     const { model_id, source, filename, repository, url, source_path } = file;

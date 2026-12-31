@@ -312,3 +312,19 @@ Before publishing, Rust checks the pins and Swift decodes both generated native 
 ## Credits and license
 
 Derived from the catalog, import tooling, UI data types and web code in [Fritz](https://github.com/gabriel/fritz/tree/5bde1a452318686db4180742a93f31858e183cea) and [Hancho](https://github.com/gabriel/hancho/tree/353d74a1bbbfd9add3285329c4ad9957c4832c32). Licensed under [AGPL-3.0-only](../LICENSE).
+
+## Update Hancho directory downloads
+
+Starting in catalog 59, edit [checkpoints](../catalog/data/checkpoints.jsonl)
+and [their ordered files](../catalog/data/checkpoint_files.jsonl) for MLX and
+Safetensors text models. Pin the Hugging Face commit and record each file's
+byte count and SHA-256, starting with the first weight. Include every shard,
+the index for split weights, the tokenizer and configuration. Test the exact
+snapshot with Hancho before publishing. Keep existing IDs and files for saved
+chats. Set `archived` to true and add a new ID for a replacement snapshot.
+
+Increment the catalog version and generated time, run `npm run build:catalog`
+and commit the rebuilt SQLite file. The signed v2 database supplies the new
+list to compatible Hancho installations. Rust also exports the same rows as
+`CHECKPOINTS` for offline startup. The GGUF list, v1 feeds and Fritz selection
+remain separate. A new architecture still requires runtime support.

@@ -19,6 +19,8 @@ WITH pins AS (
         'split_models', json_group_array(json(pin)) FILTER (WHERE split)
     ) AS body FROM pins
 )
-SELECT json_set(CASE ?2 WHEN 'fritz' THEN json_set(?1,'$.local_chat',json(body)) ELSE body END,
+SELECT json_set(CASE ?2 WHEN 'fritz' THEN json_set(?1,'$.local_chat',json(body)) ELSE
+                json_set(body,'$.checkpoints',json((SELECT json_group_array(json(pin))
+                    FROM (SELECT pin FROM checkpoint_inventory ORDER BY id)))) END,
                 '$.native_schema',1,'$.native_feed',?2,'$.catalog_version',catalog_version)
 FROM inventory, catalog WHERE schema_version=2 AND catalog_version>0
