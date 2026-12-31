@@ -2,6 +2,7 @@
 from collections import defaultdict
 import datetime
 import json
+import math
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "catalog/data"
 DATABASE = Path("Sources/ModelCatalog/catalog-v2.sqlite")
 BUILDER = ROOT / "scripts/database.mjs"
+RATE_FIELDS = {"input", "output", "cache_read", "cache_write", "reasoning", "input_audio", "output_audio"}
 
 
 def encode(row):
@@ -28,13 +30,24 @@ def remote_rows(catalog):
         model = dict(record)
         model.pop("provider_name")
         providers[provider] = {"models": {model["id"]: model}}
+    return route_rows(providers)
+
+
+def price_row(provider, model_id, kind, values, **threshold):
+    # A nested price object must never be able to redirect its row.
+    if (not {"input", "output"} <= values.keys() <= RATE_FIELDS or any(
+            type(v) not in (int, float) or not math.isfinite(v) or v < 0 for v in values.values())):
+        raise ValueError(f"Invalid {kind} price for {provider}/{model_id}")
+    return {"provider_id": provider, "model_id": model_id, "kind": kind, **threshold, **values}
+
+
+def route_rows(providers):
     models, prices = [], []
     for provider, group in providers.items():
         for model_id, record in group["models"].items():
             model = dict(record)
             if model.pop("id", model_id) != model_id:
                 raise ValueError(f"Provider model ID mismatch: {provider}/{model_id}")
-            key = {"provider_id": provider, "model_id": model_id}
             if "cost" in model:
                 cost = dict(model.pop("cost"))
                 tiers = cost.pop("tiers", [])
@@ -42,16 +55,16 @@ def remote_rows(catalog):
                 legacy = cost.pop("context_over_200k", None)
                 if legacy and not tiers:
                     tiers = [legacy | {"tier": {"type": "context", "size": 200000}}]
-                prices.append(key | {"kind": "base"} | cost)
+                prices.append(price_row(provider, model_id, "base", cost))
                 for rate in tiers:
                     rate = dict(rate)
                     tier = rate.pop("tier")
                     if tier["type"] != "context" or (legacy and (
                             len(tiers) != 1 or legacy != rate or tier["size"] < 200000)):
                         raise ValueError(f"Unsupported pricing tier for {provider}/{model_id}")
-                    prices.append(key | {"kind": "context", "threshold_tokens": tier["size"]} | rate)
+                    prices.append(price_row(provider, model_id, "context", rate, threshold_tokens=tier["size"]))
             if "audio_cost" in model:
-                prices.append(key | {"kind": "audio"} | model.pop("audio_cost"))
+                prices.append(price_row(provider, model_id, "audio", model.pop("audio_cost")))
             limits = {f"{k}_tokens": v for k, v in model.pop("limit", {}).items() if v is not None}
             modes = {f"{k}_modalities": v for k, v in model.pop("modalities", {}).items()}
             models.append({"provider_id": provider, "id": model_id} | model | limits | modes)
@@ -200,26 +213,64 @@ def merge_rows(path, before, after):
     return "".join(result) + "".join(map(encode, new.values()))
 
 
-def refresh(catalog, original, data=DATA):
+def discovery_rows(data, sources):
+    """Replace each refreshed source's listings, retaining missing IDs and their last prices."""
+    def rows(table):
+        with (data / f"{table}.jsonl").open() as stream:
+            yield from map(json.loads, stream)
+
+    registered = {row["id"]: row for row in rows("providers")}
+    managed = {key: row for key, row in registered.items()
+               if row["kind"] == "discovery" and row["source_url"] in sources}
+    existing = [row for row in rows("remote_models") if row["provider_id"] in managed]
+    prices = [row for row in rows("prices") if row["provider_id"] in managed]
+    before = {"providers": list(managed.values()), "remote_models": existing, "prices": prices}
+    providers = dict(managed)
+    groups = {}
+    for source, incoming in sources.items():
+        for key, group in sorted(incoming.items()):
+            if key in groups or (key in registered and (
+                    key not in managed or managed[key]["source_url"] != source)):
+                raise ValueError(f"Provider ID belongs to another source: {key}")
+            providers[key] = {"id": key, "kind": "discovery", "name": group["name"], "source_url": source}
+            groups[key] = group
+    after = route_rows(groups)
+    after["providers"] = list(providers.values())
+    listed = {(row["provider_id"], row["id"]) for row in after["remote_models"]}
+    after["remote_models"].extend(row | {"unlisted": True} for row in existing
+                                  if (row["provider_id"], row["id"]) not in listed)
+    after["prices"].extend(row for row in prices if (row["provider_id"], row["model_id"]) not in listed)
+    return before, after
+
+
+def refresh(catalog, original, data=DATA, *, discovery=None):
     """Stage only changed tables. Discovery cannot rewrite reviews or verification history."""
     updates = {}
+    before, after = {}, {}
     for keys, convert in [
         (("model_info",), remote_rows),
         (("local_chat", "local_decision"), local_rows),
         (("ollama_local",), lambda c: listing_rows(c["ollama_local"]["models"])),
     ]:
-        if all(catalog[k] == original[k] for k in keys):
+        if any(catalog[k] != original[k] for k in keys):
+            before.update(convert(original))
+            after.update(convert(catalog))
+    if discovery:
+        for records, additions in zip((before, after), discovery_rows(data, discovery)):
+            for table, rows in additions.items():
+                records.setdefault(table, []).extend(rows)
+    for name in before.keys() | after.keys():
+        rows = after.get(name, [])
+        if rows == before.get(name, []):
             continue
-        before, after = convert(original), convert(catalog)
-        for name in before.keys() | after.keys():
-            rows = after.get(name, [])
-            if rows == before.get(name, []):
-                continue
-            path = data / f"{name}.jsonl"
-            merged = merge_rows(path, before.get(name, []), rows)
-            if merged != path.read_text():
-                updates[name] = merged
-    write_snapshot(updates, original["catalog_version"], data, catalog["model_info"]["imported_at"])
+        path = data / f"{name}.jsonl"
+        merged = merge_rows(path, before.get(name, []), rows)
+        if merged != path.read_text():
+            updates[name] = merged
+    imported = catalog["model_info"]["imported_at"]
+    if discovery and {"providers", "remote_models", "prices"} & updates.keys():
+        imported = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    write_snapshot(updates, original["catalog_version"], data, imported)
 
 
 def write_snapshot(updates, version, data=DATA, imported_at=None):

@@ -8,7 +8,7 @@ rates AS (
                'input', input, 'output', output, 'cache_read', cache_read, 'cache_write', cache_write,
                'reasoning', reasoning, 'input_audio', input_audio, 'output_audio', output_audio
            )) AS body
-    FROM prices
+    FROM prices WHERE provider_id IN (SELECT id FROM providers WHERE kind <> 'discovery')
 ),
 costs AS (
     SELECT provider_id, model_id,
@@ -46,6 +46,7 @@ remote AS (
         'cost', json(c.cost), 'audio_cost', json(c.audio_cost)
     )) AS body
     FROM remote_models m LEFT JOIN costs c ON c.provider_id=m.provider_id AND c.model_id=m.id
+    WHERE m.provider_id IN (SELECT id FROM providers WHERE kind <> 'discovery')
     ORDER BY m.rowid
 ),
 profiles AS (

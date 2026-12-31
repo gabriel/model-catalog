@@ -4,17 +4,24 @@
 CREATE TEMP TABLE cards AS
 WITH
 labels AS MATERIALIZED (
-    SELECT key AS n, value ->> 'kind' AS kind, value ->> 'id' AS id,
-           value ->> 'provider' AS provider_id, value ->> 'providerLabel' AS provider,
+    -- Discovery labels reference the exact SQLite row in the signed snapshot.
+    -- Keep long descriptions and route metadata out of the published query plan.
+    SELECT key AS n, coalesce(value ->> 'kind', 'remote') AS kind, coalesce(r.id, value ->> 'id') AS id,
+           coalesce(r.provider_id, value ->> 'provider') AS provider_id, coalesce(value ->> 'providerLabel', p.name) AS provider,
            value ->> 'model' AS model, value ->> 'creator' AS creator,
            value ->> 'family' AS family, value ->> 'type' AS type,
-           value ->> 'search' AS search, value -> 'tags' AS tags,
+           coalesce(value ->> 'search', lower(r.name || ' ' || r.id || ' ' || (value ->> 'creator') || ' ' ||
+               p.name || ' ' || r.provider_id || ' ' || (value ->> 'type') || ' ' || coalesce(value ->> 'tagLabel','') ||
+               ' ' || coalesce(r.canonical_model_id,'') || ' ' || coalesce(r.description,''))) AS search,
+           value -> 'tags' AS tags,
            value ->> 'tagLabel' AS tag_label, value ->> 'series' AS series, value ->> 'version' AS version,
            value ->> 'size' AS size, value ->> 'active' AS active,
            value ->> 'quant' AS quant, value ->> 'grade' AS grade,
            value ->> 'firstBytes' AS first_bytes, value ->> 'lastBytes' AS last_bytes,
            value ->> 'window' AS window
     FROM json_each(?)
+    LEFT JOIN remote_models r ON r.rowid=(value ->> 'route')
+    LEFT JOIN providers p ON p.id=r.provider_id AND p.kind='discovery'
 ),
 -- Fritz shows either an installable pin or its Ollama library entry.
 pins AS MATERIALIZED (

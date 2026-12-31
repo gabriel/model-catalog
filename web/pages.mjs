@@ -11,7 +11,9 @@ const providerNames = {
 const creatorNames = {
   ...providerNames,
   gemini: 'Google', google: 'Google', qwen: 'Qwen', meta: 'Meta', 'meta-llama': 'Meta',
-  mistralai: 'Mistral AI', deepseek: 'DeepSeek', 'x-ai': 'xAI', 'z-ai': 'Z.ai',
+  mistralai: 'Mistral AI', mistral: 'Mistral AI', deepseek: 'DeepSeek', 'deepseek-ai': 'DeepSeek',
+  minimax: 'MiniMax', 'minimax-cn': 'MiniMax', 'moonshotai-cn': 'Moonshot AI',
+  'zai-org': 'Z.ai', zhipuai: 'Z.ai', xai: 'xAI', 'x-ai': 'xAI', 'z-ai': 'Z.ai',
   moonshotai: 'Moonshot AI', nvidia: 'NVIDIA', nousresearch: 'Nous Research',
 };
 const decimal = value => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -241,7 +243,7 @@ function modelRow(row) {
     local?.resident != null && `data-resident="${local.resident}"`,
   ].filter(Boolean).map(attr => ' ' + attr).join('');
   return {
-    html: `<tr data-row="${row.n}" data-creator="${escape(creator)}" data-type="${type}" data-model-id="${escape(id)}"${attributes}>${model}${local ? comparisonCells(local, metadata, creator) : ''}${released}${cells}</tr>`,
+    html: `<tr data-row="${row.n}" data-creator="${escape(creator)}" data-type="${escape(type)}" data-model-id="${escape(id)}"${attributes}>${model}${local ? comparisonCells(local, metadata, creator) : ''}${released}${cells}</tr>`,
   };
 }
 
@@ -355,14 +357,27 @@ function remoteCreator(provider, id) {
     `${boundary ? ' ' : ''}${letter.toUpperCase()}`);
 }
 
-function remoteRow(provider, id, model, reviewed) {
+export function discoveryRow({ route, provider, providerLabel, input_modalities, output_modalities, ...model }) {
+  // The provider may be a reseller. Prefer the publisher of the underlying model.
+  const namespace = model.canonical_model_id?.split('/')[0] ??
+    (model.id.includes('/') ? model.id.split('/')[0] : provider);
+  model.creator = model.canonical_model_id ? remoteCreator(namespace, model.id)
+    : Object.hasOwn(creatorNames, namespace.toLowerCase()) ? creatorNames[namespace.toLowerCase()]
+    : /^GLM-/.test(model.id) ? 'Z.ai' : 'Unspecified';
+  model.modalities = { input: JSON.parse(input_modalities), output: JSON.parse(output_modalities) };
+  return { ...remoteRow(provider, model.id, model), route, providerLabel };
+}
+
+function remoteRow(provider, id, model, reviewed, verified) {
   const creator = model.provider_name
     ? provider === 'openai-decisions' ? 'OpenAI' : model.provider_name
     : model.creator ?? remoteCreator(provider, id);
-  const type = model.provider_name ? 'Decision' : model.api_method === 'BidiGenerateContent' ? 'Speech' : 'LLM';
+  const type = model.provider_name ? 'Decision' : model.api_method === 'BidiGenerateContent' ? 'Speech'
+    : model.type && model.type !== 'chat' ? model.type[0].toUpperCase() + model.type.slice(1) : 'LLM';
   const emulated = provider === 'openrouter' && model.tool_call === false
     && model.structured_output === true && model.modalities?.output?.includes('text');
   const capabilities = [
+    verified?.text && 'Verified chat', verified?.tools && 'Verified tools',
     model.reasoning && 'Reasoning', model.tool_call && 'Native tools', emulated && 'Emulated tools',
     (model.tool_call || emulated) && 'Tools',
     model.modalities?.input?.includes('image') && 'Vision', model.structured_output && 'Structured output',
@@ -451,23 +466,23 @@ function localFilters({ families, capabilities }, hancho) {
   </form>`;
 }
 
-function remoteFilters({ creators, capabilities, providers }) {
+function remoteFilters({ creators, capabilities, providers, types }) {
   return `<form class="catalog-filters" hidden>
-    <label class="catalog-search">${icon('search')}<input name="query" type="search" maxlength="512" aria-label="Search models" placeholder="Search models, creators, capabilities…"></label>
-    ${select('Creator', 'creator', [['', 'All creators'], ...creators.map(name => [name, name])])}
+    <label class="catalog-search">${icon('search')}<input name="query" type="search" maxlength="512" aria-label="Search models" placeholder="Search models, providers, creators…"></label>
+    ${select('Provider', 'provider', [['', 'All providers'], ...providers.map(name => [name, name])])}
     <button class="more" type="button" aria-expanded="false" aria-controls="remote-filters">${icon('filters')} Filters <span hidden></span></button>
     <div class="extra" id="remote-filters" hidden>
-    ${select('Provider', 'provider', [['', 'All providers'], ...providers.map(name => [name, name])])}
+    ${select('Creator', 'creator', [['', 'All creators'], ...creators.map(name => [name, name])])}
+    ${select('Model type', 'type', [['', 'All types'], ...types.map(name => [name, name])])}
     ${select('Capability', 'capability', [['', 'All capabilities'],
       ...capabilities.map(value => [value, value[0].toUpperCase() + value.slice(1)])])}
     </div>
     <div class="results"><p class="catalog-status" role="status"></p><button type="reset" hidden>Clear filters</button></div>
     <div class="quick">
       <div class="pills features" role="group" aria-label="Capabilities">
-        ${['Reasoning', 'Tools', 'Vision', 'Coding', 'Verified tools'].filter(tag => capabilities.includes(tag))
+        ${['Verified chat', 'Verified tools', 'Reasoning', 'Tools', 'Vision', 'Coding'].filter(tag => capabilities.includes(tag))
           .map(tag => `<button type="button" aria-pressed="false" value="${tag}">${tag}</button>`).join('')}
       </div>
-      ${pills('Model type', 'type', [['LLM', 'LLMs'], ['Decision', 'Decision Models'], ['Speech', 'Speech']])}
     </div>
   </form>`;
 }
@@ -475,13 +490,14 @@ function remoteFilters({ creators, capabilities, providers }) {
 // Format labels once per snapshot. SQL controls which records each site may
 // expose, including duplicate provider IDs and managed Ollama replacements.
 export function describe(catalog) {
+  const verified = new Map(catalog.providers.map(p => [p.id, new Map(p.models.map(m => [m.id, m.capabilities]))]));
   const listings = new Map(catalog.ollama_local.models.map(model => [model.id, model]));
   return [
     ...catalog.local_chat.models.concat(catalog.local_decision.models).map(model => localRow(model, listings)),
     ...catalog.ollama_local.models.map(ollamaRow),
     ...Object.entries(catalog.model_info.providers).flatMap(([provider, { models }]) =>
       Object.entries(models).map(([id, model]) => remoteRow(provider, id, model,
-        provider === 'openai' ? catalog.reviewed_openai.models[id] : undefined))),
+        provider === 'openai' ? catalog.reviewed_openai.models[id] : undefined, verified.get(provider)?.get(id)))),
     ...Object.entries(catalog.remote_decision).map(([provider, model]) => remoteRow(provider, model.id, model)),
   ];
 }
@@ -499,6 +515,11 @@ function versionGroup(version) {
 export function labels(row) {
   const { id, name, creator, provider, providerLabel, type, metadata, capabilities: tags,
     firstBytes, lastBytes, window, listing, specs = {} } = row;
+  const common = {
+    creator, type, model: natural(name || id), tags,
+    tagLabel: natural(tags.filter(tag => tag !== 'Tools' || !tags.some(s => s.endsWith(' tools'))).join(', ') || undefined),
+  };
+  if (row.route) return { route: row.route, providerLabel: row.providerAlias, ...common };
   const hardware = metadata.hardware_verifications?.flatMap(run => [
     run.chip, run.verified_at, ...run.measurements.map(sample => sample.app),
   ]) ?? [];
@@ -508,19 +529,31 @@ export function labels(row) {
     row.kind === 'library' || metadata.ollama_tag ? 'Ollama' : metadata.repository ? 'Hugging Face' : '',
     metadata.abliterated ? 'abliterated' : ''].join(' ').toLowerCase();
   return {
-    kind: row.kind, id: metadata.id ?? id, creator, family: creator.trim().toLowerCase(), provider, providerLabel,
-    type, tags, tagLabel: natural(tags.filter(tag => tag !== 'Tools' || !tags.some(s => s.endsWith(' tools'))).join(', ') || undefined),
+    ...common, kind: row.kind, id: metadata.id ?? id, family: creator.trim().toLowerCase(), provider, providerLabel,
     series: row.kind === 'remote' ? undefined : versionGroup(specs.version),
     version: natural(specs.version), size: specs.size, active: specs.active, quant: natural(specs.quant),
     grade: specs.variant && ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'].indexOf(specs.variant),
-    model: natural(name || id), search, firstBytes, lastBytes, window,
+    search, firstBytes, lastBytes, window,
   };
 }
 
 export function renderPage(data, hancho, assets) {
   const cards = data.cards('local', hancho);
   const local = cards.map(card => localModel(data.rows[card.n], card, hancho));
-  const remote = hancho ? [] : data.cards('remote', false).map(card => remoteModel(data.rows[card.n], card));
+  const remote = hancho ? [] : data.cards('remote', false);
+  const legacy = [], discovery = [];
+  for (const card of remote) {
+    const row = data.rows[card.n];
+    if (!row.route) {
+      legacy.push(remoteModel(row, card));
+      continue;
+    }
+    const { n, id, creator, provider, type, released, input, output, cache_read, context } = card;
+    const { name, description, output_tokens, cost_source_url, canonical_model_id } = row.metadata;
+    discovery.push({ n, id, name, creator, provider, type, released, input, output, cache_read, context,
+      capabilities: row.capabilities, description, output_tokens, provider_id: row.provider,
+      canonical_model_id, cost_source_url });
+  }
   const head = hancho
     ? `<title>Local model catalog · Hancho</title><link rel="icon" href="/hancho.png">
 <link rel="canonical" href="https://hancho.app/catalog">
@@ -558,7 +591,9 @@ ${head}
     <div class="no-matches" hidden>${icon('search')}<strong>No Matching Models</strong>
       <button type="button">Clear Search and Filters</button></div>
     ${table('Local models', localColumns, local)}
-    ${hancho ? '' : '<p class="catalog-note"><a href="/local-model-results/">Compare local model test results</a> across five everyday tasks.</p>'}
+    <p class="catalog-note">${hancho
+      ? 'This list covers Hancho’s local chat downloads. <a href="https://getfritz.app/catalog#local">Browse the full local catalog</a> for more GGUFs, including unverified models.'
+      : '<a href="/local-model-results/">Compare local model test results</a> across five everyday tasks. Unverified chat means the exact download has no recorded runtime pass.'}</p>
     <p class="catalog-note">Base scores by <a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis</a></p>
     <details class="capability-key"><summary>About scores, popularity and capabilities</summary>
     <p>Base score sorts downloads by the <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">Artificial Analysis Intelligence Index</a>
@@ -578,11 +613,13 @@ ${head}
   </section>
   ${hancho ? '' : `<section id="remote" data-catalog-location data-initial="${data.initial('remote', false)}">
     <h2>Remote Models</h2>
-    <p class="catalog-note">Pricing from provider documentation and <a href="https://models.dev">Models.dev</a> is shown in USD per million tokens. Context limits are published snapshots. Providers can apply different limits to your account or route.</p>
+    <p class="catalog-note">Browse provider listings from <a href="https://models.dev">Models.dev</a>, <a href="https://docs.river.ai/guides/inference-models/">River.ai</a> and provider documentation. Prices are in USD per million tokens. Filter by Verified chat to see routes tested in the app. Account limits and access vary.</p>
     ${remoteFilters(data.options('remote', false))}
-    ${table('Remote models', remoteColumns, remote)}
+    ${table('Remote models', remoteColumns, legacy)}
+    <script type="application/json" id="discovery">${JSON.stringify(discovery).replaceAll('<', '\\u003c')}</script>
+    <noscript>Turn on JavaScript to browse all providers or download the full SQLite catalog.</noscript>
   </section>`}
   <p class="catalog-note">This site processes searches and filters on Cloudflare without cookies.
-    <a href="${hancho ? '/models.json' : '/supported-models.json'}">View ${hancho ? 'local chat models' : 'the full catalog'} as JSON</a></p>
+    <a href="${hancho ? '/models.json' : '/supported-models.json'}">View ${hancho ? 'local chat models' : 'the app compatibility catalog'} as JSON</a></p>
 </main></body></html>`;
 }

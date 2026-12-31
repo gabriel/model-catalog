@@ -16,6 +16,8 @@ class DailyCatalogTests(unittest.TestCase):
         self.save = Mock()
         self.main = runpy.run_path(str(SCRIPT))["main"]
         self.source = self.main.__globals__["catalog_source"]
+        self.river = self.main.__globals__["river"]
+        self.public = {"name": "River.ai", "models": {"test": {"id": "test", "catalog_only": True}}}
         before = {"tag": "latest", "download_sizes": ["1 GB"]}
         self.after = {"tag": "latest", "download_sizes": ["2 GB"]}
         self.catalog = {
@@ -29,13 +31,20 @@ class DailyCatalogTests(unittest.TestCase):
         }
         self.listings = {"models": [{"id": key, "reference_variant": self.after}
                                    for key in ("reviewed", "single", "new")]}
-        self.feed = {key: {"models": {"current": {"id": "current", "cost": {"input": 2}}}}
+        self.feed = {key: {"models": {"current": {"id": "current", "cost": {"input": 2, "output": 3}}}}
                      for key in ("google", "anthropic", "openai", "openrouter")}
+        self.feed["new-provider"] = {"name": "Example", "models": {"current": {"id": "current", "name": "A"}}}
+        self.discovery = {
+            self.river.SOURCE: {"river": self.public},
+            self.main.__globals__["MODELS_DEV"]: {"new-provider": {"name": "Example", "models": {
+                "current": {"id": "current", "name": "A", "catalog_only": True}}}},
+        }
 
-    def run_daily(self, count):
+    def run_daily(self, count, river_error=None):
         with patch.object(sys, "argv", [str(SCRIPT), "--daily"]), \
                 patch.object(self.source, "load", return_value=self.catalog), \
                 patch.object(self.source, "refresh", self.save), \
+                patch.object(self.river, "fetch", return_value=self.public, side_effect=river_error), \
                 patch.dict(self.main.__globals__, ollama_local=lambda: self.listings, hub_downloads=count), \
                 patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(self.feed).encode())):
             self.main()
@@ -45,6 +54,9 @@ class DailyCatalogTests(unittest.TestCase):
         self.run_daily(lambda repo: 123)
         self.save.assert_called_once()
         updated, previous = self.save.call_args.args
+        self.assertEqual(self.save.call_args.kwargs["discovery"], self.discovery)
+        self.assertNotIn("new-provider", updated["model_info"]["providers"])
+        self.assertNotIn("river", updated["model_info"]["providers"])
         self.assertEqual(previous, original)
         models = updated["model_info"]["providers"]["openai"]["models"]
         self.assertTrue(models["retired"]["unlisted"])
@@ -61,7 +73,16 @@ class DailyCatalogTests(unittest.TestCase):
         self.catalog = updated
         self.save.reset_mock()
         self.run_daily(lambda repo: 123)
+        # v2-only discovery is compared to source rows by refresh.
+        self.assertEqual(self.save.call_args.args, (updated, updated))
+        self.assertEqual(self.save.call_args.kwargs["discovery"], self.discovery)
+
+    def test_failed_river_request_cannot_publish_a_partial_models_dev_update(self):
+        old = copy.deepcopy(self.catalog)
+        with self.assertRaises(TimeoutError):
+            self.run_daily(lambda repo: 123, river_error=TimeoutError)
         self.save.assert_not_called()
+        self.assertEqual(self.catalog, old)
 
     def test_failed_last_feed_leaves_all_tables_unchanged(self):
         old = copy.deepcopy(self.catalog)

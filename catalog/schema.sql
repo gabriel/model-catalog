@@ -18,10 +18,12 @@ CREATE TABLE catalog (
 -- successful verification are three different facts about the same route.
 CREATE TABLE providers (
     id TEXT PRIMARY KEY,
-    kind TEXT NOT NULL CHECK (kind IN ('inference', 'decision')),
+    kind TEXT NOT NULL CHECK (kind IN ('inference', 'decision', 'discovery')),
     name TEXT,
     adapter TEXT,
-    source_url TEXT
+    source_url TEXT,
+    -- Older native readers project only inference and decision providers.
+    CHECK (kind <> 'discovery' OR (adapter IS NULL AND name IS NOT NULL AND source_url IS NOT NULL))
 ) STRICT;
 
 CREATE TABLE remote_models (
@@ -61,7 +63,7 @@ CREATE TABLE remote_models (
     weights_url TEXT,
     weight_variants TEXT CHECK (json_type(weight_variants) = 'array'),
     api_method TEXT,
-    interleaved TEXT CHECK (json_type(interleaved) = 'object'),
+    interleaved TEXT CHECK (json_type(interleaved) IN ('object','true','false')),
     experimental TEXT CHECK (json_type(experimental) = 'object'),
     PRIMARY KEY (provider_id, id)
 ) STRICT;
@@ -83,7 +85,7 @@ CREATE TABLE prices (
     PRIMARY KEY (provider_id, model_id, kind, threshold_tokens),
     FOREIGN KEY (provider_id, model_id) REFERENCES remote_models,
     CHECK (CASE kind WHEN 'context' THEN threshold_tokens > 0 ELSE threshold_tokens = 0 END)
-) STRICT;
+) STRICT, WITHOUT ROWID;
 
 CREATE TABLE review_sets (
     provider_id TEXT PRIMARY KEY REFERENCES providers,

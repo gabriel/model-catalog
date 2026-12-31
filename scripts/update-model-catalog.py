@@ -22,8 +22,9 @@ import urllib.request
 
 if __name__ == "__main__":
     import catalog_source
+    import river
 else:
-    from scripts import catalog_source
+    from scripts import catalog_source, river
 
 ROOT = Path(__file__).resolve().parent.parent
 V1_CATALOG = Path("Sources/ModelCatalog/ModelCatalog.json")
@@ -31,7 +32,15 @@ RELEASE_FIELDS = ("release_date", "release_date_source_url", "release_date_basis
 WEIGHT_FIELDS = ("weights_url", "weight_variants")
 OLLAMA_REVIEWED_FIELDS = (*RELEASE_FIELDS, *WEIGHT_FIELDS, "variants", "variants_source_url",
                           "reasoning_options")
-PROVIDERS = {"openai": "openai", "anthropic": "anthropic", "gemini": "google", "openrouter": "openrouter"}
+MODELS_DEV = "https://models.dev/api.json"
+# These IDs have existing client adapters. Every other upstream provider is
+# imported into the discovery inventory, without acquiring an adapter.
+CLIENT_IDS = {"openai": "openai", "anthropic": "anthropic", "google": "gemini", "openrouter": "openrouter"}
+MODEL_FIELDS = {
+    "id", "name", "description", "family", "canonical_model_id", "type", "status", "attachment",
+    "reasoning", "reasoning_options", "tool_call", "structured_output", "temperature", "knowledge",
+    "release_date", "last_updated", "modalities", "open_weights", "limit", "cost", "interleaved", "experimental",
+}
 OLLAMA_SITE = "https://ollama.com"
 OLLAMA_REGISTRY = "https://registry.ollama.ai/v2/library"
 GGUF_HEADER_LIMIT = 32 << 20
@@ -57,10 +66,12 @@ OLLAMA_FAMILIES = {
     "Granite": r"granite",
     "Hermes": r"hermes|openhermes|nous-hermes",
     "Inkling": r"inkling",
+    "Kimi": r"kimi",
     "Laguna": r"laguna",
     "LFM": r"lfm",
     "Llama": r"llama|codellama|medllama|tinyllama|yarn-llama",
     "LLaVA": r"llava|bakllava",
+    "MiniMax": r"minimax",
     "MiniCPM": r"minicpm",
     "MiMo": r"mimo",
     "Mistral": r"mistral|ministral|mixtral|magistral|mathstral|devstral|codestral|yarn-mistral",
@@ -89,7 +100,7 @@ OLLAMA_NAME_PARTS = {
     "exaone": "EXAONE", "functiongemma": "FunctionGemma", "glm": "GLM", "jev": "Jev",
     "internlm2": "InternLM 2", "lfm2": "LFM2", "lfm2.5": "LFM2.5", "lfm3": "LFM3",
     "llava": "LLaVA", "lm": "LM", "medgemma": "MedGemma",
-    "minicpm": "MiniCPM", "mimo": "MiMo", "moe": "MoE", "ocr": "OCR", "olmo": "OLMo",
+    "minimax": "MiniMax", "minicpm": "MiniCPM", "mimo": "MiMo", "moe": "MoE", "ocr": "OCR", "olmo": "OLMo",
     "openhermes": "OpenHermes", "pplx": "PPLX", "qwq": "QwQ", "r1": "R1",
     "rnj": "Rnj",
     "shieldgemma": "ShieldGemma", "smollm": "SmolLM", "sqlcoder": "SQLCoder",
@@ -618,12 +629,27 @@ def add_cache_estimates(catalog, estimator):
 
 def import_info(upstream, previous):
     providers = {}
-    for catalog_id, upstream_id in PROVIDERS.items():
-        models = upstream[upstream_id]["models"]
-        if not isinstance(models, dict) or not models:
+    if not isinstance(upstream, dict) or CLIENT_IDS.keys() - upstream.keys():
+        raise ValueError("Incomplete Models.dev provider feed")
+    for upstream_id, group in sorted(upstream.items()):
+        catalog_id = CLIENT_IDS.get(upstream_id, upstream_id)
+        discovery = upstream_id not in CLIENT_IDS
+        if (not upstream_id.strip() or not isinstance(group, dict) or group.get("id", upstream_id) != upstream_id or
+                discovery and catalog_id in {"gemini", "river", "jev", "openai-decisions", "amazon-bedrock-runtime"}):
+            raise ValueError(f"Invalid or reserved provider ID: {upstream_id}")
+        records = group.get("models")
+        if not isinstance(records, dict) or not records:
             raise ValueError(f"Empty or invalid provider: {upstream_id}")
         old_models = previous.get(catalog_id, {}).get("models", {})
-        for model_id, model in models.items():
+        models = {}
+        for model_id, record in sorted(records.items()):
+            if not model_id.strip() or not isinstance(record, dict) or record.get("id", model_id) != model_id:
+                raise ValueError(f"Provider model ID mismatch: {catalog_id}/{model_id}")
+            # Never copy upstream routing, credentials, verification or controls.
+            model = {k: copy.deepcopy(v) for k, v in record.items() if k in MODEL_FIELDS}
+            models[model_id] = model
+            if discovery:
+                model["catalog_only"] = True
             known = old_models.get(model_id, {})
             for field in (*WEIGHT_FIELDS, "catalog_only", "api_method", "source_url", "provider_listed_at", "access"):
                 if field in known:
@@ -651,6 +677,11 @@ def import_info(upstream, previous):
             for key, value in old_models.items()
         }
         providers[catalog_id] = {"models": retained | models}
+        if discovery:
+            name = group.get("name")
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError(f"Missing provider name: {upstream_id}")
+            providers[catalog_id]["name"] = name
     return previous | providers
 
 
@@ -730,12 +761,16 @@ def check_version(base):
             db = sqlite3.connect(snapshot.as_uri() + "?mode=ro&immutable=1", uri=True)
             try:
                 installed = checkpoint_files(db)
+                old_routes = set(db.execute("SELECT provider_id,id FROM remote_models"))
                 before = json.loads(db.execute(at_base(database.with_name("v1.sql")).decode()).fetchone()[0])
             finally:
                 db.close()
         db = sqlite3.connect((ROOT / database).as_uri() + "?mode=ro&immutable=1", uri=True)
         try:
             current_files = checkpoint_files(db)
+            missing = old_routes.difference(db.execute("SELECT provider_id,id FROM remote_models"))
+            if missing:
+                raise SystemExit(f"Keep provider routes as unlisted: {sorted(missing)}")
         finally:
             db.close()
         for model, files in installed.items():
@@ -760,7 +795,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--daily", action="store_true",
-                      help="Refresh Models.dev, Ollama listings and Hugging Face counts in one metadata update")
+                      help="Refresh Models.dev, River.ai, Ollama listings and Hugging Face counts in one update")
+    mode.add_argument("--river", action="store_true", help="Refresh public River.ai inference pricing and limits only")
     mode.add_argument("--check-version", metavar="BASE", help="Check that changes since a Git revision increase catalog_version")
     mode.add_argument("--normalize-names", action="store_true", help="Rebuild local chat names from reviewed model specifications")
     mode.add_argument("--input", type=Path, help="Import an already downloaded models.dev API response")
@@ -780,7 +816,10 @@ def main():
         return
     original = catalog_source.load()
     catalog = copy.deepcopy(original)
-    if args.normalize_names:
+    discovery = {}
+    if args.river:
+        discovery[river.SOURCE] = {"river": river.fetch()}
+    elif args.normalize_names:
         if not normalize_names(catalog):
             return
     elif args.hugging_face_downloads:
@@ -813,29 +852,34 @@ def main():
         if args.input:
             upstream = json.loads(args.input.read_text())
         else:
-            request = urllib.request.Request("https://models.dev/api.json", headers={
+            request = urllib.request.Request(MODELS_DEV, headers={
                 "User-Agent": "model-catalog (+https://github.com/gabriel/model-catalog)",
             })
             with urllib.request.urlopen(request, timeout=30) as response:
                 upstream = json.load(response)
         previous = catalog["model_info"]["providers"]
-        providers = import_info(upstream, previous)
+        imported = import_info(upstream, previous)
+        providers = {key: group for key, group in imported.items() if key in previous or key in CLIENT_IDS.values()}
+        discovered = {key: group for key, group in imported.items() if key not in providers}
+        if discovered:
+            discovery[MODELS_DEV] = discovered
         if args.daily:
+            discovery[river.SOURCE] = {"river": river.fetch()}
             refresh_daily_listings(catalog)
             refresh_hub_downloads(catalog, skip_date_only=True)
         elif not args.input:
             add_hub_pins(catalog, [])
-        if previous == providers and catalog == original:
+        if previous == providers and catalog == original and not discovery:
             return
         if previous != providers:
             catalog["model_info"] = {
-                "source": "https://models.dev/api.json",
+                "source": MODELS_DEV,
                 "imported_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
                 "currency": "USD",
                 "unit": "per_million_tokens",
                 "providers": providers,
             }
-    catalog_source.refresh(catalog, original)
+    catalog_source.refresh(catalog, original, discovery=discovery)
 
 
 if __name__ == "__main__":

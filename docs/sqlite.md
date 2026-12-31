@@ -54,6 +54,23 @@ ORDER BY p.threshold_tokens;
 
 Use `request_profiles` for manually reviewed controls and defaults. Provider discovery, imported capability flags and account access are separate. For a hosted decision model join `remote_models.provider_id` to `providers.id` and select `providers.kind = 'decision'`.
 
+Starting with release 60, `providers.kind = 'discovery'` identifies providers
+outside the v1 compatibility feeds. These rows have a public `source_url`, no
+adapter and only `catalog_only = 1` routes. The Fritz website lists current
+routes. SQLite also retains discontinued and unlisted IDs. Use the verification
+table for evidence even when a provider has an adapter.
+
+```sql
+SELECT m.provider_id, m.id, m.context_tokens, m.tool_call AS advertised_tools,
+       v.verified_at, v.text AS verified_chat, v.tools AS verified_tools
+FROM remote_models AS m
+LEFT JOIN provider_verifications AS v
+  ON v.provider_id = m.provider_id AND v.model_id = m.id
+WHERE m.provider_id IN ('mistral', 'deepseek', 'minimax', 'moonshotai', 'river')
+  AND m.unlisted = 0
+ORDER BY m.provider_id, m.id;
+```
+
 ## Interpret evidence
 
 Use `catalog_scores` for the same ranking shown by both websites and apps.

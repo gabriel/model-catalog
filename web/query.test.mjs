@@ -48,6 +48,36 @@ test('provider, price, capabilities and literal search scope a route even when I
   assert.equal(prices.at(-1), null);
 });
 
+test('discovery includes provider listings and grants no verification to matching model IDs', () => {
+  const rows = filters => query('remote', filters).rows.map(([n]) => site.rows[n]);
+  const providers = site.options('remote', false).providers;
+  const routes = rows({});
+  assert.equal(providers.length, new Set(routes.map(r => r.provider)).size);
+  for (const row of routes.filter(r => r.id === 'global.amazon.ergo-1.0')) {
+    const matches = rows({ provider: row.providerLabel, query: row.id });
+    assert.deepEqual(matches.filter(other => other.id === row.id), [row]);
+  }
+  for (const [id, name] of [['mistral', 'Mistral'], ['deepseek', 'DeepSeek'], ['minimax', 'MiniMax (minimax.io)'],
+    ['moonshotai', 'Moonshot AI'], ['river', 'River.ai']]) {
+    assert.ok(providers.includes(name), name);
+    const found = rows({ provider: name });
+    assert.ok(found.length, name);
+    assert.ok(found.every(row => row.provider === id && row.route), name);
+    assert.equal(rows({ provider: name, required: ['Verified chat'] }).length, 0);
+    assert.equal(rows({ provider: name, required: ['Verified tools'] }).length, 0);
+  }
+  for (const [tag, capability] of [['Verified chat', 'text'], ['Verified tools', 'tools']]) {
+    const passes = rows({ required: [tag] });
+    assert.ok(passes.length);
+    const evidence = site.catalog.providers.flatMap(p => p.models.filter(m => m.capabilities[capability])
+      .map(m => [p.id, m.id]));
+    const expected = routes.filter(row => evidence.some(([provider, id]) => row.provider === provider && row.id === id));
+    assert.deepEqual(passes, expected);
+    const ids = new Set(passes.map(row => row.id));
+    assert.ok(routes.some(row => row.route && ids.has(row.id) && !row.capabilities.includes(tag)));
+  }
+});
+
 test('family grouping, memory fit and shuffle use the same filtered model set', () => {
   const filters = { column: 'For This Mac', ram: 32, runnable: true, grouped: true };
   const { rows, metal, picks } = query('local', filters, 'hancho');
@@ -78,4 +108,27 @@ test('shuffle excludes folded major versions in Families view', () => {
   const filters = { grouped: true, shuffle: -1, query: 'qwen4-35b-a3b-iq3_xxs' };
   assert.equal(query('local', filters, 'hancho').total, 1);
   assert.equal(query('local', { ...filters, collapsed: ['qwen/4.x'] }, 'hancho').total, 0);
+});
+
+test('local discovery includes unverified GGUFs without changing Hancho or claiming a chat pass', () => {
+  const chat = new Set(site.chat().map(pin => pin.id));
+  for (const [family, name] of [['Mistral', 'Ministral'], ['DeepSeek', 'R1 Distill'],
+    ['MiniMax', 'M2.7'], ['Kimi', 'Linear']]) {
+    const filters = { creator: family.toLowerCase(), query: name, source: 'Local' };
+    const pins = query('local', filters).rows.map(([n]) => site.rows[n]).filter(row => !row.metadata.ollama_tag);
+    assert.ok(pins.length > 1, family);
+    for (const { metadata: pin, capabilities } of pins) {
+      assert.equal(pin.family, family);
+      assert.ok(pin.model_specs.active_parameters_b <= pin.model_specs.parameters_b);
+      assert.ok(pin.kv_cache_estimate.standard_bytes > 0);
+      if (pin.runtime_verified === false) {
+        assert.ok(capabilities.includes('Unverified chat'));
+        assert.ok(!capabilities.includes('Verified chat'));
+        assert.ok(!chat.has(pin.id));
+      }
+    }
+    if (family === 'MiniMax' || family === 'Kimi') {
+      assert.ok(pins.some(row => row.metadata.shards?.length === 2));
+    }
+  }
 });
