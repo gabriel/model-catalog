@@ -71,6 +71,12 @@ final class CatalogUpdatesTests: XCTestCase {
         let data = try XCTUnwrap(JSONSerialization.jsonObject(with: release.data) as? [String: Any])
         let pins = try XCTUnwrap(data["checkpoints"] as? [[String: Any]])
         XCTAssertTrue(pins.contains { $0["name"] as? String == "Updated" })
+        for pin in pins {
+            let files = try XCTUnwrap(pin["files"] as? [[String: Any]])
+            let shards = try XCTUnwrap(pin["shards"] as? [[String: Any]])
+            XCTAssertFalse(files.isEmpty)
+            XCTAssertEqual(files.count, shards.count)
+        }
         XCTAssertNil(try updates.cached(after: 100))
     }
 

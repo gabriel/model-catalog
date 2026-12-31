@@ -526,8 +526,8 @@ SELECT c.id, json_object(
     'repository',c.repository,'revision',c.revision,'model_specs',json(c.model_specs),
     'kv_cache_estimate',json(c.kv_cache_estimate),'file',c.id,
     'size',(SELECT sum(size) FROM checkpoint_files WHERE model_id=c.id),
-    'files',(SELECT json_group_array(json_object('file',file,'size',size,'sha256',sha256))
-             FROM (SELECT * FROM checkpoint_files WHERE model_id=c.id ORDER BY ordinal)),
-    'shards',(SELECT json_group_array(json_object('file',c.id||'/'||file,'size',size))
-              FROM (SELECT * FROM checkpoint_files WHERE model_id=c.id ORDER BY ordinal))
+    'files',json((SELECT json_group_array(json_object('file',file,'size',size,'sha256',sha256))
+             FROM (SELECT * FROM checkpoint_files WHERE model_id=c.id ORDER BY ordinal))),
+    'shards',json((SELECT json_group_array(json_object('file',c.id||'/'||file,'size',size))
+              FROM (SELECT * FROM checkpoint_files WHERE model_id=c.id ORDER BY ordinal)))
 ) AS pin FROM checkpoints c;
