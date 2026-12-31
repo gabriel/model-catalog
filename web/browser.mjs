@@ -362,6 +362,47 @@ test('Fritz keeps managed Ollama downloads, library records and remote providers
   assert.equal(await local.locator('[name=type]').inputValue(), 'Embedding');
 });
 
+test('Fritz shows a catalog-only local pin and separates River listings from verified routes', async t => {
+  const page = await catalog(t, 'fritz');
+  const local = page.locator('#local');
+  await local.locator('[name=query]').fill('Kimi Linear');
+  await settled(page);
+  const pin = local.locator('[data-model-id][data-creator="Kimi"][data-capabilities*="Unverified chat"]').first();
+  if (!await pin.isVisible()) await local.locator('tr.variants button').first().click();
+  await pin.waitFor();
+  assert.doesNotMatch(await pin.getAttribute('data-capabilities'), /Verified chat/);
+  await page.screenshot({ path: '.build/catalog-previews/fritz-kimi.png' });
+  await page.locator('a[href="#remote"]').click();
+  const remote = page.locator('#remote');
+  const provider = remote.locator('[name=provider]');
+  await provider.selectOption('River.ai');
+  await settled(page);
+  const cards = catalogData.cards('remote', false).filter(c => c.provider_id === 'river');
+  assert.ok(cards.length > 0);
+  assert.equal(await remote.locator('tr[data-model-id]').count(), cards.length);
+  const kimi = cards.find(c => c.id.startsWith('moonshotai/Kimi'));
+  const row = remote.locator(`[data-model-id="${kimi.id}"]`);
+  assert.equal(await row.locator('[data-label="Provider"]').textContent(), 'River.ai');
+  assert.equal(await row.locator('[data-label="Input"]').getAttribute('data-value'), String(kimi.input));
+  assert.equal(await row.locator('[data-label="Context"]').getAttribute('data-value'), String(kimi.context));
+  assert.match(await row.locator('.identity').innerText(), /Catalog only/);
+  await page.screenshot({ path: '.build/catalog-previews/fritz-river.png' });
+  await page.setViewportSize({ width: 390, height: 850 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await row.locator('summary').first().click();
+  assert.match(await row.locator('.metadata').innerText(), /No verified app support/);
+  await page.screenshot({ path: '.build/catalog-previews/fritz-river-mobile.png' });
+  await row.locator('summary').last().click();
+  assert.equal(JSON.parse(await row.locator('pre').textContent()).provider_id, 'river');
+  await remote.locator('button[value="Verified chat"]').click();
+  await settled(page);
+  assert.equal(await remote.locator('tr[data-model-id]').count(), 0);
+  await provider.selectOption('');
+  await settled(page);
+  assert.ok(await remote.locator('tr[data-model-id]').count());
+  assert.equal(await remote.locator('tr[data-model-id]:not([data-capabilities*="Verified chat"])').count(), 0);
+});
+
 test('a failed query keeps the embedded rows usable and a newer release requires reloading', async t => {
   const page = await catalog(t, 'hancho');
   const section = page.locator('#local');

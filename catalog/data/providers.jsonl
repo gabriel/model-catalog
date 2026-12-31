@@ -5,3 +5,330 @@
 {"id":"openrouter","kind":"inference","adapter":"chat-completions"}
 {"id":"openai-decisions","kind":"decision","name":"OpenAI Decisions"}
 {"id":"jev","kind":"decision","name":"TypeSafe"}
+{"id":"302ai","kind":"discovery","name":"302.AI","source_url":"https://models.dev/api.json"}
+{"id":"abacus","kind":"discovery","name":"Abacus","source_url":"https://models.dev/api.json"}
+{"id":"abliteratedllm","kind":"discovery","name":"AbliteratedLLM","source_url":"https://models.dev/api.json"}
+{"id":"abliteration-ai","kind":"discovery","name":"abliteration.ai","source_url":"https://models.dev/api.json"}
+{"id":"above","kind":"discovery","name":"above.dev","source_url":"https://models.dev/api.json"}
+{"id":"adaption","kind":"discovery","name":"Adaption","source_url":"https://models.dev/api.json"}
+{"id":"adzuki","kind":"discovery","name":"Adzuki AI","source_url":"https://models.dev/api.json"}
+{"id":"agentrouter","kind":"discovery","name":"AgentRouter","source_url":"https://models.dev/api.json"}
+{"id":"agnes","kind":"discovery","name":"Agnes AI","source_url":"https://models.dev/api.json"}
+{"id":"ai-router","kind":"discovery","name":"AI-ROUTER","source_url":"https://models.dev/api.json"}
+{"id":"aiand","kind":"discovery","name":"ai&","source_url":"https://models.dev/api.json"}
+{"id":"aigrow","kind":"discovery","name":"AIGROW","source_url":"https://models.dev/api.json"}
+{"id":"aihubmix","kind":"discovery","name":"AIHubMix","source_url":"https://models.dev/api.json"}
+{"id":"aimlapi","kind":"discovery","name":"AI/ML API","source_url":"https://models.dev/api.json"}
+{"id":"ainetcafe","kind":"discovery","name":"ainetcafe","source_url":"https://models.dev/api.json"}
+{"id":"aipg","kind":"discovery","name":"AI Power Grid","source_url":"https://models.dev/api.json"}
+{"id":"aistupidlevel","kind":"discovery","name":"AI Stupid Level","source_url":"https://models.dev/api.json"}
+{"id":"aixy","kind":"discovery","name":"Aixy","source_url":"https://models.dev/api.json"}
+{"id":"aki-io","kind":"discovery","name":"AKI.IO","source_url":"https://models.dev/api.json"}
+{"id":"alibaba","kind":"discovery","name":"Alibaba","source_url":"https://models.dev/api.json"}
+{"id":"alibaba-cn","kind":"discovery","name":"Alibaba (China)","source_url":"https://models.dev/api.json"}
+{"id":"alibaba-coding-plan","kind":"discovery","name":"Alibaba Coding Plan","source_url":"https://models.dev/api.json"}
+{"id":"alibaba-coding-plan-cn","kind":"discovery","name":"Alibaba Coding Plan (China)","source_url":"https://models.dev/api.json"}
+{"id":"alibaba-token-plan","kind":"discovery","name":"Alibaba Token Plan","source_url":"https://models.dev/api.json"}
+{"id":"alibaba-token-plan-cn","kind":"discovery","name":"Alibaba Token Plan (China)","source_url":"https://models.dev/api.json"}
+{"id":"amazon-bedrock","kind":"discovery","name":"Amazon Bedrock","source_url":"https://models.dev/api.json"}
+{"id":"ambient","kind":"discovery","name":"Ambient","source_url":"https://models.dev/api.json"}
+{"id":"amd","kind":"discovery","name":"AMD Token Factory (China)","source_url":"https://models.dev/api.json"}
+{"id":"amd-tokenlab","kind":"discovery","name":"AMD Token Lab (Global)","source_url":"https://models.dev/api.json"}
+{"id":"anonrouter","kind":"discovery","name":"AnonRouter","source_url":"https://models.dev/api.json"}
+{"id":"anyapi","kind":"discovery","name":"AnyAPI","source_url":"https://models.dev/api.json"}
+{"id":"apiko","kind":"discovery","name":"APIKO","source_url":"https://models.dev/api.json"}
+{"id":"arcee","kind":"discovery","name":"Arcee","source_url":"https://models.dev/api.json"}
+{"id":"atomic-chat","kind":"discovery","name":"Atomic Chat","source_url":"https://models.dev/api.json"}
+{"id":"augure","kind":"discovery","name":"Augure","source_url":"https://models.dev/api.json"}
+{"id":"auriko","kind":"discovery","name":"Auriko","source_url":"https://models.dev/api.json"}
+{"id":"autarcho","kind":"discovery","name":"Autarcho","source_url":"https://models.dev/api.json"}
+{"id":"azure","kind":"discovery","name":"Azure","source_url":"https://models.dev/api.json"}
+{"id":"azure-cognitive-services","kind":"discovery","name":"Azure Cognitive Services","source_url":"https://models.dev/api.json"}
+{"id":"bailing","kind":"discovery","name":"Bailing","source_url":"https://models.dev/api.json"}
+{"id":"baseten","kind":"discovery","name":"Baseten","source_url":"https://models.dev/api.json"}
+{"id":"bee","kind":"discovery","name":"Bee by HEOSSI","source_url":"https://models.dev/api.json"}
+{"id":"berget","kind":"discovery","name":"Berget.AI","source_url":"https://models.dev/api.json"}
+{"id":"blueclaw","kind":"discovery","name":"Blue Claw","source_url":"https://models.dev/api.json"}
+{"id":"bothub","kind":"discovery","name":"Bothub","source_url":"https://models.dev/api.json"}
+{"id":"boundless","kind":"discovery","name":"Boundless","source_url":"https://models.dev/api.json"}
+{"id":"bumo","kind":"discovery","name":"Bumo Router","source_url":"https://models.dev/api.json"}
+{"id":"byteplus","kind":"discovery","name":"BytePlus ModelArk","source_url":"https://models.dev/api.json"}
+{"id":"cedarllm","kind":"discovery","name":"CedarLLM","source_url":"https://models.dev/api.json"}
+{"id":"cerebras","kind":"discovery","name":"Cerebras","source_url":"https://models.dev/api.json"}
+{"id":"cheapaimodel","kind":"discovery","name":"cheapaimodel","source_url":"https://models.dev/api.json"}
+{"id":"cheapest-token","kind":"discovery","name":"CheapestToken","source_url":"https://models.dev/api.json"}
+{"id":"cheapllm","kind":"discovery","name":"cheapllm.shop","source_url":"https://models.dev/api.json"}
+{"id":"chutes","kind":"discovery","name":"Chutes","source_url":"https://models.dev/api.json"}
+{"id":"claudinio","kind":"discovery","name":"Claudinio","source_url":"https://models.dev/api.json"}
+{"id":"cline-pass","kind":"discovery","name":"ClinePass","source_url":"https://models.dev/api.json"}
+{"id":"cloudcode","kind":"discovery","name":"CloudCode.ONE","source_url":"https://models.dev/api.json"}
+{"id":"cloudferro-sherlock","kind":"discovery","name":"CloudFerro Sherlock","source_url":"https://models.dev/api.json"}
+{"id":"cloudflare-ai-gateway","kind":"discovery","name":"Cloudflare AI Gateway","source_url":"https://models.dev/api.json"}
+{"id":"cloudflare-workers-ai","kind":"discovery","name":"Cloudflare Workers AI","source_url":"https://models.dev/api.json"}
+{"id":"cohere","kind":"discovery","name":"Cohere","source_url":"https://models.dev/api.json"}
+{"id":"commandcode","kind":"discovery","name":"CommandCode","source_url":"https://models.dev/api.json"}
+{"id":"concentrate","kind":"discovery","name":"Concentrate","source_url":"https://models.dev/api.json"}
+{"id":"confidential-ai","kind":"discovery","name":"Confidential AI","source_url":"https://models.dev/api.json"}
+{"id":"coralbricks","kind":"discovery","name":"CoralBricks","source_url":"https://models.dev/api.json"}
+{"id":"cortecs","kind":"discovery","name":"Cortecs","source_url":"https://models.dev/api.json"}
+{"id":"crossmodel","kind":"discovery","name":"CrossModel","source_url":"https://models.dev/api.json"}
+{"id":"crusoe","kind":"discovery","name":"Crusoe","source_url":"https://models.dev/api.json"}
+{"id":"daoxe","kind":"discovery","name":"DaoXE","source_url":"https://models.dev/api.json"}
+{"id":"databricks","kind":"discovery","name":"Databricks","source_url":"https://models.dev/api.json"}
+{"id":"deepinfra","kind":"discovery","name":"Deep Infra","source_url":"https://models.dev/api.json"}
+{"id":"deepseek","kind":"discovery","name":"DeepSeek","source_url":"https://models.dev/api.json"}
+{"id":"digitalocean","kind":"discovery","name":"DigitalOcean","source_url":"https://models.dev/api.json"}
+{"id":"dinference","kind":"discovery","name":"DInference","source_url":"https://models.dev/api.json"}
+{"id":"dothoosh","kind":"discovery","name":"DotHoosh","source_url":"https://models.dev/api.json"}
+{"id":"doubleword","kind":"discovery","name":"Doubleword","source_url":"https://models.dev/api.json"}
+{"id":"drun","kind":"discovery","name":"D.Run (China)","source_url":"https://models.dev/api.json"}
+{"id":"ebcloud","kind":"discovery","name":"EBCloud","source_url":"https://models.dev/api.json"}
+{"id":"echo","kind":"discovery","name":"Echo","source_url":"https://models.dev/api.json"}
+{"id":"edenai","kind":"discovery","name":"Eden AI","source_url":"https://models.dev/api.json"}
+{"id":"empiriolabs","kind":"discovery","name":"EmpirioLabs AI","source_url":"https://models.dev/api.json"}
+{"id":"engy","kind":"discovery","name":"engy","source_url":"https://models.dev/api.json"}
+{"id":"entrim","kind":"discovery","name":"Entrim","source_url":"https://models.dev/api.json"}
+{"id":"evroc","kind":"discovery","name":"evroc","source_url":"https://models.dev/api.json"}
+{"id":"ezkielyna","kind":"discovery","name":"Ezkielyna","source_url":"https://models.dev/api.json"}
+{"id":"fastrouter","kind":"discovery","name":"FastRouter","source_url":"https://models.dev/api.json"}
+{"id":"fiftyx","kind":"discovery","name":"50X","source_url":"https://models.dev/api.json"}
+{"id":"fireworks-ai","kind":"discovery","name":"Fireworks AI","source_url":"https://models.dev/api.json"}
+{"id":"fortytwo","kind":"discovery","name":"Fortytwo","source_url":"https://models.dev/api.json"}
+{"id":"freemodel","kind":"discovery","name":"FreeModel","source_url":"https://models.dev/api.json"}
+{"id":"frequency","kind":"discovery","name":"Frequency","source_url":"https://models.dev/api.json"}
+{"id":"friendli","kind":"discovery","name":"Friendli","source_url":"https://models.dev/api.json"}
+{"id":"frogbot","kind":"discovery","name":"FrogBot","source_url":"https://models.dev/api.json"}
+{"id":"gisoo","kind":"discovery","name":"Gisoo","source_url":"https://models.dev/api.json"}
+{"id":"github-copilot","kind":"discovery","name":"GitHub Copilot","source_url":"https://models.dev/api.json"}
+{"id":"gitlab","kind":"discovery","name":"GitLab Duo","source_url":"https://models.dev/api.json"}
+{"id":"gmicloud","kind":"discovery","name":"GMI Cloud","source_url":"https://models.dev/api.json"}
+{"id":"gnani","kind":"discovery","name":"Gnani AI","source_url":"https://models.dev/api.json"}
+{"id":"google-vertex","kind":"discovery","name":"Vertex","source_url":"https://models.dev/api.json"}
+{"id":"google-vertex-anthropic","kind":"discovery","name":"Vertex (Anthropic)","source_url":"https://models.dev/api.json"}
+{"id":"graphn","kind":"discovery","name":"GraphN","source_url":"https://models.dev/api.json"}
+{"id":"greenpt","kind":"discovery","name":"GreenPT","source_url":"https://models.dev/api.json"}
+{"id":"groq","kind":"discovery","name":"Groq","source_url":"https://models.dev/api.json"}
+{"id":"helicone","kind":"discovery","name":"Helicone","source_url":"https://models.dev/api.json"}
+{"id":"hetzner","kind":"discovery","name":"Hetzner","source_url":"https://models.dev/api.json"}
+{"id":"hopper","kind":"discovery","name":"Hopper","source_url":"https://models.dev/api.json"}
+{"id":"hostinger-router","kind":"discovery","name":"Hostinger Router","source_url":"https://models.dev/api.json"}
+{"id":"hpc-ai","kind":"discovery","name":"HPC-AI","source_url":"https://models.dev/api.json"}
+{"id":"huawei-maas","kind":"discovery","name":"Huawei Cloud MAAS","source_url":"https://models.dev/api.json"}
+{"id":"hubris","kind":"discovery","name":"Hubris","source_url":"https://models.dev/api.json"}
+{"id":"huggingface","kind":"discovery","name":"Hugging Face","source_url":"https://models.dev/api.json"}
+{"id":"humain","kind":"discovery","name":"HUMAIN","source_url":"https://models.dev/api.json"}
+{"id":"hyper","kind":"discovery","name":"Charm Hyper","source_url":"https://models.dev/api.json"}
+{"id":"impossibl","kind":"discovery","name":"Impossibl","source_url":"https://models.dev/api.json"}
+{"id":"inception","kind":"discovery","name":"Inception","source_url":"https://models.dev/api.json"}
+{"id":"inceptron","kind":"discovery","name":"Inceptron","source_url":"https://models.dev/api.json"}
+{"id":"inco","kind":"discovery","name":"Inco","source_url":"https://models.dev/api.json"}
+{"id":"infer","kind":"discovery","name":"Infer by Flow7","source_url":"https://models.dev/api.json"}
+{"id":"inferall","kind":"discovery","name":"InferAll","source_url":"https://models.dev/api.json"}
+{"id":"inference","kind":"discovery","name":"Inference","source_url":"https://models.dev/api.json"}
+{"id":"inference-coop","kind":"discovery","name":"Inference Cooperative","source_url":"https://models.dev/api.json"}
+{"id":"inferenceapis","kind":"discovery","name":"Inference APIs","source_url":"https://models.dev/api.json"}
+{"id":"inferris","kind":"discovery","name":"Inferris","source_url":"https://models.dev/api.json"}
+{"id":"infersia","kind":"discovery","name":"Infersia","source_url":"https://models.dev/api.json"}
+{"id":"inferx","kind":"discovery","name":"InferX","source_url":"https://models.dev/api.json"}
+{"id":"infomaniak","kind":"discovery","name":"Infomaniak","source_url":"https://models.dev/api.json"}
+{"id":"io-net","kind":"discovery","name":"IO.NET","source_url":"https://models.dev/api.json"}
+{"id":"isoquant","kind":"discovery","name":"Isoquant","source_url":"https://models.dev/api.json"}
+{"id":"iteracompute","kind":"discovery","name":"IteraCompute","source_url":"https://models.dev/api.json"}
+{"id":"jalapeno","kind":"discovery","name":"Jalapeno Cloud","source_url":"https://models.dev/api.json"}
+{"id":"jiekou","kind":"discovery","name":"Jiekou.AI","source_url":"https://models.dev/api.json"}
+{"id":"joingonka","kind":"discovery","name":"JoinGonka","source_url":"https://models.dev/api.json"}
+{"id":"jzstoken","kind":"discovery","name":"JZSTOKEN","source_url":"https://models.dev/api.json"}
+{"id":"keln","kind":"discovery","name":"Keln","source_url":"https://models.dev/api.json"}
+{"id":"kenari","kind":"discovery","name":"Kenari","source_url":"https://models.dev/api.json"}
+{"id":"kilo","kind":"discovery","name":"Kilo Gateway","source_url":"https://models.dev/api.json"}
+{"id":"kimchi","kind":"discovery","name":"Kimchi Inference","source_url":"https://models.dev/api.json"}
+{"id":"kimi-code-plan-cn","kind":"discovery","name":"Kimi For Coding (kimi.com)","source_url":"https://models.dev/api.json"}
+{"id":"kimi-code-plan-global","kind":"discovery","name":"Kimi For Coding (kimi.ai)","source_url":"https://models.dev/api.json"}
+{"id":"kitani","kind":"discovery","name":"Kitani","source_url":"https://models.dev/api.json"}
+{"id":"klavo","kind":"discovery","name":"Klavo AI","source_url":"https://models.dev/api.json"}
+{"id":"klokintegration","kind":"discovery","name":"klokintegration.se","source_url":"https://models.dev/api.json"}
+{"id":"korouter","kind":"discovery","name":"KoRouter","source_url":"https://models.dev/api.json"}
+{"id":"kosmik","kind":"discovery","name":"Kosmik Compute","source_url":"https://models.dev/api.json"}
+{"id":"kuae-cloud-coding-plan","kind":"discovery","name":"KUAE Cloud Coding Plan","source_url":"https://models.dev/api.json"}
+{"id":"kunavo","kind":"discovery","name":"Kunavo","source_url":"https://models.dev/api.json"}
+{"id":"liquid","kind":"discovery","name":"Architect Inference","source_url":"https://models.dev/api.json"}
+{"id":"lithosai","kind":"discovery","name":"LithosAI","source_url":"https://models.dev/api.json"}
+{"id":"llmgateway","kind":"discovery","name":"DevPass (LLM Gateway)","source_url":"https://models.dev/api.json"}
+{"id":"llmgateway-providers","kind":"discovery","name":"LLM Gateway","source_url":"https://models.dev/api.json"}
+{"id":"llmtr","kind":"discovery","name":"LLMTR","source_url":"https://models.dev/api.json"}
+{"id":"lmstudio","kind":"discovery","name":"LMStudio","source_url":"https://models.dev/api.json"}
+{"id":"logits","kind":"discovery","name":"Logits","source_url":"https://models.dev/api.json"}
+{"id":"longcat","kind":"discovery","name":"LongCat","source_url":"https://models.dev/api.json"}
+{"id":"lowrouter","kind":"discovery","name":"LowRouter","source_url":"https://models.dev/api.json"}
+{"id":"lucidquery","kind":"discovery","name":"LucidQuery","source_url":"https://models.dev/api.json"}
+{"id":"lyceum","kind":"discovery","name":"Lyceum","source_url":"https://models.dev/api.json"}
+{"id":"lynkr","kind":"discovery","name":"Lynkr","source_url":"https://models.dev/api.json"}
+{"id":"mallard","kind":"discovery","name":"Mallard AI","source_url":"https://models.dev/api.json"}
+{"id":"meganova","kind":"discovery","name":"Meganova","source_url":"https://models.dev/api.json"}
+{"id":"melious","kind":"discovery","name":"Melious","source_url":"https://models.dev/api.json"}
+{"id":"meragpt","kind":"discovery","name":"meraGPT","source_url":"https://models.dev/api.json"}
+{"id":"merge-gateway","kind":"discovery","name":"Merge Gateway","source_url":"https://models.dev/api.json"}
+{"id":"meta","kind":"discovery","name":"Meta","source_url":"https://models.dev/api.json"}
+{"id":"minimax","kind":"discovery","name":"MiniMax (minimax.io)","source_url":"https://models.dev/api.json"}
+{"id":"minimax-cn","kind":"discovery","name":"MiniMax (minimax.cn)","source_url":"https://models.dev/api.json"}
+{"id":"minimax-cn-coding-plan","kind":"discovery","name":"MiniMax Token Plan (minimax.cn)","source_url":"https://models.dev/api.json"}
+{"id":"minimax-coding-plan","kind":"discovery","name":"MiniMax Token Plan (minimax.io)","source_url":"https://models.dev/api.json"}
+{"id":"mistral","kind":"discovery","name":"Mistral","source_url":"https://models.dev/api.json"}
+{"id":"mixlayer","kind":"discovery","name":"Mixlayer","source_url":"https://models.dev/api.json"}
+{"id":"moark","kind":"discovery","name":"Moark","source_url":"https://models.dev/api.json"}
+{"id":"modal","kind":"discovery","name":"Modal","source_url":"https://models.dev/api.json"}
+{"id":"model-oracle-ai","kind":"discovery","name":"Model Oracle AI","source_url":"https://models.dev/api.json"}
+{"id":"modelis","kind":"discovery","name":"Modelis","source_url":"https://models.dev/api.json"}
+{"id":"modelscope","kind":"discovery","name":"ModelScope","source_url":"https://models.dev/api.json"}
+{"id":"modular","kind":"discovery","name":"Modular","source_url":"https://models.dev/api.json"}
+{"id":"moneo","kind":"discovery","name":"Moneo","source_url":"https://models.dev/api.json"}
+{"id":"moonshotai","kind":"discovery","name":"Moonshot AI","source_url":"https://models.dev/api.json"}
+{"id":"moonshotai-cn","kind":"discovery","name":"Moonshot AI (China)","source_url":"https://models.dev/api.json"}
+{"id":"morph","kind":"discovery","name":"Morph","source_url":"https://models.dev/api.json"}
+{"id":"munito","kind":"discovery","name":"Munito AI","source_url":"https://models.dev/api.json"}
+{"id":"munito-eu","kind":"discovery","name":"Munito AI (EU)","source_url":"https://models.dev/api.json"}
+{"id":"nan","kind":"discovery","name":"NaN","source_url":"https://models.dev/api.json"}
+{"id":"nano-gpt","kind":"discovery","name":"NanoGPT","source_url":"https://models.dev/api.json"}
+{"id":"nearai","kind":"discovery","name":"NEAR AI Cloud","source_url":"https://models.dev/api.json"}
+{"id":"nebius","kind":"discovery","name":"Nebius Token Factory","source_url":"https://models.dev/api.json"}
+{"id":"neon","kind":"discovery","name":"Neon","source_url":"https://models.dev/api.json"}
+{"id":"neosmith","kind":"discovery","name":"NeoSmith","source_url":"https://models.dev/api.json"}
+{"id":"neuralwatt","kind":"discovery","name":"Neuralwatt","source_url":"https://models.dev/api.json"}
+{"id":"nodecode","kind":"discovery","name":"Nodecode","source_url":"https://models.dev/api.json"}
+{"id":"nokeep","kind":"discovery","name":"nokeep","source_url":"https://models.dev/api.json"}
+{"id":"nova","kind":"discovery","name":"Nova","source_url":"https://models.dev/api.json"}
+{"id":"novita-ai","kind":"discovery","name":"Novita AI","source_url":"https://models.dev/api.json"}
+{"id":"nvidia","kind":"discovery","name":"Nvidia","source_url":"https://models.dev/api.json"}
+{"id":"oathbreaker","kind":"discovery","name":"Oathbreaker AI","source_url":"https://models.dev/api.json"}
+{"id":"obscurify","kind":"discovery","name":"Obscurify.ai","source_url":"https://models.dev/api.json"}
+{"id":"oci","kind":"discovery","name":"OCI Generative AI","source_url":"https://models.dev/api.json"}
+{"id":"ofox","kind":"discovery","name":"Ofox","source_url":"https://models.dev/api.json"}
+{"id":"ollama-cloud","kind":"discovery","name":"Ollama Cloud","source_url":"https://models.dev/api.json"}
+{"id":"opencode","kind":"discovery","name":"OpenCode","source_url":"https://models.dev/api.json"}
+{"id":"opencode-go","kind":"discovery","name":"OpenCode Go","source_url":"https://models.dev/api.json"}
+{"id":"openreason","kind":"discovery","name":"OpenReason","source_url":"https://models.dev/api.json"}
+{"id":"opper","kind":"discovery","name":"Opper","source_url":"https://models.dev/api.json"}
+{"id":"orcarouter","kind":"discovery","name":"OrcaRouter","source_url":"https://models.dev/api.json"}
+{"id":"outerlabs","kind":"discovery","name":"Outer Labs","source_url":"https://models.dev/api.json"}
+{"id":"ovhcloud","kind":"discovery","name":"OVHcloud AI Endpoints","source_url":"https://models.dev/api.json"}
+{"id":"paraloncloud","kind":"discovery","name":"ParalonCloud","source_url":"https://models.dev/api.json"}
+{"id":"pareto","kind":"discovery","name":"Pareto Inference","source_url":"https://models.dev/api.json"}
+{"id":"pendra","kind":"discovery","name":"Pendra","source_url":"https://models.dev/api.json"}
+{"id":"perplexity","kind":"discovery","name":"Perplexity","source_url":"https://models.dev/api.json"}
+{"id":"perplexity-agent","kind":"discovery","name":"Perplexity Agent","source_url":"https://models.dev/api.json"}
+{"id":"phala","kind":"discovery","name":"Phala","source_url":"https://models.dev/api.json"}
+{"id":"phase","kind":"discovery","name":"Phase Router","source_url":"https://models.dev/api.json"}
+{"id":"pioneer","kind":"discovery","name":"Pioneer","source_url":"https://models.dev/api.json"}
+{"id":"poe","kind":"discovery","name":"Poe","source_url":"https://models.dev/api.json"}
+{"id":"poolside","kind":"discovery","name":"Poolside","source_url":"https://models.dev/api.json"}
+{"id":"powerspring","kind":"discovery","name":"Powerspring","source_url":"https://models.dev/api.json"}
+{"id":"primalabs","kind":"discovery","name":"PrimaLabs","source_url":"https://models.dev/api.json"}
+{"id":"prime","kind":"discovery","name":"Prime Inference","source_url":"https://models.dev/api.json"}
+{"id":"privatemode-ai","kind":"discovery","name":"Privatemode","source_url":"https://models.dev/api.json"}
+{"id":"proxystacks","kind":"discovery","name":"ProxyStacks Relay","source_url":"https://models.dev/api.json"}
+{"id":"qihang-ai","kind":"discovery","name":"QiHang","source_url":"https://models.dev/api.json"}
+{"id":"qiniu-ai","kind":"discovery","name":"Qiniu","source_url":"https://models.dev/api.json"}
+{"id":"qvac","kind":"discovery","name":"QVAC","source_url":"https://models.dev/api.json"}
+{"id":"rayline","kind":"discovery","name":"Rayline","source_url":"https://models.dev/api.json"}
+{"id":"reflection","kind":"discovery","name":"Reflection","source_url":"https://models.dev/api.json"}
+{"id":"refuseless","kind":"discovery","name":"Refuseless","source_url":"https://models.dev/api.json"}
+{"id":"regolo-ai","kind":"discovery","name":"Regolo AI","source_url":"https://models.dev/api.json"}
+{"id":"requesty","kind":"discovery","name":"Requesty","source_url":"https://models.dev/api.json"}
+{"id":"respan","kind":"discovery","name":"Respan","source_url":"https://models.dev/api.json"}
+{"id":"routing-run","kind":"discovery","name":"routing.run","source_url":"https://models.dev/api.json"}
+{"id":"ruapi","kind":"discovery","name":"RuAPI","source_url":"https://models.dev/api.json"}
+{"id":"runcrate","kind":"discovery","name":"Runcrate","source_url":"https://models.dev/api.json"}
+{"id":"runinfra","kind":"discovery","name":"RunInfra","source_url":"https://models.dev/api.json"}
+{"id":"sagg","kind":"discovery","name":"SAGG","source_url":"https://models.dev/api.json"}
+{"id":"sakana","kind":"discovery","name":"Sakana AI","source_url":"https://models.dev/api.json"}
+{"id":"salad-cloud","kind":"discovery","name":"SaladCloud AI Gateway","source_url":"https://models.dev/api.json"}
+{"id":"sambanova","kind":"discovery","name":"SambaNova","source_url":"https://models.dev/api.json"}
+{"id":"sandbase","kind":"discovery","name":"SandBase","source_url":"https://models.dev/api.json"}
+{"id":"sap-ai-core","kind":"discovery","name":"SAP AI Core","source_url":"https://models.dev/api.json"}
+{"id":"sarvam","kind":"discovery","name":"Sarvam AI","source_url":"https://models.dev/api.json"}
+{"id":"saygm","kind":"discovery","name":"SayGM","source_url":"https://models.dev/api.json"}
+{"id":"scaleway","kind":"discovery","name":"Scaleway","source_url":"https://models.dev/api.json"}
+{"id":"scnet-token-plan","kind":"discovery","name":"SCNet Token Plan","source_url":"https://models.dev/api.json"}
+{"id":"scx-ai","kind":"discovery","name":"SCX.ai","source_url":"https://models.dev/api.json"}
+{"id":"sensenova","kind":"discovery","name":"SenseNova (China)","source_url":"https://models.dev/api.json"}
+{"id":"siliconflow","kind":"discovery","name":"SiliconFlow","source_url":"https://models.dev/api.json"}
+{"id":"siliconflow-cn","kind":"discovery","name":"SiliconFlow (China)","source_url":"https://models.dev/api.json"}
+{"id":"snowflake-cortex","kind":"discovery","name":"Snowflake Cortex","source_url":"https://models.dev/api.json"}
+{"id":"sokkan","kind":"discovery","name":"SOKKAN Router","source_url":"https://models.dev/api.json"}
+{"id":"sparrowcodes","kind":"discovery","name":"SparrowCodes","source_url":"https://models.dev/api.json"}
+{"id":"stackit","kind":"discovery","name":"STACKIT","source_url":"https://models.dev/api.json"}
+{"id":"standardcompute","kind":"discovery","name":"Standard Compute","source_url":"https://models.dev/api.json"}
+{"id":"steadyrouter","kind":"discovery","name":"SteadyRouter","source_url":"https://models.dev/api.json"}
+{"id":"stepfun","kind":"discovery","name":"StepFun (China)","source_url":"https://models.dev/api.json"}
+{"id":"stepfun-ai","kind":"discovery","name":"StepFun (Global)","source_url":"https://models.dev/api.json"}
+{"id":"stepfun-ai-step-plan","kind":"discovery","name":"StepFun Step Plan (Global)","source_url":"https://models.dev/api.json"}
+{"id":"stepfun-step-plan","kind":"discovery","name":"StepFun Step Plan (China)","source_url":"https://models.dev/api.json"}
+{"id":"stepping-stone","kind":"discovery","name":"stepping stone AG","source_url":"https://models.dev/api.json"}
+{"id":"subconscious","kind":"discovery","name":"Subconscious","source_url":"https://models.dev/api.json"}
+{"id":"submodel","kind":"discovery","name":"submodel","source_url":"https://models.dev/api.json"}
+{"id":"subq","kind":"discovery","name":"SubQ","source_url":"https://models.dev/api.json"}
+{"id":"superbot-gg","kind":"discovery","name":"superbot","source_url":"https://models.dev/api.json"}
+{"id":"synthetic","kind":"discovery","name":"Synthetic","source_url":"https://models.dev/api.json"}
+{"id":"synthorai","kind":"discovery","name":"Synthorai","source_url":"https://models.dev/api.json"}
+{"id":"teamorouter","kind":"discovery","name":"TeamoRouter","source_url":"https://models.dev/api.json"}
+{"id":"teapot-router","kind":"discovery","name":"Teapot Router","source_url":"https://models.dev/api.json"}
+{"id":"tencent-coding-plan","kind":"discovery","name":"Tencent Coding Plan (China)","source_url":"https://models.dev/api.json"}
+{"id":"tencent-token-plan","kind":"discovery","name":"Tencent Token Plan","source_url":"https://models.dev/api.json"}
+{"id":"tencent-token-plan-intl","kind":"discovery","name":"Tencent Token Plan (International)","source_url":"https://models.dev/api.json"}
+{"id":"tencent-tokenhub","kind":"discovery","name":"Tencent TokenHub","source_url":"https://models.dev/api.json"}
+{"id":"tensorx","kind":"discovery","name":"TensorX","source_url":"https://models.dev/api.json"}
+{"id":"tenstorrent","kind":"discovery","name":"Tenstorrent","source_url":"https://models.dev/api.json"}
+{"id":"the-grid-ai","kind":"discovery","name":"The Grid AI","source_url":"https://models.dev/api.json"}
+{"id":"therouter","kind":"discovery","name":"TheRouter","source_url":"https://models.dev/api.json"}
+{"id":"thinkingmachines","kind":"discovery","name":"Thinking Machines","source_url":"https://models.dev/api.json"}
+{"id":"tinfoil","kind":"discovery","name":"Tinfoil","source_url":"https://models.dev/api.json"}
+{"id":"toapis","kind":"discovery","name":"ToAPIs","source_url":"https://models.dev/api.json"}
+{"id":"togetherai","kind":"discovery","name":"Together AI","source_url":"https://models.dev/api.json"}
+{"id":"tokengo","kind":"discovery","name":"TokenGo","source_url":"https://models.dev/api.json"}
+{"id":"tokenharbor","kind":"discovery","name":"Token Harbor","source_url":"https://models.dev/api.json"}
+{"id":"tokenify","kind":"discovery","name":"Tokenify","source_url":"https://models.dev/api.json"}
+{"id":"tokenlab","kind":"discovery","name":"TokenLab","source_url":"https://models.dev/api.json"}
+{"id":"tokenrouter","kind":"discovery","name":"TokenRouter","source_url":"https://models.dev/api.json"}
+{"id":"tokenwatt","kind":"discovery","name":"TokenWatt","source_url":"https://models.dev/api.json"}
+{"id":"trustedrouter","kind":"discovery","name":"TrustedRouter","source_url":"https://models.dev/api.json"}
+{"id":"trustedtokens","kind":"discovery","name":"TrustedTokens","source_url":"https://models.dev/api.json"}
+{"id":"umans-ai","kind":"discovery","name":"Umans AI","source_url":"https://models.dev/api.json"}
+{"id":"umans-ai-coding-plan","kind":"discovery","name":"Umans AI Coding Plan","source_url":"https://models.dev/api.json"}
+{"id":"unbiased","kind":"discovery","name":"Pareto by Unbiased","source_url":"https://models.dev/api.json"}
+{"id":"uncensuredai","kind":"discovery","name":"UncensuredAI","source_url":"https://models.dev/api.json"}
+{"id":"unorouter","kind":"discovery","name":"UnoRouter","source_url":"https://models.dev/api.json"}
+{"id":"unrestricted","kind":"discovery","name":"Unrestricted","source_url":"https://models.dev/api.json"}
+{"id":"uplinkswitch","kind":"discovery","name":"UplinkSwitch","source_url":"https://models.dev/api.json"}
+{"id":"upstage","kind":"discovery","name":"Upstage","source_url":"https://models.dev/api.json"}
+{"id":"vancine","kind":"discovery","name":"Vancine","source_url":"https://models.dev/api.json"}
+{"id":"venice","kind":"discovery","name":"Venice AI","source_url":"https://models.dev/api.json"}
+{"id":"vercel","kind":"discovery","name":"Vercel AI Gateway","source_url":"https://models.dev/api.json"}
+{"id":"verda","kind":"discovery","name":"Verda","source_url":"https://models.dev/api.json"}
+{"id":"vispark","kind":"discovery","name":"Vispark","source_url":"https://models.dev/api.json"}
+{"id":"vivgrid","kind":"discovery","name":"Vivgrid","source_url":"https://models.dev/api.json"}
+{"id":"volcengine","kind":"discovery","name":"Volcengine Ark","source_url":"https://models.dev/api.json"}
+{"id":"volcengine-coding-plan","kind":"discovery","name":"Volcengine Ark Coding Plan","source_url":"https://models.dev/api.json"}
+{"id":"vultr","kind":"discovery","name":"Vultr","source_url":"https://models.dev/api.json"}
+{"id":"wafer.ai","kind":"discovery","name":"Wafer","source_url":"https://models.dev/api.json"}
+{"id":"wallaby","kind":"discovery","name":"Wallaby","source_url":"https://models.dev/api.json"}
+{"id":"wally","kind":"discovery","name":"Wally","source_url":"https://models.dev/api.json"}
+{"id":"wandb","kind":"discovery","name":"CoreWeave","source_url":"https://models.dev/api.json"}
+{"id":"watsonx","kind":"discovery","name":"watsonx.ai","source_url":"https://models.dev/api.json"}
+{"id":"watt","kind":"discovery","name":"Watt Cloud","source_url":"https://models.dev/api.json"}
+{"id":"xai","kind":"discovery","name":"SpaceXSI","source_url":"https://models.dev/api.json"}
+{"id":"xiaomi","kind":"discovery","name":"Xiaomi","source_url":"https://models.dev/api.json"}
+{"id":"xiaomi-token-plan-ams","kind":"discovery","name":"Xiaomi Token Plan (Europe)","source_url":"https://models.dev/api.json"}
+{"id":"xiaomi-token-plan-cn","kind":"discovery","name":"Xiaomi Token Plan (China)","source_url":"https://models.dev/api.json"}
+{"id":"xiaomi-token-plan-sgp","kind":"discovery","name":"Xiaomi Token Plan (Singapore)","source_url":"https://models.dev/api.json"}
+{"id":"xpersona","kind":"discovery","name":"Xpersona","source_url":"https://models.dev/api.json"}
+{"id":"xxapi","kind":"discovery","name":"xxapi","source_url":"https://models.dev/api.json"}
+{"id":"zai","kind":"discovery","name":"Z.AI","source_url":"https://models.dev/api.json"}
+{"id":"zai-coding-plan","kind":"discovery","name":"Z.AI Coding Plan","source_url":"https://models.dev/api.json"}
+{"id":"zeldoc","kind":"discovery","name":"Zeldoc","source_url":"https://models.dev/api.json"}
+{"id":"zenifra","kind":"discovery","name":"Zenifra","source_url":"https://models.dev/api.json"}
+{"id":"zenmux","kind":"discovery","name":"ZenMux","source_url":"https://models.dev/api.json"}
+{"id":"zerogpu","kind":"discovery","name":"ZeroGPU","source_url":"https://models.dev/api.json"}
+{"id":"zhipuai","kind":"discovery","name":"Zhipu AI","source_url":"https://models.dev/api.json"}
+{"id":"zhipuai-coding-plan","kind":"discovery","name":"Zhipu AI Coding Plan","source_url":"https://models.dev/api.json"}
+{"id":"zro","kind":"discovery","name":"Zro","source_url":"https://models.dev/api.json"}
+{"id":"river","kind":"discovery","name":"River.ai","source_url":"https://docs.river.ai/guides/inference-models/"}

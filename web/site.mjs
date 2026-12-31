@@ -1,5 +1,5 @@
 import fields from '../Sources/ModelCatalogUpdates/chat-fields.json' with { type: 'json' };
-import { describe, labels, renderPage } from './pages.mjs';
+import { describe, discoveryRow, labels, renderPage } from './pages.mjs';
 import formats from '../native-v1.json' with { type: 'json' };
 import { eligibleSQL, nativeFeeds } from './native.mjs';
 import { headings, parameters, queryCards, querySQL } from './query.mjs';
@@ -37,6 +37,27 @@ export function openSite(db, sql, hash) {
       (pin.chatChecks ??= []).push(check);
     }
   }
+  if (rows) {
+    // Discovery routes live in v2. The legacy app projection stays bounded.
+    const discovery = db.all(`SELECT r.rowid AS route, r.provider_id AS provider, p.name AS providerLabel,
+        r.id, r.name, r.description, r.type, r.canonical_model_id, r.reasoning, r.tool_call,
+        r.structured_output, r.attachment, r.input_modalities, r.output_modalities, r.output_tokens,
+        r.cost_source_url
+      FROM remote_models r JOIN providers p ON p.id=r.provider_id WHERE p.kind='discovery' ORDER BY r.rowid`);
+    // Some directories use an existing display name (e.g. Amazon Bedrock).
+    // Keep the provider selector unambiguous even for identical model IDs.
+    const owners = new Map(rows.filter(r => r.provider).map(r => [r.providerLabel, r.provider]));
+    for (const record of discovery) {
+      const row = discoveryRow(record);
+      const owner = owners.get(row.providerLabel);
+      if (owner && owner !== row.provider) {
+        row.providerLabel = `${row.providerLabel} (${row.provider})`;
+        row.providerAlias = row.providerLabel;
+      }
+      owners.set(row.providerLabel, row.provider);
+      rows.push(row);
+    }
+  }
   const entries = sql.labels ?? rows.map(labels);
   db.run(sql.index, [JSON.stringify(entries)]);
   db.exec('CREATE UNIQUE INDEX temp.card_key ON cards(n); CREATE INDEX temp.card_location ON cards(area,archived,hancho); PRAGMA query_only=ON;');
@@ -55,7 +76,8 @@ export function openSite(db, sql, hash) {
     }
     const creators = choices(`SELECT DISTINCT creator FROM cards ${where} ORDER BY creator COLLATE NOCASE`).map(r => r.creator);
     const providers = choices(`SELECT DISTINCT provider FROM cards ${where} ORDER BY provider COLLATE NOCASE`).map(r => r.provider);
-    return { capabilities, creators, providers };
+    const types = choices(`SELECT DISTINCT type FROM cards ${where} ORDER BY type COLLATE NOCASE`).map(r => r.type);
+    return { capabilities, creators, providers, types };
   };
 
   const site = {

@@ -69,6 +69,10 @@ function check(db) {
           WHERE p.default_speed NOT IN (SELECT value FROM json_each(p.speeds))
              OR (p.default_reasoning IS NOT NULL AND p.default_reasoning NOT IN (SELECT value FROM json_each(p.reasoning_efforts)))`,
     'Unknown request default');
+  reject(`SELECT m.provider_id, m.id FROM remote_models m JOIN providers p ON p.id=m.provider_id
+          LEFT JOIN request_profiles r ON r.provider_id=m.provider_id AND r.model_id=m.id
+          WHERE p.kind='discovery' AND (m.catalog_only=0 OR r.model_id IS NOT NULL
+             OR m.api_method IS NOT NULL OR m.access IS NOT NULL)`, 'Invalid discovery route');
   reject(`SELECT v.provider_id,v.model_id FROM provider_verifications v
           JOIN providers p ON p.id=v.provider_id WHERE p.adapter IS NULL`, 'Missing verified adapter');
   reject(`SELECT model_id FROM benchmark_scores WHERE benchmark='artificial_analysis'
@@ -138,7 +142,8 @@ function populate(db, directory) {
         if (!statements.has(columns)) {
           statements.set(columns, db.prepare(`INSERT INTO ${name} (${columns}) VALUES (${keys.map(() => '?')})`));
         }
-        statements.get(columns).run(...Object.values(record).map(bind));
+        statements.get(columns).run(...keys.map(key =>
+          key === 'interleaved' ? JSON.stringify(record[key]) : bind(record[key])));
       } catch (error) {
         throw new Error(`${file}:${index + 1}: ${error.message}`, { cause: error });
       }

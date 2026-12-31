@@ -31,7 +31,17 @@ test('the bundled, downloadable and backwards-compatible snapshots represent one
   assert.match(legacy.verification_contract, /generation.*tool-call.*adapter/);
   assert.equal(get('SELECT count(*) AS n FROM provider_verifications').n,
     legacy.providers.reduce((n, p) => n + p.models.length, 0));
-  assert.equal(get('SELECT count(*) AS n FROM remote_models').n, Object.keys(legacy.remote_decision).length
+  const discovered = db.prepare("SELECT id, adapter FROM providers WHERE kind='discovery'").all();
+  for (const { id, adapter } of discovered) {
+    assert.equal(adapter, null);
+    assert.ok(!Object.hasOwn(legacy.model_info.providers, id));
+    assert.ok(!legacy.providers.some(p => p.id === id));
+  }
+  const routes = get(`SELECT count(*) AS n FROM remote_models m JOIN providers p ON m.provider_id=p.id
+    WHERE p.kind='discovery' AND m.catalog_only=1`).n;
+  assert.ok(discovered.some(p => p.id === 'river'));
+  assert.ok(discovered.some(p => p.id === 'mistral'));
+  assert.equal(get('SELECT count(*) AS n FROM remote_models').n, routes + Object.keys(legacy.remote_decision).length
     + Object.values(legacy.model_info.providers).reduce((n, p) => n + Object.keys(p.models).length, 0));
   assert.equal(get('SELECT count(*) AS n FROM request_profiles').n, Object.keys(legacy.reviewed_openai.models).length);
   assert.equal(get('SELECT count(*) AS n FROM ollama_listings').n, legacy.ollama_local.models.length);

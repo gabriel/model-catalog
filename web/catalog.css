@@ -122,7 +122,7 @@ input::placeholder { color: var(--muted); }
 .catalog-filters .results:has(.empty) { justify-content: center; padding: 3rem 0; flex-wrap: wrap; }
 .quick, .pills { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
 .quick { grid-column: 1 / -1; gap: 0.85rem; }
-.pills:last-child { margin-left: auto; }
+.pills:last-child:not(:only-child) { margin-left: auto; }
 .pills button {
   border-radius: 2rem;
   background: var(--soft);
@@ -166,8 +166,7 @@ td { font-variant-numeric: tabular-nums; }
 .base-scores li { display: flex; flex-wrap: wrap; gap: 0 0.7rem; padding-block: 0.25rem; }
 .base-scores strong { min-width: 2ch; font-variant-numeric: tabular-nums; }
 .base-scores span { color: var(--secondary); }
-#remote tbody tr:nth-child(even) td, #local :where(table:not(.grouped) tr:nth-child(even of :is([data-model-id], .variants):not([hidden]))) td { background: var(--soft); }
-#remote tbody tr:is(:hover, :has(details[open])) td { background: var(--selected); }
+#local :where(table:not(.grouped) tr:nth-child(even of :is([data-model-id], .variants):not([hidden]))) td { background: var(--soft); }
 td:first-child { border-radius: 8px 0 0 8px; }
 td:last-child { border-radius: 0 8px 8px 0; }
 td[data-value=""] { color: var(--muted); }
@@ -201,6 +200,8 @@ details[open] > summary::before, .disclosure[aria-expanded=true]::before { trans
 tr:has(details[open]) td { vertical-align: top; }
 .capabilities { font-size: 0.79rem; }
 @media (min-width: 68rem) {
+  #remote tbody tr:nth-child(even) td { background: var(--soft); }
+  #remote tbody tr:is(:hover, :has(details[open])) td { background: var(--selected); }
   tr:not(:has(details[open])) .capabilities span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #remote tr:not(:has(details[open])) .identity { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
@@ -209,6 +210,7 @@ tr:has(details[open]) td { vertical-align: top; }
   .catalog-search { grid-column: 1 / -1; }
 }
 @media (width < 68rem) {
+  #remote tbody tr:has(details[open]) { background: var(--selected); }
   .bar { gap: 0.75rem; }
   .catalog-nav a { gap: 0.35rem; }
   .catalog-nav .icon { display: none; }

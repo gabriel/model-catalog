@@ -63,10 +63,13 @@ class CatalogSourceTests(unittest.TestCase):
     def test_projected_records_round_trip_to_reviewable_rows(self):
         tables = source.local_rows(self.original) | source.remote_rows(self.original)
         tables.update(source.listing_rows(self.original["ollama_local"]["models"]))
+        providers = map(json.loads, (self.data / "providers.jsonl").read_text().splitlines())
+        discovery = {p["id"] for p in providers if p["kind"] == "discovery"}
         for table, records in tables.items():
             with self.subTest(table=table):
                 path = self.data / f"{table}.jsonl"
-                self.assertCountEqual(records, list(map(json.loads, path.read_text().splitlines())))
+                rows = map(json.loads, path.read_text().splitlines())
+                self.assertCountEqual(records, [r for r in rows if r.get("provider_id") not in discovery])
 
     def test_refresh_only_changes_one_fact_and_updates_bundled_database(self):
         updated = copy.deepcopy(self.original)

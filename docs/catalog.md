@@ -29,7 +29,7 @@ The selector in [build.rs](../build.rs) runs without Xcode, Metal or llama.cpp.
 
 Use the [update-model-catalog skill](../.agents/skills/update-model-catalog/SKILL.md)
 for a routine refresh. Its command, `python3 scripts/update-model-catalog.py --daily`,
-combines Models.dev models and pricing, new Ollama listings and single-tag
+combines Models.dev and River.ai models and pricing, new Ollama listings and single-tag
 reference updates, and Hugging Face download counts in one release. It skips
 date-only changes and keeps reviewed Ollama tag sets intact. A failed fetch
 leaves the previous snapshot in place. New native downloads and benchmark
@@ -40,6 +40,26 @@ evidence need separate review.
 3. Run the [development checks](#development-checks) and open a PR. CI reproduces the bundled file byte for byte, checks IDs and ordered artifact identities against the base revision, and tests the compatibility feeds. After merge, both sites and the signed downloads use that same release.
 
 Keep the same local ID and filenames for saved chats. Assign a new ID and filenames to different weights. Use `archived` to hide a listing by default and `status: "unavailable"` to keep an incompatible pin resolvable. Keep removed provider IDs as `unlisted`.
+
+### Provider discovery
+
+The importer reads every provider in the [Models.dev API](https://models.dev/api.json).
+See the [Models.dev attribution and license](../Models.dev.txt).
+Use `--input path/to/api.json` to replay that source alone. Provider IDs follow
+the upstream keys, with `google` stored as `gemini` to preserve saved selections.
+Missing routes retain their last metadata and prices as unlisted rows. They
+become visible again when relisted, subject to the usual status and access filters.
+
+Use `--river` to refresh River.ai independently. The importer reads only the
+inference section of [public pricing](https://console.river.ai/api/public/pricing)
+and matches the exact model IDs in [River's limits table](https://docs.river.ai/guides/inference-models/).
+An undocumented limit stays unknown. No account or API key is needed.
+
+New providers enter [SQLite discovery](sqlite.md#look-up-a-provider-route)
+and the Fritz website. Imported tool and reasoning claims describe the listing.
+App support needs a reviewed adapter and verification for the exact provider
+and model. Request controls and defaults are reviewed separately. The JSON
+compatibility feeds keep their existing provider set.
 
 ### Replay the v1 migration
 
@@ -139,6 +159,12 @@ in the expanded row describe the recorded machine. Use the app for live fit.
 Hancho shows the in-process chat selection. In Fritz, **Local** includes all
 Fritz-managed downloads. **Ollama** includes managed downloads sourced from
 Ollama and additional library listings. Clear both to see the full inventory.
+
+For example, the Mistral, DeepSeek, MiniMax and Kimi GGUFs added in release 60
+have pinned file hashes, sizes and 8,192-token cache estimates. **Unverified chat**
+means there is no recorded runtime pass for those exact files. A model can fit
+the selected memory budget and still fail to load or stream. Hancho's in-process
+selection excludes pins marked `runtime_verified: false`.
 
 ### Download counts
 

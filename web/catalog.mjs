@@ -106,6 +106,11 @@ function enableCatalog(section) {
   const body = table.tBodies[0];
   const rows = [...body.rows].map(element => readRow(element, headings));
   const byNumber = new Map(rows.map(row => [row.n, row]));
+  if (!local) {
+    const routes = section.querySelector('#discovery');
+    for (const { n, ...model } of JSON.parse(routes.textContent)) byNumber.set(n, { n, model });
+    routes.remove();
+  }
   const initial = section.dataset.initial.split(',').filter(Boolean).map(n => [Number(n), 0, null]);
   const retry = document.createElement('button');
   retry.type = 'button';
@@ -114,7 +119,7 @@ function enableCatalog(section) {
   let pending, timer, last;
   const defaults = local ? 'Score' : 'Released';
   const outline = local ? localOutline(section, rows, applyFilters) : null;
-  const show = local ? outline.show : batchedRows(body);
+  const show = local ? outline.show : batchedRows(body, headings);
   const sortMenu = form.querySelector('.sort-menu') ?? document.createElement('select');
   if (!local) {
     sortMenu.setAttribute('aria-label', 'Sort models');
@@ -283,8 +288,50 @@ function enableCatalog(section) {
   form.hidden = false;
 }
 
-// Remote records include their metadata in each row. Mount those in batches.
-function batchedRows(body) {
+// Build rows for catalog-only providers as they enter a visible batch. All
+// strings from the upstream model directories are text, including markup.
+function discoveryElement({ n, model }, headings) {
+  const tr = document.createElement('tr');
+  const { id, name, creator, provider, type, capabilities, released, context } = model;
+  Object.assign(tr.dataset, { row: n, modelId: id, creator, type, capabilities: capabilities.join(', ') });
+  function append(parent, tag, text = '', className = '') {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (className) element.className = className;
+    parent.append(element);
+    return element;
+  }
+  function cell(value, text = value ?? '—') {
+    const td = tr.insertCell();
+    td.dataset.value = value ?? '';
+    td.dataset.label = headings[td.cellIndex].textContent;
+    td.textContent = text;
+    return td;
+  }
+  const details = append(cell(name, ''), 'details');
+  const title = append(append(details, 'summary'), 'span', name + ' ', 'identity');
+  append(title, 'span', type + ' · Catalog only', 'model-type');
+  const metadata = append(details, 'div', '', 'metadata');
+  append(metadata, 'small', creator + ' · ' + id);
+  append(metadata, 'p', 'Catalog only · No verified app support', 'guidance');
+  if (model.description) append(metadata, 'p', model.description, 'guidance');
+  const technical = append(metadata, 'details');
+  append(technical, 'summary', 'Technical details');
+  append(technical, 'pre', JSON.stringify(model, null, 2));
+  cell(released);
+  cell(provider);
+  for (const rate of [model.input, model.output, model.cache_read]) {
+    cell(rate, rate == null ? '—' : '$' + rate.toLocaleString('en-US', { maximumFractionDigits: 6 }));
+  }
+  cell(context, context?.toLocaleString('en-US') ?? '—');
+  const text = capabilities.filter(tag => tag !== 'Tools' || !capabilities.includes('Native tools')).join(', ');
+  const tags = cell(text, '');
+  tags.className = 'capabilities';
+  append(tags, 'span', text || '—').title = text;
+  return tr;
+}
+
+function batchedRows(body, headings) {
   let results;
   const observer = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting && entry.target === body.lastElementChild)) appendBatch();
@@ -293,7 +340,8 @@ function batchedRows(body) {
   function appendBatch() {
     observer.disconnect();
     const start = body.rows.length;
-    body.append(...results.slice(start, start + 50).map(row => row.element));
+    body.append(...results.slice(start, start + 50).map(row =>
+      row.element ??= discoveryElement(row, headings)));
     if (body.rows.length < results.length) observer.observe(body.lastElementChild);
   }
 

@@ -187,7 +187,7 @@ class HubRefreshTests(unittest.TestCase):
             (root / "src/llama-arch.cpp").write_text('{ LLM_ARCH_LLAMA, "llama" }')
             main = runpy.run_path(str(SCRIPT))["main"]
             with patch.object(source, "load", return_value=catalog), \
-                    patch.object(source, "refresh", side_effect=lambda updated, _: catalog.update(updated)) as save, \
+                    patch.object(source, "refresh", side_effect=lambda updated, _, **kw: catalog.update(updated)) as save, \
                     patch.dict(os.environ, LLAMA_CPP_SOURCE=directory), \
                     patch.object(sys, "argv", [str(SCRIPT)]), patch("urllib.request.urlopen", response):
                 main()
