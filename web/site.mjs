@@ -26,10 +26,10 @@ export function openSite(db, sql, hash) {
   const rows = sql.labels ? null : describe(catalog);
   if (rows && db.all("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='chat_test_results'").length) {
     const pins = new Map(rows.filter(row => row.kind === 'pin').map(row => [row.id, row]));
-    const checks = db.all(`SELECT r.model_id, r.load_method, r.status, r.tested_at, b.machine_id, b.test_id, m.chip, m.memory_bytes
+    const checks = db.all(`SELECT r.model_id, r.run_id, r.load_method, r.status, r.tested_at, b.machine_id, b.test_id, m.chip, m.memory_bytes
       FROM chat_test_results r JOIN chat_test_runs b ON b.id=r.run_id JOIN test_machines m ON m.id=b.machine_id
       UNION ALL
-      SELECT e.model_id, 'file', e.reason, NULL, b.machine_id, b.test_id, m.chip, m.memory_bytes
+      SELECT e.model_id, e.run_id, 'file', e.reason, NULL, b.machine_id, b.test_id, m.chip, m.memory_bytes
       FROM chat_test_exclusions e JOIN chat_test_runs b ON b.id=e.run_id JOIN test_machines m ON m.id=b.machine_id
       ORDER BY tested_at DESC`);
     for (const check of checks) {

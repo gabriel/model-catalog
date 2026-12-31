@@ -69,6 +69,7 @@ def import_reports(reports, data=source.DATA):
         for name, rows in rows_for(report, data).items():
             combined = batches.setdefault(name, [])
             combined.extend(row for row in rows if row not in combined)
+    measured = {(row["run_id"], row["model_id"]) for row in batches.get("chat_test_results", [])}
     updates = {}
     for name, new in batches.items():
         path = data / f"{name}.jsonl"
@@ -87,7 +88,16 @@ def import_reports(reports, data=source.DATA):
         else:
             # Stable public aliases must never change identity. A retry with
             # the same report is a no-op. A fresh measurement needs a new run.
+            if name in ("test_machines", "chat_tests", "chat_test_runs"):
+                identities = {row["id"]: row for row in current}
+                for row in new:
+                    if identities.setdefault(row["id"], row) != row:
+                        raise ValueError(f"Conflicting ID in {name}: {row['id']}. Use a new ID for changed details.")
             combined = current + [row for row in new if row not in current]
+            if name == "chat_test_exclusions":
+                # A resumed run can install a previously screened registry file.
+                # Keep exclusions for the same pin on other runs and machines.
+                combined = [row for row in combined if (row["run_id"], row["model_id"]) not in measured]
         if combined != current:
             updates[name] = source.merge_rows(path, current, combined)
     source.write_snapshot(updates, catalog["catalog_version"], data)

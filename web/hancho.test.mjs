@@ -206,13 +206,41 @@ test("Hancho's recommendations and report links belong to exact native pins", ()
   const pin = models.find(m => m.id === "qwen4-35b-a3b-iq3_xxs");
   const row = catalog.querySelector(`tr[data-model-id="${pin.id}"]`);
   assert.ok(row.querySelector(".metadata").textContent.includes(`Recommended Mac memory · ${pin.memory_gb} GB`));
-  assert.equal(row.querySelector(".chat-check a").href, `https://hancho.app/evals?model=${pin.id}#checks`);
-  assert.match(row.querySelector(".chat-check").textContent, /Passed.*Local Models.*addition-v1.*hancho-mac-01/s);
+  const original = tr => [...tr.querySelectorAll(".chat-check")].find(check =>
+    check.querySelector("a").href === `https://hancho.app/evals?run=20261230-hancho-mac-01&model=${tr.dataset.modelId}#checks`);
+  assert.match(original(row).textContent, /Passed.*Local Models.*addition-v1.*hancho-mac-01/s);
   const failed = catalog.querySelector('tr[data-model-id="qwen4-35b-a3b-iq1_m"]');
-  assert.match(failed.querySelector(".chat-check").textContent, /Token limit.*hancho-mac-01/s);
-  assert.equal(failed.querySelector(".hardware-results"), null);
+  assert.match(original(failed).textContent, /Token limit.*hancho-mac-01/s);
+  assert.equal(failed.querySelectorAll(".hardware-results").length,
+    models.find(m => m.id === failed.dataset.modelId).hardware_verifications?.length ?? 0);
   assert.match(row.textContent, /Hancho · Standard KV19\.69 → 3\.43 GiB/);
   assert.equal(catalog.querySelector("tr[data-model-id='qwen4-35b-a3b-ollama-q4_k_m']"), null);
+});
+
+test("catalog links for different machines select the matching run for each trial and exclusion", t => {
+  const path = testCatalog(t, db => {
+    db.exec(`INSERT INTO test_machines SELECT 'other-mac', model, 'Another chip', architecture,
+      cpu_cores, performance_cores, efficiency_cores, gpu_cores, memory_bytes, metal_working_set_bytes
+      FROM test_machines WHERE id='hancho-mac-01';
+      INSERT INTO chat_test_runs SELECT 'other-run', 'other-mac', test_id, catalog_version,
+        import_catalog_version, import_catalog_sha256, hancho_revision, fritz_revision, llama_cpp_revision,
+        macos, macos_build, memory_interval_ms FROM chat_test_runs WHERE id='20261230-hancho-mac-01';
+      UPDATE chat_test_results SET run_id='other-run' WHERE run_id='20261230-hancho-mac-01-recheck2';
+      UPDATE chat_test_exclusions SET run_id='other-run' WHERE run_id='20261230-hancho-mac-01';`);
+  });
+  const other = openNodeSite(path);
+  t.after(() => other.close());
+  const { document } = parseHTML(other.page(false, {}));
+  const rows = [...document.querySelectorAll(".chat-check")].filter(node => node.textContent.includes("other-mac"));
+  assert.ok(rows.some(node => node.textContent.includes("Not tested")));
+  assert.ok(rows.some(node => node.textContent.includes("Another chip")));
+  for (const node of rows) {
+    const href = new URL(node.querySelector("a").href);
+    const id = node.closest("tr").dataset.modelId;
+    assert.equal(href.searchParams.get("run"), "other-run");
+    if (node.textContent.includes("Not tested")) assert.equal(href.hash, "#excluded-" + id);
+    else assert.equal(href.searchParams.get("model"), id);
+  }
 });
 
 test("Qwen4 split downloads include the lookup table and share only base model evidence", () => {

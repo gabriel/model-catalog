@@ -112,10 +112,15 @@ final class ModelCatalogTests: XCTestCase {
         XCTAssertEqual(pin.local_evaluation?.chatChecksPassed, 3)
         let run = try XCTUnwrap(pin.hardware_verifications?.first)
         XCTAssertNil(run.machineID)
-        let checked = try XCTUnwrap(pin.hardware_verifications?.first { $0.machineID == "hancho-mac-01" })
-        XCTAssertEqual(checked.chip, "Apple M2 Pro")
-        XCTAssertEqual(checked.memoryGB, 32)
-        XCTAssertEqual(checked.measurements.map(\.app), ["Hancho"])
+        // Another Mac with the same hardware can supply the lowest reading for this day.
+        let checked = try XCTUnwrap(pin.hardware_verifications?.first {
+            $0.chip == "Apple M2 Pro" && $0.memoryGB == 32 && $0.verifiedAt == "2026-12-30"
+                && $0.contextTokens == 32_768 && $0.measurements.contains { $0.app == "Hancho" && $0.kvCache == .q8 }
+        })
+        XCTAssertFalse(try XCTUnwrap(checked.machineID).isEmpty)
+        if snapshot.catalog_version == 58 {
+            XCTAssertEqual(checked.machineID, "hancho-mac-01")
+        }
         XCTAssertEqual(run.chip, "Apple M2 Pro")
         XCTAssertEqual(run.minimumAvailableGiB, 3.38)
         XCTAssertEqual(run.contextTokens, 32_768)
