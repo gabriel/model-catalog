@@ -17,6 +17,8 @@ class DailyCatalogTests(unittest.TestCase):
         self.main = runpy.run_path(str(SCRIPT))["main"]
         self.source = self.main.__globals__["catalog_source"]
         self.river = self.main.__globals__["river"]
+        self.openrouter = self.main.__globals__["openrouter"]
+        self.directory = self.openrouter.Directory({"data": [{"slug": "example", "name": "Example"}]})
         self.public = {"name": "River.ai", "models": {"test": {"id": "test", "catalog_only": True}}}
         before = {"tag": "latest", "download_sizes": ["1 GB"]}
         self.after = {"tag": "latest", "download_sizes": ["2 GB"]}
@@ -40,11 +42,12 @@ class DailyCatalogTests(unittest.TestCase):
                 "current": {"id": "current", "name": "A", "catalog_only": True}}}},
         }
 
-    def run_daily(self, count, river_error=None):
+    def run_daily(self, count, river_error=None, directory_error=None):
         with patch.object(sys, "argv", [str(SCRIPT), "--daily"]), \
                 patch.object(self.source, "load", return_value=self.catalog), \
                 patch.object(self.source, "refresh", self.save), \
                 patch.object(self.river, "fetch", return_value=self.public, side_effect=river_error), \
+                patch.object(self.openrouter, "fetch", return_value=self.directory, side_effect=directory_error), \
                 patch.dict(self.main.__globals__, ollama_local=lambda: self.listings, hub_downloads=count), \
                 patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(self.feed).encode())):
             self.main()
@@ -55,6 +58,7 @@ class DailyCatalogTests(unittest.TestCase):
         self.save.assert_called_once()
         updated, previous = self.save.call_args.args
         self.assertEqual(self.save.call_args.kwargs["discovery"], self.discovery)
+        self.assertIs(self.save.call_args.kwargs["directory"], self.directory)
         self.assertNotIn("new-provider", updated["model_info"]["providers"])
         self.assertNotIn("river", updated["model_info"]["providers"])
         self.assertEqual(previous, original)
@@ -83,6 +87,23 @@ class DailyCatalogTests(unittest.TestCase):
             self.run_daily(lambda repo: 123, river_error=TimeoutError)
         self.save.assert_not_called()
         self.assertEqual(self.catalog, old)
+
+    def test_failed_directory_leaves_the_batch_untouched(self):
+        old = copy.deepcopy(self.catalog)
+        with self.assertRaises(TimeoutError):
+            self.run_daily(lambda repo: 123, directory_error=TimeoutError)
+        self.save.assert_not_called()
+        self.assertEqual(self.catalog, old)
+
+    def test_river_refresh_skips_openrouter(self):
+        with patch.object(sys, "argv", [str(SCRIPT), "--river"]), \
+                patch.object(self.source, "load", return_value=self.catalog), \
+                patch.object(self.source, "refresh", self.save), \
+                patch.object(self.river, "fetch", return_value=self.public), \
+                patch.object(self.openrouter, "fetch") as directory:
+            self.main()
+        directory.assert_not_called()
+        self.assertIsNone(self.save.call_args.kwargs["directory"])
 
     def test_failed_last_feed_leaves_all_tables_unchanged(self):
         old = copy.deepcopy(self.catalog)

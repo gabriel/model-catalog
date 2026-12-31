@@ -29,8 +29,8 @@ The selector in [build.rs](../build.rs) runs without Xcode, Metal or llama.cpp.
 
 Use the [update-model-catalog skill](../.agents/skills/update-model-catalog/SKILL.md)
 for a routine refresh. Its command, `python3 scripts/update-model-catalog.py --daily`,
-combines Models.dev and River.ai models and pricing, new Ollama listings and single-tag
-reference updates, and Hugging Face download counts in one release. It skips
+combines Models.dev and River.ai models and pricing, OpenRouter provider discovery,
+new Ollama listings and single-tag reference updates, and Hugging Face download counts in one release. It skips
 date-only changes and keeps reviewed Ollama tag sets intact. A failed fetch
 leaves the previous snapshot in place. New native downloads and benchmark
 evidence need separate review.
@@ -42,6 +42,31 @@ evidence need separate review.
 Keep the same local ID and filenames for saved chats. Assign a new ID and filenames to different weights. Use `archived` to hide a listing by default and `status: "unavailable"` to keep an incompatible pin resolvable. Keep removed provider IDs as `unlisted`.
 
 ### Provider discovery
+
+The [daily report](provider-discovery.md) compares the staged update with the
+previous snapshot. Review first sightings, removals, returning providers,
+changes to identity matches, and model, price and limit changes. The command
+prints a summary even on a day with no changes. An unchanged run preserves
+the last published report, database and release counter.
+
+The importer reads the [public OpenRouter directory](https://openrouter.ai/api/v1/providers)
+once per daily refresh. It reads only provider slugs and names. The published
+Models.dev feed and the separate River.ai importer supply model metadata.
+There is no pull request feed, credential lookup or request to a host from the directory.
+
+The [matcher](../scripts/openrouter.py) checks reviewed aliases first, then
+exact provider IDs, then a unique ID or name after ignoring case, punctuation
+and spaces. For example, `fireworks` matches `fireworks-ai`, while Google AI
+Studio and Vertex retain distinct identities. Multiple slugs can map to the
+same provider. Unmatched or ambiguous entries appear in the review list.
+The test entry and anonymous routing label are excluded. The
+[SQLite directory](sqlite.md#inspect-provider-discovery) retains the first
+observation date even if a listing disappears and returns.
+
+To resolve a candidate, confirm the provider's identity in its own documentation.
+Add an alias to `ALIASES` when a catalog ID already exists under another name.
+For a new direct listing, check the provider's own model IDs, limits and prices.
+An OpenRouter listing alone supplies none of those facts about a direct API.
 
 The importer reads every provider in the [Models.dev API](https://models.dev/api.json).
 See the [Models.dev attribution and license](../Models.dev.txt).

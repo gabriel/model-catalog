@@ -1,0 +1,135 @@
+{"slug":"ai21","name":"AI21","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"aion-labs","name":"AionLabs","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"akashml","name":"AkashML","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"alchemy","name":"Alchemy","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"alibaba","name":"Alibaba","first_seen":"2026-12-31","match_kind":"id","provider_id":"alibaba"}
+{"slug":"amazon-bedrock","name":"Amazon Bedrock","first_seen":"2026-12-31","match_kind":"id","provider_id":"amazon-bedrock"}
+{"slug":"amazon-nova","name":"Amazon Nova","first_seen":"2026-12-31","match_kind":"alias","provider_id":"nova"}
+{"slug":"ambient","name":"Ambient","first_seen":"2026-12-31","match_kind":"id","provider_id":"ambient"}
+{"slug":"antdigital","name":"Ant Digital","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"anthropic","name":"Anthropic","first_seen":"2026-12-31","match_kind":"id","provider_id":"anthropic"}
+{"slug":"anyscale","name":"Anyscale","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"arcee-ai","name":"Arcee AI","first_seen":"2026-12-31","match_kind":"alias","provider_id":"arcee"}
+{"slug":"assemblyai","name":"AssemblyAI","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"atlas-cloud","name":"AtlasCloud","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"avian","name":"Avian","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"azure","name":"Azure","first_seen":"2026-12-31","match_kind":"id","provider_id":"azure"}
+{"slug":"baidu","name":"Baidu","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"baseten","name":"BaseTen","first_seen":"2026-12-31","match_kind":"id","provider_id":"baseten"}
+{"slug":"black-forest-labs","name":"Black Forest Labs","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"celeris","name":"Celeris","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"cerebras","name":"Cerebras","first_seen":"2026-12-31","match_kind":"id","provider_id":"cerebras"}
+{"slug":"chutes","name":"Chutes","first_seen":"2026-12-31","match_kind":"id","provider_id":"chutes"}
+{"slug":"cirrascale","name":"Cirrascale","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"clarifai","name":"Clarifai","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"claude-on-aws","name":"Claude Platform on AWS","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"cloudflare","name":"Cloudflare","first_seen":"2026-12-31","match_kind":"alias","provider_id":"cloudflare-workers-ai"}
+{"slug":"cohere","name":"Cohere","first_seen":"2026-12-31","match_kind":"id","provider_id":"cohere"}
+{"slug":"confidential-ai","name":"Confidential AI","first_seen":"2026-12-31","match_kind":"id","provider_id":"confidential-ai"}
+{"slug":"coreweave","name":"CoreWeave","first_seen":"2026-12-31","match_kind":"normalized","provider_id":"wandb"}
+{"slug":"cosine","name":"Cosine","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"crucible","name":"Crucible","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"crusoe","name":"Crusoe","first_seen":"2026-12-31","match_kind":"id","provider_id":"crusoe"}
+{"slug":"darkbloom","name":"Darkbloom","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"databricks","name":"Databricks","first_seen":"2026-12-31","match_kind":"id","provider_id":"databricks"}
+{"slug":"decart","name":"Decart","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"deepgram","name":"Deepgram","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"deepinfra","name":"DeepInfra","first_seen":"2026-12-31","match_kind":"id","provider_id":"deepinfra"}
+{"slug":"deepseek","name":"DeepSeek","first_seen":"2026-12-31","match_kind":"id","provider_id":"deepseek"}
+{"slug":"dekallm","name":"DekaLLM","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"digitalocean","name":"DigitalOcean","first_seen":"2026-12-31","match_kind":"id","provider_id":"digitalocean"}
+{"slug":"doubleword","name":"Doubleword","first_seen":"2026-12-31","match_kind":"id","provider_id":"doubleword"}
+{"slug":"elevenlabs","name":"ElevenLabs","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"featherless","name":"Featherless","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"fireworks","name":"Fireworks","first_seen":"2026-12-31","match_kind":"alias","provider_id":"fireworks-ai"}
+{"slug":"fish-audio","name":"Fish Audio","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"friendli","name":"Friendli","first_seen":"2026-12-31","match_kind":"id","provider_id":"friendli"}
+{"slug":"gmicloud","name":"GMICloud","first_seen":"2026-12-31","match_kind":"id","provider_id":"gmicloud"}
+{"slug":"google-ai-studio","name":"Google AI Studio","first_seen":"2026-12-31","match_kind":"alias","provider_id":"gemini"}
+{"slug":"google-vertex","name":"Google","first_seen":"2026-12-31","match_kind":"id","provider_id":"google-vertex"}
+{"slug":"groq","name":"Groq","first_seen":"2026-12-31","match_kind":"id","provider_id":"groq"}
+{"slug":"heygen","name":"HeyGen","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"hyperbolic","name":"Hyperbolic","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"inception","name":"Inception","first_seen":"2026-12-31","match_kind":"id","provider_id":"inception"}
+{"slug":"inceptron","name":"Inceptron","first_seen":"2026-12-31","match_kind":"id","provider_id":"inceptron"}
+{"slug":"inferact-vllm","name":"Inferact vLLM","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"inference-net","name":"InferenceNet","first_seen":"2026-12-31","match_kind":"alias","provider_id":"inference"}
+{"slug":"infermatic","name":"Infermatic","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"inflection","name":"Inflection","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"inworld","name":"Inworld","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"io-net","name":"Io Net","first_seen":"2026-12-31","match_kind":"id","provider_id":"io-net"}
+{"slug":"ionstream","name":"Ionstream","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"juice","name":"Juice","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"krea","name":"Krea","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"kt","name":"KT","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"langchain","name":"LangChain","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"liquid","name":"Liquid","first_seen":"2026-12-31","match_kind":"id","provider_id":"liquid"}
+{"slug":"makora","name":"Makora","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"mancer","name":"Mancer 2","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"mara","name":"Mara","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"meta","name":"Meta","first_seen":"2026-12-31","match_kind":"id","provider_id":"meta"}
+{"slug":"minimax","name":"Minimax","first_seen":"2026-12-31","match_kind":"id","provider_id":"minimax"}
+{"slug":"mistral","name":"Mistral","first_seen":"2026-12-31","match_kind":"id","provider_id":"mistral"}
+{"slug":"modal","name":"Modal","first_seen":"2026-12-31","match_kind":"id","provider_id":"modal"}
+{"slug":"modelrun","name":"ModelRun","first_seen":"2026-12-31","match_kind":"alias","provider_id":"modular"}
+{"slug":"modular","name":"Modular","first_seen":"2026-12-31","match_kind":"id","provider_id":"modular"}
+{"slug":"moonshotai","name":"Moonshot AI","first_seen":"2026-12-31","match_kind":"id","provider_id":"moonshotai"}
+{"slug":"morph","name":"Morph","first_seen":"2026-12-31","match_kind":"id","provider_id":"morph"}
+{"slug":"near-ai","name":"Near AI","first_seen":"2026-12-31","match_kind":"normalized","provider_id":"nearai"}
+{"slug":"nebius","name":"Nebius","first_seen":"2026-12-31","match_kind":"id","provider_id":"nebius"}
+{"slug":"nex-agi","name":"Nex AGI","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"nextbit","name":"NextBit","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"novita","name":"Novita","first_seen":"2026-12-31","match_kind":"alias","provider_id":"novita-ai"}
+{"slug":"nscale","name":"Nscale","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"nvidia","name":"Nvidia","first_seen":"2026-12-31","match_kind":"id","provider_id":"nvidia"}
+{"slug":"ollama","name":"Ollama","first_seen":"2026-12-31","match_kind":"alias","provider_id":"ollama-cloud"}
+{"slug":"open-inference","name":"OpenInference","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"openai","name":"OpenAI","first_seen":"2026-12-31","match_kind":"id","provider_id":"openai"}
+{"slug":"ornn","name":"Ornn","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"parallel","name":"Parallel","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"parasail","name":"Parasail","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"pareto-alpha","name":"ParetoAlpha","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"pareto-inference","name":"Pareto Inference","first_seen":"2026-12-31","match_kind":"normalized","provider_id":"pareto"}
+{"slug":"particle-ai","name":"Particle AI","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"pearl-research","name":"Pearl Research","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"perceptron","name":"Perceptron","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"perplexity","name":"Perplexity","first_seen":"2026-12-31","match_kind":"id","provider_id":"perplexity"}
+{"slug":"phala","name":"Phala","first_seen":"2026-12-31","match_kind":"id","provider_id":"phala"}
+{"slug":"poolside","name":"Poolside","first_seen":"2026-12-31","match_kind":"id","provider_id":"poolside"}
+{"slug":"primalabs","name":"PrimaLabs","first_seen":"2026-12-31","match_kind":"id","provider_id":"primalabs"}
+{"slug":"primeintellect","name":"PrimeIntellect","first_seen":"2026-12-31","match_kind":"alias","provider_id":"prime"}
+{"slug":"quiver","name":"Quiver","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"recraft","name":"Recraft","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"recursive","name":"Recursive","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"reflection","name":"Reflection","first_seen":"2026-12-31","match_kind":"id","provider_id":"reflection"}
+{"slug":"reka","name":"Reka","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"relace","name":"Relace","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"respan","name":"Respan","first_seen":"2026-12-31","match_kind":"id","provider_id":"respan"}
+{"slug":"river","name":"River","first_seen":"2026-12-31","match_kind":"id","provider_id":"river"}
+{"slug":"runway","name":"Runway","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"sail-research","name":"Sail Research","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"sakana","name":"Sakana AI","first_seen":"2026-12-31","match_kind":"id","provider_id":"sakana"}
+{"slug":"sambanova","name":"SambaNova","first_seen":"2026-12-31","match_kind":"id","provider_id":"sambanova"}
+{"slug":"scaledown","name":"ScaleDown","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"seed","name":"Seed","first_seen":"2026-12-31","match_kind":"alias","provider_id":"byteplus"}
+{"slug":"siliconflow","name":"SiliconFlow","first_seen":"2026-12-31","match_kind":"id","provider_id":"siliconflow"}
+{"slug":"sourceful","name":"Sourceful","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"speechify","name":"Speechify","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"stepfun","name":"StepFun","first_seen":"2026-12-31","match_kind":"alias","provider_id":"stepfun-ai"}
+{"slug":"streamlake","name":"StreamLake","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"subquadratic","name":"Subquadratic","first_seen":"2026-12-31","match_kind":"alias","provider_id":"subq"}
+{"slug":"switchpoint","name":"Switchpoint","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"tencent","name":"Tencent","first_seen":"2026-12-31","match_kind":"ambiguous"}
+{"slug":"tenstorrent","name":"Tenstorrent","first_seen":"2026-12-31","match_kind":"id","provider_id":"tenstorrent"}
+{"slug":"thinkingmachines","name":"Thinking Machines","first_seen":"2026-12-31","match_kind":"id","provider_id":"thinkingmachines"}
+{"slug":"tinfoil","name":"Tinfoil","first_seen":"2026-12-31","match_kind":"id","provider_id":"tinfoil"}
+{"slug":"together","name":"Together","first_seen":"2026-12-31","match_kind":"alias","provider_id":"togetherai"}
+{"slug":"typesafe","name":"TypeSafe","first_seen":"2026-12-31","match_kind":"normalized","provider_id":"jev"}
+{"slug":"unbiased","name":"Unbiased","first_seen":"2026-12-31","match_kind":"id","provider_id":"unbiased"}
+{"slug":"upstage","name":"Upstage","first_seen":"2026-12-31","match_kind":"id","provider_id":"upstage"}
+{"slug":"venice","name":"Venice","first_seen":"2026-12-31","match_kind":"id","provider_id":"venice"}
+{"slug":"voyageai","name":"VoyageAI by MongoDB","first_seen":"2026-12-31","match_kind":"candidate"}
+{"slug":"wafer","name":"Wafer","first_seen":"2026-12-31","match_kind":"normalized","provider_id":"wafer.ai"}
+{"slug":"xai","name":"xAI","first_seen":"2026-12-31","match_kind":"id","provider_id":"xai"}
+{"slug":"xiaomi","name":"Xiaomi","first_seen":"2026-12-31","match_kind":"id","provider_id":"xiaomi"}
+{"slug":"z-ai","name":"Z.AI","first_seen":"2026-12-31","match_kind":"normalized","provider_id":"zai"}
