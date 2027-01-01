@@ -8,6 +8,16 @@ const providerNames = {
   openai: 'OpenAI', anthropic: 'Anthropic', gemini: 'Google Gemini', openrouter: 'OpenRouter',
   'amazon-bedrock-runtime': 'Amazon Bedrock',
 };
+// Editorial starting points for browsing. Match stable catalog keys, never
+// model names or verification tags. Each site offers only groups it carries.
+const featuredProviders = new Set([
+  'openai', 'anthropic', 'gemini', 'openrouter', 'deepseek', 'mistral',
+  'moonshotai', 'minimax', 'alibaba', 'zai', 'xai', 'river',
+]);
+const featuredFamilies = new Set([
+  'qwen', 'gemma', 'muse glimmer', 'inkling', 'llama', 'mistral',
+  'deepseek', 'kimi', 'minimax', 'glm', 'lfm', 'nanbeige',
+]);
 const creatorNames = {
   ...providerNames,
   gemini: 'Google', google: 'Google', qwen: 'Qwen', meta: 'Meta', 'meta-llama': 'Meta',
@@ -402,10 +412,14 @@ function remoteModel(row, card) {
   });
 }
 
-function select(label, name, entries) {
+function select(label, name, entries, featured) {
   return `<label><span>${escape(label)}</span><select name="${name}">${entries.map(([value, text]) =>
-    `<option value="${escape(value)}">${escape(text)}</option>`).join('')}</select></label>`;
+    `<option value="${escape(value)}"${featured?.has(value) ? ' data-featured' : ''}>${escape(text)}</option>`).join('')}</select></label>`;
 }
+
+const results = `<p class="catalog-status" role="status"></p>
+  <button type="button" class="catalog-scope" hidden>Show All</button>
+  <button type="reset" hidden>Clear filters</button>`;
 
 function pills(label, name, entries, selected = '') {
   return `<div class="pills" role="group" aria-label="${label}">
@@ -421,8 +435,7 @@ function localFilters({ families, capabilities }, hancho) {
   return `<form class="local-controls" hidden>
     <div class="local-toolbar">
       <div class="results">
-        <p class="catalog-status" role="status"></p>
-        <button type="reset" hidden>Clear filters</button>
+        ${results}
         <button type="button" class="expand-all" hidden>Expand All Families</button>
       </div>
       <div class="layout" role="group" aria-label="View">
@@ -447,8 +460,8 @@ function localFilters({ families, capabilities }, hancho) {
         </select>
       </div>
       <div class="family-control">
-        ${select('Model family', 'creator', [['', 'All Families'], ...families])}
-        <button type="button" class="show-all" title="Show All Families" aria-label="Show All Families" hidden>${icon('close')}</button>
+        ${select('Model family', 'creator', [['', 'All Families'], ...families], featuredFamilies)}
+        <button type="button" class="show-all" title="Clear family filter" aria-label="Clear family filter" hidden>${icon('close')}</button>
       </div>
       ${select('Installed Mac memory', 'ram', [['', 'Mac RAM'], ...ram.map(gb => [gb, `${gb} GB Mac`])])}
       <button type="button" class="runnable" aria-pressed="false" disabled title="Choose Mac RAM to estimate which models fit">Runnable</button>
@@ -456,6 +469,7 @@ function localFilters({ families, capabilities }, hancho) {
       ${hancho ? '' : select('Model Type', 'type', types)}
       <span class="budget" hidden></span>
     </div>
+    <div class="featured-groups" role="group" aria-label="Featured families" hidden></div>
     <div class="extra" id="local-filters" hidden>
       <label>Max RAM (GiB) <input name="memory" type="number" min="0.1" step="0.1" inputmode="decimal"></label>
       ${hancho ? '' : select('Hardware', 'hardware', [['', 'Any hardware'], ['cpu', 'CPU only']])}
@@ -466,10 +480,11 @@ function localFilters({ families, capabilities }, hancho) {
   </form>`;
 }
 
-function remoteFilters({ creators, capabilities, providers, types }) {
+function remoteFilters({ creators, capabilities, providers, types }, cards) {
+  const featured = new Set(cards.filter(c => featuredProviders.has(c.provider_id)).map(c => c.provider));
   return `<form class="catalog-filters" hidden>
     <label class="catalog-search">${icon('search')}<input name="query" type="search" maxlength="512" aria-label="Search models" placeholder="Search models, providers, creators…"></label>
-    ${select('Provider', 'provider', [['', 'All providers'], ...providers.map(name => [name, name])])}
+    ${select('Provider', 'provider', [['', 'All providers'], ...providers.map(name => [name, name])], featured)}
     <button class="more" type="button" aria-expanded="false" aria-controls="remote-filters">${icon('filters')} Filters <span hidden></span></button>
     <div class="extra" id="remote-filters" hidden>
     ${select('Creator', 'creator', [['', 'All creators'], ...creators.map(name => [name, name])])}
@@ -477,7 +492,8 @@ function remoteFilters({ creators, capabilities, providers, types }) {
     ${select('Capability', 'capability', [['', 'All capabilities'],
       ...capabilities.map(value => [value, value[0].toUpperCase() + value.slice(1)])])}
     </div>
-    <div class="results"><p class="catalog-status" role="status"></p><button type="reset" hidden>Clear filters</button></div>
+    <div class="featured-groups" role="group" aria-label="Featured providers" hidden></div>
+    <div class="results">${results}</div>
     <div class="quick">
       <div class="pills features" role="group" aria-label="Capabilities">
         ${['Verified chat', 'Verified tools', 'Reasoning', 'Tools', 'Vision', 'Coding'].filter(tag => capabilities.includes(tag))
@@ -614,7 +630,7 @@ ${head}
   ${hancho ? '' : `<section id="remote" data-catalog-location data-initial="${data.initial('remote', false)}">
     <h2>Remote Models</h2>
     <p class="catalog-note">Browse provider listings from <a href="https://models.dev">Models.dev</a>, <a href="https://docs.river.ai/guides/inference-models/">River.ai</a> and provider documentation. Prices are in USD per million tokens. Filter by Verified chat to see routes tested in the app. Account limits and access vary.</p>
-    ${remoteFilters(data.options('remote', false))}
+    ${remoteFilters(data.options('remote', false), remote)}
     ${table('Remote models', remoteColumns, legacy)}
     <script type="application/json" id="discovery">${JSON.stringify(discovery).replaceAll('<', '\\u003c')}</script>
     <noscript>Turn on JavaScript to browse all providers or download the full SQLite catalog.</noscript>

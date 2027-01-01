@@ -62,8 +62,77 @@ function readRow(element, headings) {
   const { row, creator, version } = element.dataset;
   return {
     n: Number(row), element, creator, version, family: creator.trim().toLowerCase(),
+    provider: element.querySelector('[data-label="Provider"]')?.dataset.value,
     name: element.cells[0].dataset.value, fit: element.querySelector('.fit'),
   };
+}
+
+// Keep the full SQL result intact. The shorter view contains entire groups,
+// so sorting, variant counts and the family outline keep their original order.
+function browseScope(form, local, initial, byNumber, applyFilters) {
+  const menu = local ? form.elements.creator : form.elements.provider;
+  const search = form.elements.query;
+  const placeholder = search.placeholder;
+  const toggle = form.querySelector('.catalog-scope');
+  const shortcuts = form.querySelector('.featured-groups');
+  const [any, ...options] = menu.options;
+  const allLabel = any.textContent;
+  const noun = local ? 'families' : 'providers';
+  const key = row => local ? row.family : row.provider;
+  const counts = new Map();
+  for (const [n] of initial) {
+    const value = key(byNumber.get(n));
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  const all = options.filter(option => counts.has(option.value));
+  const featured = all.filter(option => option.hasAttribute('data-featured'));
+  const keys = new Set(featured.map(option => option.value));
+  const enabled = featured.length > 0 && featured.length < all.length;
+  let expanded = false, limited = false, current;
+  for (const option of featured) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.value = option.value;
+    const total = counts.get(option.value);
+    const count = document.createElement('span');
+    count.textContent = total;
+    button.setAttribute('aria-label', `${option.textContent}, ${total} ${total === 1 ? 'model' : 'models'}`);
+    button.append(option.textContent, ' ', count);
+    button.addEventListener('click', () => {
+      menu.value = menu.value === button.value ? '' : button.value;
+      applyFilters();
+    });
+    shortcuts.append(button);
+  }
+  toggle.addEventListener('click', () => {
+    expanded = !expanded;
+    applyFilters();
+  });
+
+  function update(browsing) {
+    const selected = menu.value;
+    limited = enabled && browsing && !expanded && (!selected || keys.has(selected));
+    toggle.hidden = !enabled || !browsing || !!selected;
+    search.placeholder = toggle.hidden ? placeholder : local ? 'Search all models' : 'Search all models and providers';
+    shortcuts.hidden = !limited;
+    for (const button of shortcuts.children) button.setAttribute('aria-pressed', String(button.value === selected));
+    // Preserve an explicit selection from another source or the archive even
+    // when it has no active downloads in the default inventory.
+    const choices = !browsing || (selected && !counts.has(selected)) ? options : limited ? featured : all;
+    if (current !== choices) {
+      any.textContent = limited ? (local ? 'Featured Families' : 'Featured providers') : allLabel;
+      menu.replaceChildren(any, ...choices);
+      menu.value = selected;
+      current = choices;
+    }
+    toggle.textContent = limited ? 'Show All' : 'Show Featured';
+    toggle.title = limited ? `Show all ${all.length} ${noun}` : `Show ${featured.length} featured ${noun}`;
+    return {
+      includes: row => !limited || keys.has(key(row)),
+      description: toggle.hidden ? '' : `${limited ? featured.length + ' of ' : ''}${all.length} ${noun}`,
+    };
+  }
+  return { update, get limited() { return limited; } };
 }
 
 function enableCatalog(section) {
@@ -108,17 +177,18 @@ function enableCatalog(section) {
   const byNumber = new Map(rows.map(row => [row.n, row]));
   if (!local) {
     const routes = section.querySelector('#discovery');
-    for (const { n, ...model } of JSON.parse(routes.textContent)) byNumber.set(n, { n, model });
+    for (const { n, ...model } of JSON.parse(routes.textContent)) byNumber.set(n, { n, provider: model.provider, model });
     routes.remove();
   }
   const initial = section.dataset.initial.split(',').filter(Boolean).map(n => [Number(n), 0, null]);
+  const scope = browseScope(form, local, initial, byNumber, applyFilters);
   const retry = document.createElement('button');
   retry.type = 'button';
   retry.hidden = true;
   status.after(retry);
   let pending, timer, last;
   const defaults = local ? 'Score' : 'Released';
-  const outline = local ? localOutline(section, rows, applyFilters) : null;
+  const outline = local ? localOutline(section, rows, applyFilters, scope) : null;
   const show = local ? outline.show : batchedRows(body, headings);
   const sortMenu = form.querySelector('.sort-menu') ?? document.createElement('select');
   if (!local) {
@@ -194,10 +264,14 @@ function enableCatalog(section) {
       collapsed: shuffle === null ? undefined : outline?.collapsed(),
     };
     const key = JSON.stringify(request);
-    const ordinary = column === defaults && direction === -1 && !request.grouped && !request.query
-      && !request.type && !request.creator && !request.provider && request.memory === null && !request.ram
+    // Searches, filters, archives, Mac picks and other sources always use
+    // their full inventory. Clearing them returns to the chosen browse view.
+    const browsing = !request.query && (local || !request.creator)
+      && !request.type && request.memory === null && !request.ram
       && !request.cpu && !request.abliterated && !request.archive && !required.length
       && (form.elements.source ? request.source === 'Local' : true);
+    const ordinary = browsing && !request.creator && !request.provider
+      && column === defaults && direction === -1 && !request.grouped;
     const busy = active => section.setAttribute('aria-busy', String(active));
     retry.hidden = true;
 
@@ -206,20 +280,28 @@ function enableCatalog(section) {
         if (result.rows.length) outline.pick(byNumber.get(result.rows[0][0]));
         return;
       }
-      const results = result.rows.map(([n, state, familySize]) => {
+      const view = scope.update(browsing);
+      const results = [];
+      for (const [n, state, familySize] of result.rows) {
         const row = byNumber.get(n);
         if (!row) throw new Error('Unknown catalog row');
+        if (!view.includes(row)) continue;
         if (request.grouped && !(Number.isInteger(familySize) && familySize > 0)) throw new Error('Invalid group');
         row.familySize = familySize;
         if (local) updateFit(row, request.ram, state, result);
-        return row;
-      });
+        results.push(row);
+      }
       show(results, filters, column, keepScroll, result);
-      const matches = result.total;
+      const matches = results.length;
       status.classList.toggle('empty', !matches);
       status.textContent = local || matches
-        ? `${matches} ${filters.archive ? 'archived ' : ''}${matches === 1 ? 'model' : 'models'}`
+        ? `${matches.toLocaleString('en-US')} ${filters.archive ? 'archived ' : ''}${matches === 1 ? 'model' : 'models'}`
         : 'No models match your filters.';
+      if (view.description) {
+        const groups = document.createElement('span');
+        groups.textContent = view.description;
+        status.append(' ', groups);
+      }
       table.parentElement.hidden = matches === 0;
       last = { key, result };
     }
@@ -234,7 +316,8 @@ function enableCatalog(section) {
     // A returning visitor may have a saved sort or family layout. Keep the
     // embedded default list navigable until that first request succeeds.
     if (!last && form.hidden) {
-      show(initial.map(([n]) => byNumber.get(n)), {}, defaults, true, { initial: true });
+      const view = scope.update(true);
+      show(initial.map(([n]) => byNumber.get(n)).filter(view.includes), {}, defaults, true, { initial: true });
     }
     busy(true);
     const controller = pending = new AbortController();
@@ -413,7 +496,7 @@ function fitColumns(table, rows, detail) {
   return resize;
 }
 
-function localOutline(section, rows, applyFilters) {
+function localOutline(section, rows, applyFilters, scope) {
   const form = section.querySelector('form');
   const table = section.querySelector('table');
   const body = table.tBodies[0];
@@ -551,7 +634,12 @@ function localOutline(section, rows, applyFilters) {
     }
   });
   shuffle.addEventListener('click', () => {
-    if (section.getAttribute('aria-busy') !== 'true') applyFilters({ shuffle: selected?.n ?? -1 });
+    if (section.getAttribute('aria-busy') === 'true') return;
+    if (scope.limited) {
+      // The Worker's full result includes families outside this shortlist.
+      const choices = visible.filter(row => row !== selected);
+      if (choices.length) select(choices[Math.floor(Math.random() * choices.length)], true);
+    } else applyFilters({ shuffle: selected?.n ?? -1 });
   });
 
   for (const button of layouts) {

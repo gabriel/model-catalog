@@ -202,8 +202,27 @@ active counts take precedence over stored tensor counts. Examples include
 
 ### Browsing and memory estimates
 
+Both sites open with featured local families. Fritz also features a selection
+of remote providers. The count beside **Show All** shows how many groups are
+visible. Choose a name to focus on one group, or **Show All** to browse every
+group in the current inventory. **Show Featured** restores the short list.
+Each tab keeps its own choice until you reload the page.
+
+Search and filters, including **Mac RAM**, use the full inventory for the
+chosen source and respect any family or provider you selected explicitly.
+Clear the filters to return to your previous view. Shuffle picks from the
+visible families, even when the rest of the catalog is hidden.
+
+The [page template](../web/pages.mjs) lists the provider IDs and family keys
+to feature. The selection includes major model publishers, popular local
+downloads, highly scored families and newer providers such as River.ai.
+Each site only shows groups with active models in its own default results.
+Daily updates refresh the models and counts within each group. Featuring a
+group has no effect on verification, app support, sort order or native feeds.
+
 The first page includes the default results from SQLite. The Worker handles
-search, sorting, filter combinations, grouping, shuffle and recommendations.
+search, sorting, filter combinations, grouping and recommendations. The
+browser can switch views and shuffle featured downloads using those results.
 The browser reuses the model details already on the page. Search text and RAM
 choices go to the same site's Worker without cookies. The site does not save
 those requests. See [serving the sites](publishing.md#serving-the-sites).

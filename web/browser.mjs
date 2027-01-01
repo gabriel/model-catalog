@@ -103,7 +103,60 @@ async function preview(page, name, width) {
   for (const span of measurements.spans) assert.equal(span, visible.length, name);
 }
 
+function initialCards(area, site) {
+  const hancho = site === 'hancho';
+  const cards = new Map(catalogData.cards(area, hancho).map(card => [card.n, card]));
+  return catalogData.initial(area, hancho).split(',').map(n => cards.get(Number(n)));
+}
+
+const choices = menu => menu.evaluate(node => [...node.options].slice(1).map(option => option.value));
+
 for (const site of ['hancho', 'fritz']) {
+  test(site + ' offers featured families from its own downloads and searches beyond them', async t => {
+    const page = await catalog(t, site);
+    const local = page.locator('#local');
+    const menu = local.locator('[name=creator]');
+    const rows = local.locator('tr[data-model-id]');
+    const full = initialCards('local', site);
+    const families = new Set(full.map(card => card.family));
+    const featured = await choices(menu);
+    assert.ok(featured.includes('qwen') && featured.includes('mistral'));
+    assert.ok(featured.every(key => families.has(key)) && featured.length < families.size);
+    const subset = full.filter(card => featured.includes(card.family));
+    assert.equal(await rows.count(), subset.length);
+    const qwen = local.locator('.featured-groups button[value=qwen]');
+    await qwen.click();
+    await settled(page);
+    assert.equal(await qwen.getAttribute('aria-pressed'), 'true');
+    assert.equal(await rows.count(), full.filter(card => card.family === 'qwen').length);
+    await qwen.click();
+    await settled(page);
+    assert.equal(await menu.inputValue(), '');
+    await local.locator('button[value=families]').click();
+    await settled(page);
+    assert.equal(await local.locator('tr.family').count(), featured.length);
+    await local.locator('.shuffle').click();
+    await settled(page);
+    const pick = Number(await local.locator('tr.selected').getAttribute('data-row'));
+    assert.ok(subset.some(card => card.n === pick));
+    await page.setViewportSize({ width: 320, height: 800 });
+    await local.getByRole('button', { name: 'Show All', exact: true }).click();
+    await settled(page);
+    assert.deepEqual(new Set(await choices(menu)), families);
+    assert.equal(await local.locator('tr.family').count(), families.size);
+    await local.getByRole('button', { name: 'Show Featured' }).click();
+    await settled(page);
+    const other = full.find(card => !featured.includes(card.family));
+    await local.locator('[name=query]').fill(other.id);
+    await settled(page);
+    assert.equal(await local.locator('tr[data-row="' + other.n + '"]').count(), 1);
+    await local.locator('[name=query]').clear();
+    await settled(page);
+    assert.deepEqual(await choices(menu), featured);
+    assert.equal(await rows.count(), subset.length);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  });
+
   test(site + ' shares one disclosure, sort, keyboard selection and visible families', async t => {
     const page = await catalog(t, site);
     const local = page.locator('#local');
@@ -309,6 +362,52 @@ test('local comparisons, manual RAM estimates, archive and filters use the same 
   assert.equal(await local.locator('[data-model-id]:not([data-capabilities*="Reasoning"][data-capabilities*="Native tools"])').count(), 0);
 });
 
+test('Fritz can browse all providers without refetching or restricting search to featured listings', async t => {
+  const page = await catalog(t, 'fritz');
+  await page.locator('a[href="#remote"]').click();
+  const remote = page.locator('#remote');
+  const menu = remote.locator('[name=provider]');
+  const search = remote.locator('[name=query]');
+  const full = initialCards('remote', 'fritz');
+  const providers = new Set(full.map(card => card.provider));
+  const featured = await choices(menu);
+  const subset = full.filter(card => featured.includes(card.provider));
+  const check = async (cards, label) => {
+    const count = cards.length.toLocaleString('en-US');
+    assert.equal(await remote.locator('.catalog-status').textContent(), count + ' models ' + label + ' providers');
+    const first = await remote.locator('tr[data-row]').evaluateAll(rows => rows.slice(0, 10).map(row => +row.dataset.row));
+    assert.deepEqual(first, cards.slice(0, 10).map(card => card.n));
+  };
+  const summary = featured.length + ' of ' + providers.size;
+  assert.ok(featured.includes('River.ai') && featured.includes('OpenAI') && featured.length < providers.size);
+  await check(subset, summary);
+  await page.screenshot({ path: '.build/catalog-previews/fritz-featured-providers.png' });
+  const requests = [];
+  page.on('request', request => { if (request.url().endsWith('/catalog/query')) requests.push(request.url()); });
+  await page.setViewportSize({ width: 390, height: 850 });
+  await remote.getByRole('button', { name: 'Show All', exact: true }).click();
+  await check(full, providers.size);
+  assert.deepEqual(new Set(await choices(menu)), providers);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await remote.getByRole('button', { name: 'Show Featured' }).click();
+  await check(subset, summary);
+  assert.deepEqual(requests, []);
+  const other = full.find(card => !featured.includes(card.provider));
+  await search.fill(other.provider);
+  await settled(page);
+  assert.ok((await choices(menu)).includes(other.provider));
+  assert.ok((await remote.locator('td[data-label=Provider]').allTextContents()).includes(other.provider));
+  await menu.selectOption(other.provider);
+  await settled(page);
+  await search.clear();
+  await settled(page);
+  assert.equal(await menu.inputValue(), other.provider);
+  assert.equal(await remote.locator('td[data-label=Provider]').first().textContent(), other.provider);
+  await menu.selectOption('');
+  await settled(page);
+  await check(subset, summary);
+});
+
 test('Fritz keeps managed Ollama downloads, library records and remote providers distinct', async t => {
   const page = await catalog(t, 'fritz');
   const local = page.locator('#local');
@@ -375,8 +474,9 @@ test('Fritz shows a catalog-only local pin and separates River listings from ver
   await page.locator('a[href="#remote"]').click();
   const remote = page.locator('#remote');
   const provider = remote.locator('[name=provider]');
-  await provider.selectOption('River.ai');
+  await remote.locator('.featured-groups button[value="River.ai"]').click();
   await settled(page);
+  assert.equal(await provider.inputValue(), 'River.ai');
   const cards = catalogData.cards('remote', false).filter(c => c.provider_id === 'river');
   assert.ok(cards.length > 0);
   assert.equal(await remote.locator('tr[data-model-id]').count(), cards.length);
