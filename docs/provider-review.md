@@ -98,6 +98,6 @@ These entries remain in the [OpenRouter directory](https://openrouter.ai/api/v1/
 
 ## Maintaining this snapshot
 
-The daily job rematches the directory and refreshes its existing feeds. These direct prices are a dated manual review. Recheck the linked sources when updating them, especially promotional pricing, service tiers and announced retirements. The two USD columns exclude taxes, add-ons and optional service tiers. Zero output indicates no output charge, including input-only workloads. An absent cache rate or limit is unknown.
+This table records the manual review for catalog 62. Starting with catalog 63, the [daily importer](catalog.md#direct-provider-updates) checks all 27 providers. See the [latest report](provider-discovery.md#direct-provider-refresh) for coverage and retained listings and [query SQLite](sqlite.md#inspect-direct-provider-prices) for current prices. Recheck promotional pricing, service tiers and announced retirements when a source changes. The two USD columns exclude taxes, add-ons and optional service tiers. Zero output indicates no output charge, including input-only workloads. An absent cache rate or limit is unknown.
 
 To revisit a candidate, confirm a public request ID and a directly comparable tariff. Follow the [catalog editing steps](catalog.md#provider-discovery) and preserve the same provider ID. Any change to verified support requires separate app testing.

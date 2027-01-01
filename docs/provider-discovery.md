@@ -1,28 +1,64 @@
 # Provider discovery
 
-Daily update for catalog 62 · 2027-01-01 UTC
+Daily update for catalog 63 · 2027-01-01 UTC
 
 [OpenRouter directory](https://openrouter.ai/api/v1/providers) · [How matching works](catalog.md#provider-discovery) · [Direct API and pricing review](provider-review.md)
 
 - OpenRouter directory · 137 listed · 99 matched · 2 excluded
 - Distinct providers · 98 in the catalog · 36 for review
-- Directory changes · 0 first seen · 0 returned · 0 removed · 27 renamed or rematched
-- Review changes · 0 new unmatched entries · 27 newly matched
-- Remote models · Added 498 · Unlisted 0 · Relisted 0 · Price changes 0 · Limit changes 0
+- Directory changes · 0 first seen · 0 returned · 0 removed · 0 renamed or rematched
+- Review changes · 0 new unmatched entries · 0 newly matched
+- Remote models · Added 5 · Unlisted 0 · Relisted 0 · Price changes 10 · Limit changes 59
+- Direct providers · 26 of 27 refreshed · 496 models priced
+- Needs review · kt (HTTP 403, kept 7)
 
 A directory listing gives no evidence of direct API access, prices or verified app support. First seen is the UTC date the catalog first observed a slug, regardless of launch date.
 
-**Newly matched** · [ai21](https://openrouter.ai/provider/ai21), [aion-labs](https://openrouter.ai/provider/aion-labs), [akashml](https://openrouter.ai/provider/akashml), [alchemy](https://openrouter.ai/provider/alchemy), [assemblyai](https://openrouter.ai/provider/assemblyai), [atlas-cloud](https://openrouter.ai/provider/atlas-cloud), [avian](https://openrouter.ai/provider/avian), [baidu](https://openrouter.ai/provider/baidu), [celeris](https://openrouter.ai/provider/celeris), [claude-on-aws](https://openrouter.ai/provider/claude-on-aws), [darkbloom](https://openrouter.ai/provider/darkbloom), [decart](https://openrouter.ai/provider/decart), [featherless](https://openrouter.ai/provider/featherless), [hyperbolic](https://openrouter.ai/provider/hyperbolic), [inworld](https://openrouter.ai/provider/inworld), [kt](https://openrouter.ai/provider/kt), [nextbit](https://openrouter.ai/provider/nextbit), [parasail](https://openrouter.ai/provider/parasail), [particle-ai](https://openrouter.ai/provider/particle-ai), [pearl-research](https://openrouter.ai/provider/pearl-research), [perceptron](https://openrouter.ai/provider/perceptron), [quiver](https://openrouter.ai/provider/quiver), [reka](https://openrouter.ai/provider/reka), [relace](https://openrouter.ai/provider/relace), [sail-research](https://openrouter.ai/provider/sail-research), [scaledown](https://openrouter.ai/provider/scaledown), [voyageai](https://openrouter.ai/provider/voyageai)
-
 **Excluded** · fake-provider (test entry), stealth (anonymous routing label)
-
-**New direct listings** · ai21, aion-labs, akashml, alchemy, assemblyai, atlas-cloud, avian, baidu, celeris, claude-on-aws, darkbloom, decart, featherless, hyperbolic, inworld, kt, nextbit, parasail, particle-ai, pearl-research, perceptron, quiver, reka, relace, sail-research, scaledown, voyageai
 
 ## Remote model changes
 
 Prices and limits come from the existing model sources. Changes are counted per provider and model.
 
-**Added** · ai21 / jamba-large, ai21 / jamba-mini, aion-labs / aion-labs&#47;aion-2.0, aion-labs / aion-labs&#47;aion-3.0, aion-labs / aion-labs&#47;aion-3.0-mini, aion-labs / aion-labs&#47;aion-3.5, aion-labs / aion-labs&#47;aion-3.5-mini, aion-labs / aion-labs&#47;aion-rp-llama-3.1-8b, akashml / Amazon-FMR&#47;Ergo, akashml / Qwen&#47;Qwen3.6-35B-A3B, akashml / Qwen&#47;Qwen3.8-27B, akashml / Qwen&#47;Qwen4-35B-A3B, and 486 more
+**Added** · assemblyai / assemblyai-gemma-4-31b, assemblyai / claude-sonnet-5-6, assemblyai / deepseek-v4.1-flash-1214, assemblyai / gemini-helium, assemblyai / gpt-6.3-astra
+
+**Price changes** · assemblyai / claude-haiku-5-5, assemblyai / claude-sonnet-5, assemblyai / gemini-2.5-pro, assemblyai / glm-5.3, assemblyai / gpt-5.5, assemblyai / gpt-5.6-luna, assemblyai / gpt-5.6-sol, assemblyai / gpt-5.6-terra, assemblyai / gpt-6-luna, assemblyai / gpt-6-sol
+
+**Limit changes** · assemblyai / beam-1.0, assemblyai / claude-haiku-4-5-20251001, assemblyai / claude-haiku-5-5, assemblyai / claude-opus-4-6, assemblyai / claude-opus-4-7, assemblyai / claude-opus-4-8, assemblyai / claude-opus-5, assemblyai / claude-opus-5-5, assemblyai / claude-sonnet-4-5-20250929, assemblyai / claude-sonnet-4-6, assemblyai / claude-sonnet-5, assemblyai / claude-sonnet-5-5, and 47 more
+
+## Direct provider refresh
+
+Priced models have a current public rate. Retained models keep their previous rate. Only complete inventories can mark missing IDs unlisted. [Refresh policy](catalog.md#direct-provider-updates)
+
+| Provider | Source | Priced | Retained | Result | Changes |
+| --- | --- | ---: | ---: | --- | --- |
+| [ai21](https://docs.ai21.com/docs/jamba-foundation-models) | Rate card | 2 | 0 | Selected listings | — |
+| [aion-labs](https://api.aionlabs.ai/docs/models/) | API | 6 | 0 | Complete inventory | — |
+| [akashml](https://akashml.com/docs/platform/models) | Rate card | 9 | 0 | Selected listings | — |
+| [alchemy](https://inference.alchemy.com/) | Rate card | 3 | 0 | Selected listings | — |
+| [assemblyai](https://www.assemblyai.com/docs/llm-gateway/available-models) | API | 64 | 0 | Complete inventory | 5 added, 10 price changes, 59 limit changes |
+| [atlas-cloud](https://www.atlascloud.ai/models/llm) | Catalog | 64 | 0 | Selected listings | — |
+| [avian](https://api.avian.io/v1/models) | API | 19 | 0 | Complete inventory | — |
+| [baidu](https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en) | Rate card | 13 | 0 | Selected listings | — |
+| [celeris](https://docs.celeris.ai/models) | Rate card | 3 | 0 | Selected listings | — |
+| [claude-on-aws](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) | Rate card | 15 | 0 | Selected listings | — |
+| [darkbloom](https://docs.darkbloom.dev/billing/pricing) | API | 19 | 0 | Selected listings | — |
+| [decart](https://docs.cogito.decart.ai/getting-started/models) | Rate card | 2 | 0 | Selected listings | — |
+| [featherless](https://featherless.ai/docs/api-reference-models) | API | 46 | 0 | Selected listings | — |
+| [hyperbolic](https://www.hyperbolic.ai/docs/inference/overview.md) | Rate card | 10 | 0 | Selected listings | — |
+| [inworld](https://docs.inworld.ai/api-reference/modelsAPI/modelservice/list-models.md) | Catalog | 115 | 0 | Selected listings | — |
+| [kt](https://tokenfactory.kt.com/docs) | Rate card | 0 | 7 | HTTP 403 | — |
+| [nextbit](https://api.nextbit256.com/v1/models) | API | 14 | 0 | Complete inventory | — |
+| [parasail](https://www.parasail.io/models) | Rate card | 32 | 0 | Selected listings | — |
+| [particle-ai](https://docs.particle.ai/models) | API | 8 | 0 | Selected listings | — |
+| [pearl-research](https://platform.pearlresearch.ai/docs) | Catalog | 9 | 0 | Selected listings | — |
+| [perceptron](https://www.perceptron.inc/developers) | Rate card | 1 | 0 | Selected listings | — |
+| [quiver](https://docs.quiver.ai/developers/models/arrow-2-5) | Rate card | 2 | 0 | Selected listings | — |
+| [reka](https://docs.reka.ai/pricing) | Catalog | 13 | 0 | Selected listings | — |
+| [relace](https://relace.ai/models) | Rate card | 3 | 0 | Selected listings | — |
+| [sail-research](https://docs.sailresearch.com/quickstart) | Rate card | 11 | 0 | Selected listings | — |
+| [scaledown](https://docs.scaledown.ai/quickstart) | Rate card | 4 | 0 | Selected listings | — |
+| [voyageai](https://docs.voyageai.com/docs/embeddings) | Rate card | 9 | 0 | Selected listings | — |
 
 ## Unmatched providers
 

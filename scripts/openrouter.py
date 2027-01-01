@@ -95,7 +95,7 @@ class Directory:
         rows.extend(old[slug] | {"unlisted": True} for slug in sorted(old.keys() - active))
         return rows
 
-    def report(self, before, after, version):
+    def report(self, before, after, version, *, direct=None):
         previous = {p["slug"]: p for p in before["openrouter_providers"]}
         old = {k for k, row in previous.items() if not row.get("unlisted")}
         current = {p["slug"]: p for p in after["openrouter_providers"] if not p.get("unlisted")}
@@ -123,6 +123,8 @@ class Directory:
         ]
         changes = model_changes(before, after)
         summary.append("Remote models · " + " · ".join(f"{label.capitalize()} {len(rows)}" for label, rows in changes.items()))
+        if direct is not None:
+            summary.extend(direct.summary())
         lines = ["# Provider discovery", "", f"Daily update for catalog {version} · {self.observed_on} UTC", "",
                  f"[OpenRouter directory]({SOURCE}) · [How matching works](catalog.md#provider-discovery) · "
                  "[Direct API and pricing review](provider-review.md)", "",
@@ -157,6 +159,8 @@ class Directory:
                         values.append(f"and {len(rows) - len(values)} more")
                     lines.extend([f"**{label.capitalize()}** · " + ", ".join(values), ""])
 
+        if direct is not None:
+            lines.extend(direct.report(changes))
         lines.extend(["## Unmatched providers", "",
                       "Check the [review notes](provider-review.md) for earlier findings. "
                       "Confirm the provider’s API model IDs and prices before adding a listing. "

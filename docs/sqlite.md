@@ -97,9 +97,10 @@ provider and model IDs in `provider_verifications` to check app support.
 
 ## Inspect direct provider prices
 
-This query selects the [manually reviewed listings](provider-review.md),
-excluding the Models.dev and River.ai feeds. In catalog 62 it returns 498
-base prices and 25 additional context tiers. Count each provider and model
+This query selects the [direct provider listings](catalog.md#direct-provider-updates),
+excluding the Models.dev and River.ai feeds. In catalog 63 it returns 503
+base prices and 33 additional context tiers. See the [daily report](provider-discovery.md#direct-provider-refresh)
+for retained listings and source failures. Count each provider and model
 pair once. Prices are USD per million tokens. Zero output means the provider
 does not charge for output. A missing cache rate or token limit is unknown.
 

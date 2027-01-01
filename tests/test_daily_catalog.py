@@ -18,6 +18,8 @@ class DailyCatalogTests(unittest.TestCase):
         self.source = self.main.__globals__["catalog_source"]
         self.river = self.main.__globals__["river"]
         self.openrouter = self.main.__globals__["openrouter"]
+        self.direct = self.main.__globals__["direct"]
+        self.updates = self.direct.Update(checks={"avian": self.direct.Check(2, 0)})
         self.directory = self.openrouter.Directory({"data": [{"slug": "example", "name": "Example"}]})
         self.public = {"name": "River.ai", "models": {"test": {"id": "test", "catalog_only": True}}}
         before = {"tag": "latest", "download_sizes": ["1 GB"]}
@@ -46,6 +48,7 @@ class DailyCatalogTests(unittest.TestCase):
         with patch.object(sys, "argv", [str(SCRIPT), "--daily"]), \
                 patch.object(self.source, "load", return_value=self.catalog), \
                 patch.object(self.source, "refresh", self.save), \
+                patch.object(self.direct, "fetch", return_value=self.updates), \
                 patch.object(self.river, "fetch", return_value=self.public, side_effect=river_error), \
                 patch.object(self.openrouter, "fetch", return_value=self.directory, side_effect=directory_error), \
                 patch.dict(self.main.__globals__, ollama_local=lambda: self.listings, hub_downloads=count), \
@@ -59,6 +62,8 @@ class DailyCatalogTests(unittest.TestCase):
         updated, previous = self.save.call_args.args
         self.assertEqual(self.save.call_args.kwargs["discovery"], self.discovery)
         self.assertIs(self.save.call_args.kwargs["directory"], self.directory)
+        self.assertIs(self.save.call_args.kwargs["direct"], self.updates)
+        self.assertNotIn("avian", updated["model_info"]["providers"])
         self.assertNotIn("new-provider", updated["model_info"]["providers"])
         self.assertNotIn("river", updated["model_info"]["providers"])
         self.assertEqual(previous, original)
@@ -104,6 +109,17 @@ class DailyCatalogTests(unittest.TestCase):
             self.main()
         directory.assert_not_called()
         self.assertIsNone(self.save.call_args.kwargs["directory"])
+        self.assertIsNone(self.save.call_args.kwargs["direct"])
+
+    def test_direct_refresh_only_reads_selected_public_sources(self):
+        with patch.object(sys, "argv", [str(SCRIPT), "--direct", "avian", "aion-labs"]), \
+                patch.object(self.source, "load", return_value=self.catalog), \
+                patch.object(self.source, "refresh", self.save), \
+                patch.object(self.direct, "fetch", return_value=self.updates) as fetch, \
+                patch("urllib.request.urlopen", side_effect=AssertionError("unexpected network request")):
+            self.main()
+        self.assertEqual(fetch.call_args.args[2], ["avian", "aion-labs"])
+        self.save.assert_called_once_with(self.catalog, self.catalog, discovery={}, directory=None, direct=self.updates)
 
     def test_failed_last_feed_leaves_all_tables_unchanged(self):
         old = copy.deepcopy(self.catalog)

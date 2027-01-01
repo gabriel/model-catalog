@@ -22,10 +22,11 @@ import urllib.request
 
 if __name__ == "__main__":
     import catalog_source
+    import direct
     import openrouter
     import river
 else:
-    from scripts import catalog_source, openrouter, river
+    from scripts import catalog_source, direct, openrouter, river
 
 ROOT = Path(__file__).resolve().parent.parent
 V1_CATALOG = Path("Sources/ModelCatalog/ModelCatalog.json")
@@ -796,7 +797,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--daily", action="store_true",
-                      help="Refresh Models.dev, River.ai, Ollama and Hugging Face with an OpenRouter discovery report")
+                      help="Refresh Models.dev, River.ai, direct providers, Ollama, Hugging Face and OpenRouter discovery")
+    mode.add_argument("--direct", nargs="*", metavar="PROVIDER",
+                      help="Refresh all or selected reviewed direct providers without changing app support")
     mode.add_argument("--river", action="store_true", help="Refresh public River.ai inference pricing and limits only")
     mode.add_argument("--check-version", metavar="BASE", help="Check that changes since a Git revision increase catalog_version")
     mode.add_argument("--normalize-names", action="store_true", help="Rebuild local chat names from reviewed model specifications")
@@ -819,7 +822,12 @@ def main():
     catalog = copy.deepcopy(original)
     discovery = {}
     directory = None
-    if args.river:
+    updates = None
+    if args.direct is not None:
+        unknown = set(args.direct) - direct.SOURCES.keys()
+        if unknown:
+            parser.error("unknown direct provider: " + ", ".join(sorted(unknown)))
+    elif args.river:
         discovery[river.SOURCE] = {"river": river.fetch()}
     elif args.normalize_names:
         if not normalize_names(catalog):
@@ -882,7 +890,10 @@ def main():
                 "unit": "per_million_tokens",
                 "providers": providers,
             }
-    catalog_source.refresh(catalog, original, discovery=discovery, directory=directory)
+    if args.daily or args.direct is not None:
+        updates = direct.fetch(catalog_source.read_rows(catalog_source.DATA, "providers"),
+                               catalog_source.read_rows(catalog_source.DATA, "remote_models"), args.direct)
+    catalog_source.refresh(catalog, original, discovery=discovery, directory=directory, direct=updates)
 
 
 if __name__ == "__main__":
