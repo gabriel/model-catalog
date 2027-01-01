@@ -124,7 +124,8 @@ class Directory:
         changes = model_changes(before, after)
         summary.append("Remote models · " + " · ".join(f"{label.capitalize()} {len(rows)}" for label, rows in changes.items()))
         lines = ["# Provider discovery", "", f"Daily update for catalog {version} · {self.observed_on} UTC", "",
-                 f"[OpenRouter directory]({SOURCE}) · [How matching works](catalog.md#provider-discovery)", "",
+                 f"[OpenRouter directory]({SOURCE}) · [How matching works](catalog.md#provider-discovery) · "
+                 "[Direct API and pricing review](provider-review.md)", "",
                  *["- " + line for line in summary], "",
                  "A directory listing gives no evidence of direct API access, prices or verified app support. "
                  "First seen is the UTC date the catalog first observed a slug, regardless of launch date.", ""]
@@ -156,8 +157,9 @@ class Directory:
                         values.append(f"and {len(rows) - len(values)} more")
                     lines.extend([f"**{label.capitalize()}** · " + ", ".join(values), ""])
 
-        lines.extend(["## Providers to review", "",
-                      "Check each provider’s own model list and pricing before adding direct routes. "
+        lines.extend(["## Unmatched providers", "",
+                      "Check the [review notes](provider-review.md) for earlier findings. "
+                      "Confirm the provider’s API model IDs and prices before adding a listing. "
                       "Ambiguous names need an identity check first.", "",
                       "| Provider | OpenRouter | First seen | Status |", "| --- | --- | --- | --- |"])
         by_date = sorted(candidates.values(), key=lambda keys: min(current[k]["first_seen"] for k in keys), reverse=True)

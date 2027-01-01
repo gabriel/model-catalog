@@ -52,7 +52,7 @@ WHERE m.provider_id = 'openai' AND m.id = 'gpt-5.4'
 ORDER BY p.threshold_tokens;
 ```
 
-Use `request_profiles` for manually reviewed controls and defaults. Provider discovery, imported capability flags and account access are separate. For a hosted decision model join `remote_models.provider_id` to `providers.id` and select `providers.kind = 'decision'`.
+Use `request_profiles` for manually reviewed controls and defaults. Provider discovery, imported capability flags and account access are separate. For configured decision providers join `remote_models.provider_id` to `providers.id` and select `providers.kind = 'decision'`. Decision models from discovery have `providers.kind = 'discovery'` and `remote_models.type = 'decision'`.
 
 Starting with release 60, `providers.kind = 'discovery'` identifies providers
 outside the v1 compatibility feeds. These rows have a public `source_url`, no
@@ -94,6 +94,26 @@ GROUP BY provider_id ORDER BY provider_id;
 `first_seen` records the first UTC scan that included a slug. A missing
 directory entry sets `unlisted` on that observation only. Use the exact
 provider and model IDs in `provider_verifications` to check app support.
+
+## Inspect direct provider prices
+
+This query selects the [manually reviewed listings](provider-review.md),
+excluding the Models.dev and River.ai feeds. In catalog 62 it returns 498
+base prices and 25 additional context tiers. Count each provider and model
+pair once. Prices are USD per million tokens. Zero output means the provider
+does not charge for output. A missing cache rate or token limit is unknown.
+
+```sql
+SELECT m.provider_id, m.id, m.type, m.context_tokens, m.output_tokens,
+       p.kind, p.threshold_tokens, p.input, p.output, p.cache_read, p.cache_write,
+       m.source_url, m.cost_source_url
+FROM remote_models AS m
+JOIN providers AS v ON v.id = m.provider_id
+JOIN prices AS p ON p.provider_id = m.provider_id AND p.model_id = m.id
+WHERE v.kind = 'discovery' AND m.catalog_only = 1 AND m.unlisted = 0
+  AND v.source_url <> 'https://models.dev/api.json' AND v.id <> 'river'
+ORDER BY m.provider_id, m.id, p.threshold_tokens;
+```
 
 ## Interpret evidence
 

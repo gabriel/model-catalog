@@ -53,6 +53,27 @@ test('the bundled, downloadable and backwards-compatible snapshots represent one
                    AND model_id='qwen4-35b-a3b-iq3_xxs' AND verified_at='2026-12-25'`).n, 2);
 });
 
+test('direct discovery prices retain model and rate sources, context tiers and unbilled output', t => {
+  const db = new DatabaseSync(database, { readOnly: true });
+  t.after(() => db.close());
+  const rows = db.prepare(`SELECT m.provider_id, m.id, m.source_url, m.cost_source_url,
+      p.kind, p.threshold_tokens, p.input, p.output
+    FROM providers v JOIN remote_models m ON v.id=m.provider_id
+    LEFT JOIN prices p ON p.provider_id=m.provider_id AND p.model_id=m.id
+    WHERE v.kind='discovery' AND v.source_url <> 'https://models.dev/api.json' AND m.unlisted=0`).all();
+  for (const row of rows) {
+    const label = row.provider_id + '/' + row.id;
+    assert.match(row.source_url, /^https:\/\//, label);
+    assert.match(row.cost_source_url, /^https:\/\//, label);
+    assert.equal(typeof row.input, 'number', label);
+    assert.equal(typeof row.output, 'number', label);
+  }
+  assert.ok(rows.some(r => r.provider_id === 'claude-on-aws' && r.id === 'claude-haiku-5-5'
+    && r.kind === 'context' && r.threshold_tokens === 100000));
+  assert.ok(rows.some(r => r.provider_id === 'voyageai' && r.id === 'voyage-4'
+    && r.kind === 'base' && r.input > 0 && r.output === 0));
+});
+
 test('chat outcomes resolve to the exact machine, test, artifacts and passing measurements', t => {
   const db = new DatabaseSync(database, { readOnly: true });
   t.after(() => db.close());

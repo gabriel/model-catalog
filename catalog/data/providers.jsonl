@@ -332,3 +332,30 @@
 {"id":"zhipuai-coding-plan","kind":"discovery","name":"Zhipu AI Coding Plan","source_url":"https://models.dev/api.json"}
 {"id":"zro","kind":"discovery","name":"Zro","source_url":"https://models.dev/api.json"}
 {"id":"river","kind":"discovery","name":"River.ai","source_url":"https://docs.river.ai/guides/inference-models/"}
+{"id":"ai21","kind":"discovery","name":"AI21","source_url":"https://docs.ai21.com/docs/jamba-foundation-models"}
+{"id":"aion-labs","kind":"discovery","name":"Aion Labs","source_url":"https://api.aionlabs.ai/docs/models/"}
+{"id":"akashml","kind":"discovery","name":"AkashML","source_url":"https://akashml.com/docs/platform/models"}
+{"id":"alchemy","kind":"discovery","name":"Alchemy Inference","source_url":"https://inference.alchemy.com/"}
+{"id":"assemblyai","kind":"discovery","name":"AssemblyAI","source_url":"https://www.assemblyai.com/docs/llm-gateway/available-models"}
+{"id":"atlas-cloud","kind":"discovery","name":"Atlas Cloud","source_url":"https://www.atlascloud.ai/models/llm"}
+{"id":"avian","kind":"discovery","name":"Avian","source_url":"https://api.avian.io/v1/models"}
+{"id":"baidu","kind":"discovery","name":"Baidu Qianfan","source_url":"https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en"}
+{"id":"celeris","kind":"discovery","name":"Celeris","source_url":"https://docs.celeris.ai/models"}
+{"id":"claude-on-aws","kind":"discovery","name":"Claude Platform on AWS","source_url":"https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws"}
+{"id":"darkbloom","kind":"discovery","name":"Darkbloom","source_url":"https://docs.darkbloom.dev/billing/pricing"}
+{"id":"decart","kind":"discovery","name":"Decart Cogito","source_url":"https://docs.cogito.decart.ai/getting-started/models"}
+{"id":"featherless","kind":"discovery","name":"Featherless AI","source_url":"https://featherless.ai/docs/api-reference-models"}
+{"id":"hyperbolic","kind":"discovery","name":"Hyperbolic","source_url":"https://www.hyperbolic.ai/docs/inference/overview.md"}
+{"id":"inworld","kind":"discovery","name":"Inworld","source_url":"https://docs.inworld.ai/api-reference/modelsAPI/modelservice/list-models.md"}
+{"id":"kt","kind":"discovery","name":"KT Token Factory","source_url":"https://tokenfactory.kt.com/docs"}
+{"id":"nextbit","kind":"discovery","name":"Nextbit","source_url":"https://api.nextbit256.com/v1/models"}
+{"id":"parasail","kind":"discovery","name":"Parasail","source_url":"https://www.parasail.io/models"}
+{"id":"particle-ai","kind":"discovery","name":"Particle AI","source_url":"https://docs.particle.ai/models"}
+{"id":"pearl-research","kind":"discovery","name":"Pearl Research","source_url":"https://platform.pearlresearch.ai/docs"}
+{"id":"perceptron","kind":"discovery","name":"Perceptron","source_url":"https://www.perceptron.inc/developers"}
+{"id":"quiver","kind":"discovery","name":"QuiverAI","source_url":"https://docs.quiver.ai/developers/models/arrow-2-5"}
+{"id":"reka","kind":"discovery","name":"Reka","source_url":"https://docs.reka.ai/pricing"}
+{"id":"relace","kind":"discovery","name":"Relace","source_url":"https://relace.ai/models"}
+{"id":"sail-research","kind":"discovery","name":"Sail Research","source_url":"https://docs.sailresearch.com/quickstart"}
+{"id":"scaledown","kind":"discovery","name":"ScaleDown","source_url":"https://docs.scaledown.ai/quickstart"}
+{"id":"voyageai","kind":"discovery","name":"Voyage AI","source_url":"https://docs.voyageai.com/docs/embeddings"}
