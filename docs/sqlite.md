@@ -71,6 +71,30 @@ WHERE m.provider_id IN ('mistral', 'deepseek', 'minimax', 'moonshotai', 'river')
 ORDER BY m.provider_id, m.id;
 ```
 
+## Inspect provider discovery
+
+From catalog 61, `openrouter_providers` stores one observation per OpenRouter
+slug. The [daily report](provider-discovery.md) groups matches by catalog
+provider ID. Several slugs can identify the same provider. A null
+`provider_id` means the identity still needs review. The table adds no
+model routes, prices, request controls or verification results to any feed.
+
+```sql
+SELECT slug, name, first_seen, match_kind
+FROM openrouter_providers
+WHERE unlisted = 0 AND provider_id IS NULL
+ORDER BY first_seen DESC, name;
+
+SELECT provider_id, group_concat(slug, ', ') AS openrouter_slugs
+FROM openrouter_providers
+WHERE unlisted = 0 AND provider_id IS NOT NULL
+GROUP BY provider_id ORDER BY provider_id;
+```
+
+`first_seen` records the first UTC scan that included a slug. A missing
+directory entry sets `unlisted` on that observation only. Use the exact
+provider and model IDs in `provider_verifications` to check app support.
+
 ## Interpret evidence
 
 Use `catalog_scores` for the same ranking shown by both websites and apps.

@@ -213,17 +213,18 @@ def merge_rows(path, before, after):
     return "".join(result) + "".join(map(encode, new.values()))
 
 
+def read_rows(data, table):
+    with (data / f"{table}.jsonl").open() as stream:
+        yield from map(json.loads, stream)
+
+
 def discovery_rows(data, sources):
     """Replace each refreshed source's listings, retaining missing IDs and their last prices."""
-    def rows(table):
-        with (data / f"{table}.jsonl").open() as stream:
-            yield from map(json.loads, stream)
-
-    registered = {row["id"]: row for row in rows("providers")}
+    registered = {row["id"]: row for row in read_rows(data, "providers")}
     managed = {key: row for key, row in registered.items()
                if row["kind"] == "discovery" and row["source_url"] in sources}
-    existing = [row for row in rows("remote_models") if row["provider_id"] in managed]
-    prices = [row for row in rows("prices") if row["provider_id"] in managed]
+    existing = [row for row in read_rows(data, "remote_models") if row["provider_id"] in managed]
+    prices = [row for row in read_rows(data, "prices") if row["provider_id"] in managed]
     before = {"providers": list(managed.values()), "remote_models": existing, "prices": prices}
     providers = dict(managed)
     groups = {}
@@ -243,7 +244,7 @@ def discovery_rows(data, sources):
     return before, after
 
 
-def refresh(catalog, original, data=DATA, *, discovery=None):
+def refresh(catalog, original, data=DATA, *, discovery=None, directory=None):
     """Stage only changed tables. Discovery cannot rewrite reviews or verification history."""
     updates = {}
     before, after = {}, {}
@@ -259,6 +260,13 @@ def refresh(catalog, original, data=DATA, *, discovery=None):
         for records, additions in zip((before, after), discovery_rows(data, discovery)):
             for table, rows in additions.items():
                 records.setdefault(table, []).extend(rows)
+    if directory is not None:
+        # Include new direct providers in the same update before matching aliases.
+        providers = {p["id"]: p for p in read_rows(data, "providers")}
+        providers.update((p["id"], p) for p in after.get("providers", []))
+        previous = list(read_rows(data, "openrouter_providers"))
+        before["openrouter_providers"] = previous
+        after["openrouter_providers"] = directory.reconcile(providers, previous)
     for name in before.keys() | after.keys():
         rows = after.get(name, [])
         if rows == before.get(name, []):
@@ -270,10 +278,17 @@ def refresh(catalog, original, data=DATA, *, discovery=None):
     imported = catalog["model_info"]["imported_at"]
     if discovery and {"providers", "remote_models", "prices"} & updates.keys():
         imported = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
-    write_snapshot(updates, original["catalog_version"], data, imported)
+    version = original["catalog_version"]
+    report = None
+    if directory is not None:
+        summary, report = directory.report(before, after, version + bool(updates))
+    write_snapshot(updates, version, data, imported, report=report)
+    if directory is not None:
+        print(summary)
+        print("Updated docs/provider-discovery.md" if updates else "No changes. Kept the previous catalog and report.")
 
 
-def write_snapshot(updates, version, data=DATA, imported_at=None):
+def write_snapshot(updates, version, data=DATA, imported_at=None, *, report=None):
     """Build and validate a complete candidate before replacing any source rows."""
     if not updates:
         return
@@ -297,6 +312,11 @@ def write_snapshot(updates, version, data=DATA, imported_at=None):
                                text=True, stderr=subprocess.PIPE)
         if build.returncode:
             raise ValueError("Invalid catalog update: " + build.stderr.strip())
+        if report is not None:
+            destination = data.parents[1] / "docs/provider-discovery.md"
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            (staged / destination.name).write_text(report)
+            (staged / destination.name).replace(destination)
         for name in updates:
             (staged / f"{name}.jsonl").replace(data / f"{name}.jsonl")
         (staged / DATABASE.name).replace(data.parents[1] / DATABASE)

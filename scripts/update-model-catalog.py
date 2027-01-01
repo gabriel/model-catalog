@@ -22,9 +22,10 @@ import urllib.request
 
 if __name__ == "__main__":
     import catalog_source
+    import openrouter
     import river
 else:
-    from scripts import catalog_source, river
+    from scripts import catalog_source, openrouter, river
 
 ROOT = Path(__file__).resolve().parent.parent
 V1_CATALOG = Path("Sources/ModelCatalog/ModelCatalog.json")
@@ -795,7 +796,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--daily", action="store_true",
-                      help="Refresh Models.dev, River.ai, Ollama listings and Hugging Face counts in one update")
+                      help="Refresh Models.dev, River.ai, Ollama and Hugging Face with an OpenRouter discovery report")
     mode.add_argument("--river", action="store_true", help="Refresh public River.ai inference pricing and limits only")
     mode.add_argument("--check-version", metavar="BASE", help="Check that changes since a Git revision increase catalog_version")
     mode.add_argument("--normalize-names", action="store_true", help="Rebuild local chat names from reviewed model specifications")
@@ -817,6 +818,7 @@ def main():
     original = catalog_source.load()
     catalog = copy.deepcopy(original)
     discovery = {}
+    directory = None
     if args.river:
         discovery[river.SOURCE] = {"river": river.fetch()}
     elif args.normalize_names:
@@ -865,6 +867,7 @@ def main():
             discovery[MODELS_DEV] = discovered
         if args.daily:
             discovery[river.SOURCE] = {"river": river.fetch()}
+            directory = openrouter.fetch()
             refresh_daily_listings(catalog)
             refresh_hub_downloads(catalog, skip_date_only=True)
         elif not args.input:
@@ -879,7 +882,7 @@ def main():
                 "unit": "per_million_tokens",
                 "providers": providers,
             }
-    catalog_source.refresh(catalog, original, discovery=discovery)
+    catalog_source.refresh(catalog, original, discovery=discovery, directory=directory)
 
 
 if __name__ == "__main__":

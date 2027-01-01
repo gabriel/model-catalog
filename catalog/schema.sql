@@ -26,6 +26,18 @@ CREATE TABLE providers (
     CHECK (kind <> 'discovery' OR (adapter IS NULL AND name IS NOT NULL AND source_url IS NOT NULL))
 ) STRICT;
 
+-- OpenRouter can list a host before its own API has a catalog entry. A
+-- directory match identifies the provider, never an adapter or a model route.
+CREATE TABLE openrouter_providers (
+    slug TEXT PRIMARY KEY CHECK (length(slug) > 0 AND slug NOT GLOB '*[^a-z0-9._-]*'),
+    name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    first_seen TEXT NOT NULL CHECK (date(first_seen) IS first_seen),
+    provider_id TEXT REFERENCES providers,
+    match_kind TEXT NOT NULL CHECK (match_kind IN ('id', 'alias', 'normalized', 'candidate', 'ambiguous')),
+    unlisted INTEGER NOT NULL DEFAULT 0 CHECK (unlisted IN (0, 1)),
+    CHECK ((provider_id IS NULL) = (match_kind IN ('candidate', 'ambiguous')))
+) STRICT;
+
 CREATE TABLE remote_models (
     provider_id TEXT NOT NULL REFERENCES providers,
     id TEXT NOT NULL CHECK (length(id) > 0),
