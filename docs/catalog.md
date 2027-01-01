@@ -29,10 +29,11 @@ The selector in [build.rs](../build.rs) runs without Xcode, Metal or llama.cpp.
 
 Use the [update-model-catalog skill](../.agents/skills/update-model-catalog/SKILL.md)
 for a routine refresh. Its command, `python3 scripts/update-model-catalog.py --daily`,
-combines Models.dev and River.ai models and pricing, OpenRouter provider discovery,
+combines Models.dev, River.ai and [direct provider updates](#direct-provider-updates), OpenRouter provider discovery,
 new Ollama listings and single-tag reference updates, and Hugging Face download counts in one release. It skips
-date-only changes and keeps reviewed Ollama tag sets intact. A failed fetch
-leaves the previous snapshot in place. New native downloads and benchmark
+date-only changes and keeps reviewed Ollama tag sets intact. A failed core feed
+stops the batch. A failed direct source keeps that provider's previous rows.
+New native downloads and benchmark
 evidence need separate review.
 
 1. Edit the [source rows](../catalog/data) or run `python3 scripts/update-model-catalog.py --help` to choose a refresh. Each JSON Lines file corresponds to one [SQLite table](../catalog/schema.sql). Keep one record per line and preserve the order of existing entries. Use `LLAMA_CPP_SOURCE` for a pinned llama.cpp checkout and `--input` for a saved Models.dev response. Review upstream data and keep request controls explicit.
@@ -51,7 +52,7 @@ the last published report, database and release counter.
 
 The importer reads the [public OpenRouter directory](https://openrouter.ai/api/v1/providers)
 once per daily refresh. It reads only provider slugs and names. The published
-Models.dev feed and the separate River.ai importer supply model metadata.
+Models.dev feed, River.ai and reviewed provider sources supply model metadata.
 There is no pull request feed, credential lookup or request to a host from the directory.
 
 The [matcher](../scripts/openrouter.py) checks reviewed aliases first, then
@@ -72,8 +73,8 @@ The [direct API and pricing review](provider-review.md) records which candidates
 published model IDs and comparable USD token rates. Record the model and price
 sources separately in `remote_models.source_url` and `cost_source_url`. Keep
 unknown rates null. Use zero only for an explicitly unbilled component.
-The daily job rematches these providers but leaves their
-[manually reviewed rates](sqlite.md#inspect-direct-provider-prices) in place.
+The daily job rematches these providers and refreshes their
+[direct rates](sqlite.md#inspect-direct-provider-prices) from reviewed sources.
 If Models.dev later lists the same provider ID, the importer reports the overlap
 and keeps the direct listing pending review. Check aliases and saved IDs before
 changing the source.
@@ -95,6 +96,49 @@ and the Fritz website. Imported tool and reasoning claims describe the listing.
 App support needs a reviewed adapter and verification for the exact provider
 and model. Request controls and defaults are reviewed separately. The JSON
 compatibility feeds keep their existing provider set.
+
+### Direct provider updates
+
+`--daily` refreshes the [27 reviewed providers](provider-review.md#added-providers)
+in the same release as the other feeds. For a focused update use
+`python3 scripts/update-model-catalog.py --direct avian assemblyai` or
+`--direct` for the full set. This mode skips the other feeds and leaves the
+daily OpenRouter report in place. Run it on a clean checkout when reviewing
+individual sources. It can write a catalog release.
+
+The [source list](../scripts/direct/__init__.py) accepts only existing
+`discovery` providers with the reviewed source URL. It uses unauthenticated
+GETs and takes no endpoints, credentials or request settings from a listing.
+Every model remains `catalog_only`. Adding a source requires an explicit
+provider ID, an importer, evidence of the API ID and price, and offline tests.
+
+| Source | Coverage |
+| --- | --- |
+| [Public APIs](../scripts/direct/api.py) | Aion Labs and Nextbit publish per-token prices. Darkbloom uses microdollars per million. Avian and AssemblyAI publish per-million rates. Particle AI publishes standard prices separately from its request aliases. Featherless uses a rotating sample and rechecks previous IDs against its active list. |
+| [Structured catalogs](../scripts/direct/catalogs.py) | Atlas Cloud, Inworld, Pearl Research and Reka expose pricing data in public model pages. Only the relevant JSON is decoded. |
+| [Guides](../scripts/direct/guides.py) and [rate cards](../scripts/direct/pages.py) | The other 16 sources use provider-specific tables or request examples. The importer matches exact IDs and documented billing units. It skips unsupported workloads and service tiers. |
+
+Prices use USD per million tokens. AssemblyAI's [models API](https://llmgw.us.assemblyai.com/v1/models)
+supplies global rates and limits. If it omits cache reads, the
+[standard rate table](https://www.assemblyai.com/docs/llm-gateway/available-models)
+can supply them when the ID and other charges agree. The [KT rate card](https://tokenfactory.kt.com/models)
+must show one unambiguous USD price per direction for a KT-hosted model.
+Check access failures and promotions manually. Never convert KRW or assume
+a discount still applies.
+
+Only Aion Labs, AssemblyAI, Avian and Nextbit provide complete inventories
+for this purpose. Missing IDs become unlisted and retain their last prices.
+If more than half of the currently listed IDs disappear, the importer keeps
+the whole provider for review. A partial source can add or refresh an ID,
+but omissions leave its listing and prices untouched.
+
+Each provider is parsed in memory. Empty results, invalid rates, ambiguous
+matches and download failures discard that provider's update. Transient
+requests get one retry. Check the console summary for failures and retained
+listings even when there is no release. On a changed run the
+[daily report](provider-discovery.md#direct-provider-refresh) records coverage
+and changes for each provider. The database and report still require a
+successful build of the combined catalog.
 
 ### Replay the v1 migration
 

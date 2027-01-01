@@ -11887,7 +11887,7 @@
 {"provider_id":"assemblyai","model_id":"claude-opus-5-5","kind":"base","input":4,"output":20,"cache_read":0.2,"cache_write":5}
 {"provider_id":"assemblyai","model_id":"claude-sonnet-4-5-20250929","kind":"base","input":3,"output":15,"cache_read":0.3,"cache_write":3.75}
 {"provider_id":"assemblyai","model_id":"claude-sonnet-4-6","kind":"base","input":3,"output":15,"cache_read":0.3,"cache_write":3.75}
-{"provider_id":"assemblyai","model_id":"claude-sonnet-5","kind":"base","input":3,"output":15,"cache_read":0.3,"cache_write":3.75}
+{"provider_id":"assemblyai","model_id":"claude-sonnet-5","kind":"base","input":2,"output":10,"cache_read":0.2,"cache_write":2.5}
 {"provider_id":"assemblyai","model_id":"claude-sonnet-5-5","kind":"base","input":2,"output":10,"cache_read":0.1,"cache_write":2.5}
 {"provider_id":"assemblyai","model_id":"deepseek-v4.1-flash","kind":"base","input":0.3,"output":1.2,"cache_read":0.006}
 {"provider_id":"assemblyai","model_id":"deepseek-v4.1-flash-1017","kind":"base","input":0.3,"output":1.2,"cache_read":0.006}
@@ -11933,7 +11933,7 @@
 {"provider_id":"assemblyai","model_id":"qwen3-next-80b-a3b","kind":"base","input":0.15,"output":1.2}
 {"provider_id":"assemblyai","model_id":"beam-1.0","kind":"base","input":0.4,"output":1.2,"cache_read":0.04}
 {"provider_id":"assemblyai","model_id":"hy4-flash","kind":"base","input":0.07,"output":0.281,"cache_read":0.003}
-{"provider_id":"assemblyai","model_id":"glm-5.3","kind":"base","input":0.95,"output":3.4,"cache_read":0.2}
+{"provider_id":"assemblyai","model_id":"glm-5.3","kind":"base","input":1.4,"output":4.4,"cache_read":0.26}
 {"provider_id":"assemblyai","model_id":"glm-5.3-flash","kind":"base","input":0.15,"output":0.5,"cache_read":0.03}
 {"provider_id":"assemblyai","model_id":"grok-4.7","kind":"base","input":2,"output":6,"cache_read":0.5}
 {"provider_id":"atlas-cloud","model_id":"xiaomi/mimo-v2.6-pro","kind":"base","input":0.435,"output":0.87,"cache_read":0.0036}
@@ -12380,3 +12380,16 @@
 {"provider_id":"voyageai","model_id":"voyage-context-4","kind":"base","input":0.12,"output":0}
 {"provider_id":"voyageai","model_id":"rerank-3","kind":"base","input":0.05,"output":0}
 {"provider_id":"voyageai","model_id":"rerank-3-lite","kind":"base","input":0.02,"output":0}
+{"provider_id":"assemblyai","model_id":"assemblyai-gemma-4-31b","kind":"base","input":0.35,"output":1,"cache_read":0.035}
+{"provider_id":"assemblyai","model_id":"claude-haiku-5-5","kind":"context","threshold_tokens":100000,"input":0.5,"output":2.5}
+{"provider_id":"assemblyai","model_id":"claude-sonnet-5-6","kind":"base","input":2,"output":10,"cache_read":0.1,"cache_write":2.5}
+{"provider_id":"assemblyai","model_id":"deepseek-v4.1-flash-1214","kind":"base","input":0.15,"output":0.6,"cache_read":0.003}
+{"provider_id":"assemblyai","model_id":"gemini-2.5-pro","kind":"context","threshold_tokens":200000,"input":2.5,"output":15}
+{"provider_id":"assemblyai","model_id":"gemini-helium","kind":"base","input":1.5,"output":7.5,"cache_read":0.075}
+{"provider_id":"assemblyai","model_id":"gpt-5.5","kind":"context","threshold_tokens":272000,"input":10,"output":45}
+{"provider_id":"assemblyai","model_id":"gpt-5.6-luna","kind":"context","threshold_tokens":272000,"input":0.4,"output":1.8}
+{"provider_id":"assemblyai","model_id":"gpt-5.6-sol","kind":"context","threshold_tokens":272000,"input":10,"output":45}
+{"provider_id":"assemblyai","model_id":"gpt-5.6-terra","kind":"context","threshold_tokens":272000,"input":4,"output":18}
+{"provider_id":"assemblyai","model_id":"gpt-6-luna","kind":"context","threshold_tokens":272000,"input":0.2,"output":0.75}
+{"provider_id":"assemblyai","model_id":"gpt-6-sol","kind":"context","threshold_tokens":272000,"input":4,"output":15}
+{"provider_id":"assemblyai","model_id":"gpt-6.3-astra","kind":"base","input":8,"output":40,"cache_read":0.4,"cache_write":10}

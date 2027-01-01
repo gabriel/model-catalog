@@ -246,13 +246,15 @@ def discovery_rows(data, sources):
     after = route_rows(groups)
     after["providers"] = list(providers.values())
     listed = {(row["provider_id"], row["id"]) for row in after["remote_models"]}
-    after["remote_models"].extend(row | {"unlisted": True} for row in existing
-                                  if (row["provider_id"], row["id"]) not in listed)
+    partial = {key for key, group in groups.items() if group.get("partial")}
+    for row in existing:
+        if (row["provider_id"], row["id"]) not in listed:
+            after["remote_models"].append(row if row["provider_id"] in partial else row | {"unlisted": True})
     after["prices"].extend(row for row in prices if (row["provider_id"], row["model_id"]) not in listed)
     return before, after
 
 
-def refresh(catalog, original, data=DATA, *, discovery=None, directory=None):
+def refresh(catalog, original, data=DATA, *, discovery=None, directory=None, direct=None):
     """Stage only changed tables. Discovery cannot rewrite reviews or verification history."""
     updates = {}
     before, after = {}, {}
@@ -264,6 +266,8 @@ def refresh(catalog, original, data=DATA, *, discovery=None, directory=None):
         if any(catalog[k] != original[k] for k in keys):
             before.update(convert(original))
             after.update(convert(catalog))
+    if direct is not None:
+        discovery = (discovery or {}) | direct.sources
     if discovery:
         for records, additions in zip((before, after), discovery_rows(data, discovery)):
             for table, rows in additions.items():
@@ -283,17 +287,18 @@ def refresh(catalog, original, data=DATA, *, discovery=None, directory=None):
         merged = merge_rows(path, before.get(name, []), rows)
         if merged != path.read_text():
             updates[name] = merged
+    # A discovery-only update does not change the v1 Models.dev snapshot.
     imported = catalog["model_info"]["imported_at"]
-    if discovery and {"providers", "remote_models", "prices"} & updates.keys():
-        imported = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     version = original["catalog_version"]
     report = None
     if directory is not None:
-        summary, report = directory.report(before, after, version + bool(updates))
+        summary, report = directory.report(before, after, version + bool(updates), direct=direct)
     write_snapshot(updates, version, data, imported, report=report)
     if directory is not None:
         print(summary)
         print("Updated docs/provider-discovery.md" if updates else "No changes. Kept the previous catalog and report.")
+    elif direct is not None:
+        print("\n".join(direct.summary()))
 
 
 def write_snapshot(updates, version, data=DATA, imported_at=None, *, report=None):
