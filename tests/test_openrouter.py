@@ -168,3 +168,31 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid discovery route"):
             self.refresh(directory(("other", "Other")), {"https://example.org": {"test-host": bad}})
         self.assertEqual(self.snapshot(), before)
+
+    def test_direct_rates_survive_a_later_models_dev_listing(self):
+        direct = "https://example.org/pricing"
+        model = {"name": "Test Model", "catalog_only": True, "cost": {"input": .05, "output": 0},
+                 "source_url": "https://example.org/models", "cost_source_url": direct}
+        group = {"name": "Test Host", "models": {"m": model}}
+        self.refresh(self.listing, {direct: {"test-host": group}})
+        other = {"name": "Other", "models": {"m": model | {"cost": {"input": 4, "output": 8}}}}
+        # Simulate a complete feed while leaving the repository fixtures alone.
+        feed = "https://example.org/directory"
+        with patch.object(source, "MODELS_DEV", feed):
+            incoming = {feed: {"test-host": other, "second": other}}
+            self.assertIn("Review Models.dev overlap for test-host", self.refresh(self.listing, incoming))
+            before = self.snapshot()
+            self.assertIn("No changes", self.refresh(self.listing, incoming))
+            self.assertEqual(self.snapshot(), before)
+        db = sqlite3.connect(self.db)
+        try:
+            found = db.execute("""SELECT p.id,p.name,p.source_url,p.adapter,m.catalog_only,c.input,c.output
+                FROM providers p JOIN remote_models m ON m.provider_id=p.id
+                JOIN prices c ON c.provider_id=p.id AND c.model_id=m.id
+                WHERE p.id IN ('test-host','second') ORDER BY p.id""").fetchall()
+            self.assertEqual(found, [("second", "Other", feed, None, 1, 4, 8),
+                                     ("test-host", "Test Host", direct, None, 1, .05, 0)])
+        finally:
+            db.close()
+        self.assertIn("Direct API and pricing review", self.report.read_text())
+        self.assertEqual(source.load(self.data)["providers"], self.original["providers"])

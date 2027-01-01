@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "catalog/data"
 DATABASE = Path("Sources/ModelCatalog/catalog-v2.sqlite")
 BUILDER = ROOT / "scripts/database.mjs"
+MODELS_DEV = "https://models.dev/api.json"
 RATE_FIELDS = {"input", "output", "cache_read", "cache_write", "reasoning", "input_audio", "output_audio"}
 
 
@@ -230,6 +231,13 @@ def discovery_rows(data, sources):
     groups = {}
     for source, incoming in sources.items():
         for key, group in sorted(incoming.items()):
+            # A direct listing may predate its first appearance on Models.dev.
+            # Keep one owner for its IDs and rates until the overlap is reviewed.
+            owner = registered.get(key)
+            if (source == MODELS_DEV and owner and owner["kind"] == "discovery"
+                    and owner["source_url"] != MODELS_DEV):
+                print(f"Review Models.dev overlap for {key}. Kept direct source {owner['source_url']}")
+                continue
             if key in groups or (key in registered and (
                     key not in managed or managed[key]["source_url"] != source)):
                 raise ValueError(f"Provider ID belongs to another source: {key}")

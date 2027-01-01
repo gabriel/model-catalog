@@ -33,7 +33,7 @@ RELEASE_FIELDS = ("release_date", "release_date_source_url", "release_date_basis
 WEIGHT_FIELDS = ("weights_url", "weight_variants")
 OLLAMA_REVIEWED_FIELDS = (*RELEASE_FIELDS, *WEIGHT_FIELDS, "variants", "variants_source_url",
                           "reasoning_options")
-MODELS_DEV = "https://models.dev/api.json"
+MODELS_DEV = catalog_source.MODELS_DEV
 # These IDs have existing client adapters. Every other upstream provider is
 # imported into the discovery inventory, without acquiring an adapter.
 CLIENT_IDS = {"openai": "openai", "anthropic": "anthropic", "google": "gemini", "openrouter": "openrouter"}

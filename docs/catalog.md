@@ -68,6 +68,16 @@ Add an alias to `ALIASES` when a catalog ID already exists under another name.
 For a new direct listing, check the provider's own model IDs, limits and prices.
 An OpenRouter listing alone supplies none of those facts about a direct API.
 
+The [direct API and pricing review](provider-review.md) records which candidates
+published model IDs and comparable USD token rates. Record the model and price
+sources separately in `remote_models.source_url` and `cost_source_url`. Keep
+unknown rates null. Use zero only for an explicitly unbilled component.
+The daily job rematches these providers but leaves their
+[manually reviewed rates](sqlite.md#inspect-direct-provider-prices) in place.
+If Models.dev later lists the same provider ID, the importer reports the overlap
+and keeps the direct listing pending review. Check aliases and saved IDs before
+changing the source.
+
 The importer reads every provider in the [Models.dev API](https://models.dev/api.json).
 See the [Models.dev attribution and license](../Models.dev.txt).
 Use `--input path/to/api.json` to replay that source alone. Provider IDs follow

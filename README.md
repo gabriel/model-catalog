@@ -4,9 +4,9 @@
 
 Set **Mac RAM**, turn on **Runnable**, and sort by **For This Mac** to find models likely to fit.
 
-The [full local catalog](https://getfritz.app/catalog#local) also includes GGUFs from Mistral, DeepSeek, MiniMax, Moonshot AI (Kimi) and others that have no recorded chat pass. [Browse remote providers](https://getfritz.app/catalog#remote) to compare Models.dev listings and River.ai pricing. Choose **Verified chat** or **Verified tools** to limit results to tested provider and model pairs.
+The [full local catalog](https://getfritz.app/catalog#local) also includes GGUFs from Mistral, DeepSeek, MiniMax, Moonshot AI (Kimi) and others that have no recorded chat pass. [Browse remote providers](https://getfritz.app/catalog#remote) to compare Models.dev listings with prices from River.ai and other providers. Choose **Verified chat** or **Verified tools** to limit results to tested provider and model pairs.
 
-The [daily discovery report](docs/provider-discovery.md) lists new OpenRouter providers to investigate, matches to existing catalog providers, and changes to model listings, prices and limits.
+The [daily discovery report](docs/provider-discovery.md) tracks new OpenRouter providers, matches and changes to models, prices and limits. The [direct API and pricing review](docs/provider-review.md) links to the evidence for each listing and explains which candidates still need research.
 
 <p>
   <a href="https://hancho.app/catalog">

@@ -58,7 +58,8 @@ test('discovery includes provider listings and grants no verification to matchin
     assert.deepEqual(matches.filter(other => other.id === row.id), [row]);
   }
   for (const [id, name] of [['mistral', 'Mistral'], ['deepseek', 'DeepSeek'], ['minimax', 'MiniMax (minimax.io)'],
-    ['moonshotai', 'Moonshot AI'], ['river', 'River.ai']]) {
+    ['moonshotai', 'Moonshot AI'], ['river', 'River.ai'], ['ai21', 'AI21'],
+    ['claude-on-aws', 'Claude Platform on AWS'], ['inworld', 'Inworld'], ['voyageai', 'Voyage AI']]) {
     assert.ok(providers.includes(name), name);
     const found = rows({ provider: name });
     assert.ok(found.length, name);
